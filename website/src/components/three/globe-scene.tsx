@@ -1,0 +1,38 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { useTheme } from "next-themes";
+import { tokens } from "@/config/tokens";
+export type GlobeStop = { lat: number; lng: number; cities: [number, number][] };
+const V = (lat: number, lng: number, r = 1) => { const a = (lat * Math.PI) / 180, b = (lng * Math.PI) / 180; return new THREE.Vector3(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)).multiplyScalar(r); };
+const DOT_V = `attribute float g; uniform float uPx; uniform float uActive; uniform float uTime; varying float vG; varying float vA;
+void main(){ vec3 n=normalize(position); vec4 mv=modelViewMatrix*vec4(position,1.); vec3 vn=normalize(normalMatrix*n); float f=max(0.,vn.z); vec3 L=normalize(vec3(-.55,.6,.62)); float light=clamp(dot(vn,L)*.62+.42,0.,1.); vG=g; vA=smoothstep(.02,.26,f);
+ float mine=step(.5,g); float on=mine*(1.-step(.5,abs(g-uActive))); float s=mix(1.02,.42,light); s=mix(s,1.02,mine*.72); s*=1.+on*(.22+.12*sin(uTime*3.-length(position.xy)*40.)); gl_PointSize=uPx*s/-mv.z; gl_Position=projectionMatrix*mv; }`;
+const DOT_F = `uniform vec3 uInk; uniform vec3 uCarbon; uniform float uActive; varying float vG; varying float vA; void main(){ float d=length(gl_PointCoord-.5); if(d>.5) discard; float mine=step(.5,vG); vec3 c=mix(uInk,uCarbon,mine); gl_FragColor=vec4(c,vA*mix(.62,1.,mine)*smoothstep(.5,.42,d));\n#include <colorspace_fragment>\n}`;
+function Globe({ stops, host, dots, theme }: { stops: GlobeStop[]; host: string; dots: { pos: Float32Array; g: Float32Array }; theme: "light" | "dark" }) {
+  const { scene, camera, gl, size } = useThree(), s = useRef({ p: 0, t: 0 }), low = size.width < 760;
+  const kit = useMemo(() => {
+    const t = tokens[theme], root = new THREE.Group(), geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(dots.pos, 3)); geo.setAttribute("g", new THREE.BufferAttribute(dots.g, 1));
+    const u = { uPx: { value: 20 }, uActive: { value: 1 }, uTime: { value: 0 }, uInk: { value: new THREE.Color(t.ink) }, uCarbon: { value: new THREE.Color(t.carbon) } }, pts = new THREE.Points(geo, new THREE.ShaderMaterial({ vertexShader: DOT_V, fragmentShader: DOT_F, uniforms: u, transparent: true, depthWrite: false }));
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.994, 96, 64), new THREE.MeshBasicMaterial({ color: t.surface })); root.add(ball, pts);
+    const rim = new THREE.Mesh(new THREE.SphereGeometry(1.004, 96, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(t.carbon) } }, vertexShader: `varying vec3 n; void main(){ n=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader: `uniform vec3 c; varying vec3 n; void main(){ float f=pow(1.-max(0.,n.z),3.2); gl_FragColor=vec4(c,f*.34);\n#include <colorspace_fragment>\n}` })); root.add(rim);
+    const cairo = V(stops[0]!.lat, stops[0]!.lng), arcs = stops.slice(1).map((c, i) => { const b = V(c.lat, c.lng), m = cairo.clone().add(b).normalize().multiplyScalar(1 + cairo.distanceTo(b) * 0.42 + i * 0.012), curve = new THREE.QuadraticBezierCurve3(cairo.clone().multiplyScalar(1.004), m, b.clone().multiplyScalar(1.004)), mat = new THREE.ShaderMaterial({ transparent: true, uniforms: { p: { value: 0 }, c: { value: new THREE.Color(t.carbon) }, h: { value: new THREE.Color(t.yellow) }, k: { value: 1 } }, vertexShader: `varying float x; void main(){ x=uv.x; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`, fragmentShader: `uniform float p; uniform float k; uniform vec3 c; uniform vec3 h; varying float x; void main(){ if(x>p) discard; float head=smoothstep(p-.09,p,x)*step(p,.995); gl_FragColor=vec4(mix(c,h,head),k);\n#include <colorspace_fragment>\n}` }), mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, 0.0024, 8), mat); root.add(mesh); return mat; });
+    const pins = stops.map((c, i) => { const g = new THREE.Group(); c.cities.forEach(([la, ln], k) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(k ? 0.0032 : 0.0062, k ? 0.0032 : 0.0062, 0.004, 20), new THREE.MeshBasicMaterial({ color: k ? t.ink : t.yellow })), at = V(la, ln, k ? 1.004 : 1.007); m.position.copy(at); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), at.clone().normalize()); if (!k) { const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.0088, 0.0088, 0.002, 24), new THREE.MeshBasicMaterial({ color: t.ink })); ring.position.copy(V(la, ln, 1.005)); ring.quaternion.copy(m.quaternion); g.add(ring); } g.add(m); }); g.userData.i = i; root.add(g); return g; });
+    return { root, u, arcs, pins };
+  }, [stops, dots, theme]);
+  useEffect(() => { scene.add(kit.root); gl.setClearColor(0, 0); return () => { scene.remove(kit.root); kit.root.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }); }; }, [kit, scene, gl]);
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 0.05), st = s.current, el = document.getElementById(host), r = el?.getBoundingClientRect(); if (!r) return; const want = THREE.MathUtils.clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1) * (stops.length - 0.001); st.p += (want - st.p) * Math.min(1, dt * 5); st.t += dt;
+    const last = stops.length - 1, i = Math.min(last, Math.floor(st.p)), j = Math.min(last, i + 1), f = THREE.MathUtils.smoothstep(st.p - i, 0.5, 1), a = stops[i]!, b = stops[j]!, dir = V(a.lat, a.lng).lerp(V(b.lat, b.lng), f).normalize(), hop = Math.sin(f * Math.PI) * 0.22, intro = 1 - THREE.MathUtils.smoothstep(st.p, 0, 0.55), dist = (low ? 2.2 : 1.86) + hop + intro * 1.25;
+    const rtl = document.documentElement.dir === "rtl", cam = camera as THREE.PerspectiveCamera; cam.position.copy(dir).multiplyScalar(dist).add(new THREE.Vector3(0, -0.24 * (1 - intro), 0)); cam.up.set(0, 1, 0); cam.lookAt(dir.clone().multiplyScalar(0.78 * (1 - intro))); if (low) cam.setViewOffset(size.width, size.height, 0, size.height * 0.2, size.width, size.height); else cam.setViewOffset(size.width, size.height, size.width * (rtl ? 0.2 : -0.2), 0, size.width, size.height); cam.updateProjectionMatrix();
+    kit.u.uActive.value = Math.round(st.p) > last ? last + 1 : Math.min(last, Math.floor(st.p + 0.25)) + 1; kit.u.uTime.value = st.t; kit.u.uPx.value = size.height * gl.getPixelRatio() * 0.0125 * (1 + intro * 0.7);
+    kit.arcs.forEach((m, k) => { m.uniforms.p!.value = THREE.MathUtils.smoothstep(st.p, k + 0.45, k + 1.1); m.uniforms.k!.value = Math.abs(k + 1 - st.p) < 0.8 ? 1 : 0.55; });
+  });
+  return null;
+}
+export default function GlobeScene({ stops, host }: { stops: GlobeStop[]; host: string }) {
+  const { resolvedTheme } = useTheme(), theme = resolvedTheme === "dark" ? "dark" : "light", [dots, setDots] = useState<{ pos: Float32Array; g: Float32Array } | null>(null);
+  useEffect(() => { let dead = false; fetch("/data-land.json").then((r) => r.json()).then((d: { dots: string }) => { if (dead) return; const b = Uint8Array.from(atob(d.dots), (c) => c.charCodeAt(0)), v = new DataView(b.buffer), n = b.length / 5, pos = new Float32Array(n * 3), g = new Float32Array(n); for (let i = 0; i < n; i++) { V(v.getInt16(i * 5 + 2, true) / 100, v.getInt16(i * 5, true) / 100).toArray(pos, i * 3); g[i] = v.getUint8(i * 5 + 4); } setDots({ pos, g }); }).catch(() => undefined); return () => { dead = true; }; }, []);
+  return <Canvas flat dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }} camera={{ fov: 38, near: 0.05, far: 12, position: [0, 0, 3] }}>{dots && <Globe key={theme} stops={stops} host={host} dots={dots} theme={theme} />}</Canvas>;
+}

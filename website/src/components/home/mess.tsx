@@ -44,7 +44,7 @@ export function Mess() {
         </div>
         <div ref={pit} data-cursor={ar ? "ارمِها" : "Throw it"} className="mess wrap relative mt-6 w-full flex-1 pb-24 md:[&[data-sorted]]:pe-[22rem]">
           {MESS.map((m, i) => (
-            <div key={i} data-it className={cn("mess-it flex w-max max-w-[24rem] touch-pan-y select-none items-center gap-3 px-4 py-3 text-[1.05rem] md:text-[clamp(1.2rem,1.9vw,1.75rem)] md:px-7 md:py-5 font-semibold", face[m.kind])}>
+            <div key={i} data-it className={cn("mess-it flex w-max max-w-[88vw] touch-pan-y select-none items-center gap-3 px-4 py-3 text-[1.05rem] md:text-[clamp(1.2rem,1.9vw,1.75rem)] md:px-7 md:py-5 font-semibold", face[m.kind])}>
               <Icon name={m.kind === "call" ? "phone" : m.kind === "note" ? "alert" : "chat"} className="size-[1.2em] shrink-0" /><span>{pick(l, m.text)}</span>
               <span className="mess-done hidden items-center gap-2 font-medium"><Icon name="check" className="size-4 text-ok" />{pick(l, m.order)}</span>
             </div>))}
