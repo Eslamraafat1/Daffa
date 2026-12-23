@@ -21,7 +21,7 @@ async function open(): Promise<Handle> {
   const { drizzle } = await import("drizzle-orm/pglite");
   const dir = process.env.PGLITE_DIR ?? path.join(process.cwd(), ".data", "pg");
   if (dir !== "memory://") mkdirSync(dir, { recursive: true });
-  const client = new PGlite(dir);
+  const client = new PGlite(dir, { relaxedDurability: process.env.PGLITE_RELAXED === "1" });
   await client.waitReady;
   return { db: drizzle(client, { schema }) as unknown as DB, kind: "pglite", close: () => client.close() };
 }

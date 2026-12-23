@@ -1,0 +1,290 @@
+{
+ "about-helm": {
+  "src": "/images/about-helm.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAABQAgCdASoQAAwAA4BaJZgCdAYsZN2/0I9MrkAA/vTwF0i/UJlVON71o3hma+miMKCtaXXo68+pBtA+rb+0GQP6HvEzegwoqY+1fhtfygbMPf1mAUTxmH8zNqtvpTwCf0cO7ehCw6O7dcGDpFGAwLL9DUUAAA==",
+  "ar": "دفّة سفينة زرقاء تدور حولها السيارات",
+  "en": "A blue ship's helm with vehicles circling it"
+ },
+ "app": {
+  "src": "/images/app.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwAQCdASoQAAwAA4BaJQBOgCIisP0KuQAA/vKFSYKFIWUPfUb8Q8KUHARr/a30YMmNjH/UhXVkK2LinipBVrueB3tf4LyGuzlaje65f8d8JEpATFWWG/r6wJxf5ESbJdC+J8gA",
+  "ar": "هاتفان بلون وردي وأصفر بجانب سيارة وطرود",
+  "en": "A pink phone and a yellow phone beside a car and parcels"
+ },
+ "bahrain": {
+  "src": "/images/bahrain.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoQAAwAA4BaJYwAAxYYrA0jTfAA/u3u9ygpD0B4kM8MzX0X+cxqU9lzFhjzd2x91UCN2haluwQGxpSbLv+LrJ7VnSf1FS7BrKjWwAAA",
+  "ar": "برجان مثلثان ومركب شراعي",
+  "en": "Twin triangular towers and a dhow"
+ },
+ "blog-address": {
+  "src": "/images/blog-address.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAQCdASoQAAwAA4BaJZQAD49w4tW1j7QA/uhgHxOiEkHoPCyuMr4ZxDjdO15dtsW3ZRH3iB/1eNxtJ9/DPsQzXPtuCuzR0RZ9TtD0w1caHvDrAvOsZizIULyA4AAA",
+  "ar": "علامة موقع فوق حي سكني",
+  "en": "A location pin above a residential district"
+ },
+ "blog-api": {
+  "src": "/images/blog-api.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAQCdASoQAAwAA4BaJbACdAEQ+OTmrYAA/t6aHY4x58FnrULHkXeewxGqtrvFRhlajmcIveamjZZi9TjvSmkexlhjKsbDDpKJdUJWkMqILO5NP9ZDZ38sfo3GGMAA",
+  "ar": "وحدات ملوّنة تصلها خطوط زرقاء",
+  "en": "Coloured blocks joined by a blue line"
+ },
+ "blog-car": {
+  "src": "/images/blog-car.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAwAgCdASoQAAwAA4BaJbACdAD8v/P/aiZcyAD+Zni+vG7wKPir41pvqVUfYj+43bAkap/NCnBOqkqvGUAV+G/x/XKqmknab9q7ssc659js3st9hqqpKP5v/N43mMGOMOYVXAAA",
+  "ar": "سيارة وشاحنة ودراجة على الطريق نفسه",
+  "en": "A car, a van and a bike on one road"
+ },
+ "blog-cod": {
+  "src": "/images/blog-cod.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoQAAwAA4BaJbACdAEOn1bcAAD+8hDTuVjQbsnMkvqigax5LLjuOtCG93HbreGzQvaW1lX2tev5240AAAA=",
+  "ar": "أكوام عملات بجانب طرد",
+  "en": "Stacks of coins beside a parcel"
+ },
+ "blog-cost": {
+  "src": "/images/blog-cost.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwAgCdASoQAAwAA4BaJbACdIE02KAY0K4wAAD+86xMaJvvochrkjvSoVE+I5wXmq78IyQkvBaukwk47S94PVEenGOWlfGJ1upaELjch4DAs7wfhuci/+rtqSbeRkK481/j96Y6SPlAFQAA",
+  "ar": "أعمدة متدرجة فوق كل منها طرد",
+  "en": "Rising columns, each carrying a parcel"
+ },
+ "blog-packing": {
+  "src": "/images/blog-packing.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwAgCdASoQAAwAA4BaJZgCdAEVV7+8OrvQAAD+6rTLvMiBKxtiLIvfF1htzhA7kcy7bV5VytklmWlKzjMjSv5HMQ8F66S9bRNGnol48GrxXv7xyCDDmnLx4q9PJZUIwAA=",
+  "ar": "صناديق مغلقة بإحكام وشريط لاصق",
+  "en": "Tightly packed boxes and a roll of tape"
+ },
+ "blog-ramadan": {
+  "src": "/images/blog-ramadan.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoQAAwAA4BaJbACdAEO6+OaAAD+9q9vL/3IdBKFjXbpEtdo9Cc6uaBj2oxYwXfMdv0SGoouwTvwLRk5f+YXFM8qe8D/cDEAyKAAAA==",
+  "ar": "مسجد وزينة مضيئة ودراجة توصيل ليلًا",
+  "en": "A mosque, lit decorations and a delivery bike at night"
+ },
+ "blog-returns": {
+  "src": "/images/blog-returns.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoQAAwAA4BaJYwCsAEN8cfYRCDAAP7tSBDRP7hLh81Kvrl++wL3OZ40Gz8xsWo/Y8hpoFDqMhuWBoYdf9Q0bKHQUmZRa5ZCAzrem9FEAAA=",
+  "ar": "مسار دائري يعود بالطرد إلى بدايته",
+  "en": "A looped route bringing a parcel back"
+ },
+ "cash-on-delivery": {
+  "src": "/images/cash-on-delivery.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAQCdASoQAAwAA4BaJZACdAEPhgDaxaQA/vT1HWz/5cgbRTysyfWnkNop1qx1h+MIDrvZ0kzPUveM2ejM6sXtZOyPQ+iBe/pTtzVZakBGAiwTzYW/kSt0TU80AAAA",
+  "ar": "سائق يسلّم طردًا لمستلم وبجانبهما عملات",
+  "en": "A driver hands a parcel to a recipient beside stacked coins"
+ },
+ "contact": {
+  "src": "/images/contact.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABwAgCdASoQAAwAA4BaJQBOhgjpEXlhFhjhBCW8AP71HZjr8BpH+LEqpGM3LeXEoMunkU8xMyeUQQrwnR2SpVUW/l8pbvrIqcGia+RxnwIWNut+aUL/iyQJCEhJXPzIcAA=",
+  "ar": "ظرف كبير ودراجة توصيل",
+  "en": "A large envelope and a delivery bike"
+ },
+ "container": {
+  "src": "/images/container.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAQCdASoQAAwAA4BaJbAC7AENc4q3yQAA/vISnwSIaNeZQH1bJauqFcQUjaOrJy9XtT56M/BcxWgI1u+dH/9XdIdjXiOELc56lH6yj9fyipmx72AAAA==",
+  "ar": "حاويات ملوّنة وطرود في ساحة",
+  "en": "Coloured containers and parcels in a yard"
+ },
+ "coverage": {
+  "src": "/images/coverage.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAwAA4BaJQBYdiIJkpRJfZgA/t9Zew53RH23L+aVK39pvIW2q/4zCmP5y7xxo3VKd2N517phmJtWZP8AAA==",
+  "ar": "جزر مصغّرة تمثل مصر ودول الخليج تصلها خطوط",
+  "en": "Small islands standing for Egypt and the Gulf, linked by routes"
+ },
+ "drivers": {
+  "src": "/images/drivers.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQAQCdASoQAAwAA4BaJbACdADy9FJoAAD+8nBgKlXIyyA5JSk+UZWKtYoXHs0hbEZ9yDXlkilbm+l63EJ+W1MbnS3LY1n4CVEdpvK0kJi+1wje1pmvTthau3yDEt3qxkY7x0jZTdQxsXwA",
+  "ar": "سيارة صفراء وسائق على طريق المدينة",
+  "en": "A yellow car and its driver on a city street"
+ },
+ "egypt": {
+  "src": "/images/egypt.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACwAQCdASoQAAwAA4BaJZwAAuVNCcjwAP7t7uWcGjHIKsx1RnGpHC2qXd6fMeHJTjaPBaxGOfrLw/4ALu2ofaheaOTvON4vrfESeRAAAZGsfUOAAAA=",
+  "ar": "شارع مصري وخلفه الأهرامات ومسجد",
+  "en": "An Egyptian street with pyramids and a mosque behind"
+ },
+ "hero": {
+  "src": "/images/hero.webp",
+  "w": 1920,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAoAA4BaJZQAAvloKidIx1sAAP7I/nEQEkNdNCr4yEi4RK4mTAksemhUK5rGCGz90yQtBychzSv6k0gSj/cB+NSs5oMl31KWFw2MAeOIEaAA",
+  "ar": "مدينة ورقية مصغّرة تتحرك فيها السيارات على مسارات زرقاء منظّمة",
+  "en": "A miniature paper city where every vehicle follows an organised blue route"
+ },
+ "hero-dark": {
+  "src": "/images/hero-dark.webp",
+  "w": 1920,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAAAQAgCdASoQAAoAA4BaJbACdAEPC4pNTU04AP71nMGTGGESNj0fQGWbVATxrCWh54M8f7c8zw+nI8Ug6O+fFtSIAAA=",
+  "ar": "مدينة ورقية مصغّرة تتحرك فيها السيارات على مسارات زرقاء منظّمة",
+  "en": "A miniature paper city where every vehicle follows an organised blue route"
+ },
+ "hero-tall": {
+  "src": "/images/hero-tall.webp",
+  "w": 900,
+  "h": 1500,
+  "blur": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBACdASoQABsAPu1iqU2ppaOiMAgBMB2JQAECBdAC1a0fLY5M/l/+QAD+/XhidByxUlZl8Z0M6PZEydBib31GzW70xKY0LEiaoNg+26nbnJ4cGyLb0GIBplJicj7x5ebSRT6KnxI4UL64IzpLADiFE9POXo190nyUrvKaOhzQLsUWVOU20h62n8zVtRPrgQgAAA==",
+  "ar": "مدينة ورقية مصغّرة بمسارات زرقاء",
+  "en": "A miniature paper city with blue routes"
+ },
+ "hero-tall-dark": {
+  "src": "/images/hero-tall-dark.webp",
+  "w": 900,
+  "h": 1500,
+  "blur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABQAwCdASoQABsAPu1Ct1apoqakGAEwHYlmAJ0AcDayTrHIwAD+98wXx3/EeevSXdTL0LY+9wUHVValdqAbKB/Cy/S0VgqRYBjMGnt9Vd3Kf3ZcZwlqtFlQUaV0FQuufHJUEUMJxBwAAA==",
+  "ar": "مدينة ورقية مصغّرة بمسارات زرقاء",
+  "en": "A miniature paper city with blue routes"
+ },
+ "intercity-freight": {
+  "src": "/images/intercity-freight.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoQAAwAA4BaJYgCdAEOJRjgAAD+85qxmxChGRXjEradP8zjR4ek6tlgaL0CXqNJY5D03XgHjAbNsoCxKm24AAAA",
+  "ar": "حاوية زرقاء على طريق صحراوي بين المدن",
+  "en": "A blue container on a desert road between cities"
+ },
+ "kuwait": {
+  "src": "/images/kuwait.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAQCdASoQAAwAA4BaJQAAYu8ccAzQuAD+646u4GtU66hQblSQ3y/9ERjC63b729UUeOYsMi78GVt1cKqfuVD2gVKzeCFwpxZSbS+9kFKqO8PD8K9xigAA",
+  "ar": "برجان بكرات زرقاء ومركب شراعي",
+  "en": "Two towers with blue spheres and a dhow"
+ },
+ "lost": {
+  "src": "/images/lost.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoQAAwAA4BaJQBOgCHQQAR8AAD+8ExhB0oagBc7slpOv52YdmxpbWLk1K61IPo3eDupnIAA",
+  "ar": "طرد وحيد في الصحراء خلفه أثر طريق متعرّج",
+  "en": "A lone parcel in the desert at the end of a wandering trail"
+ },
+ "merchants": {
+  "src": "/images/merchants.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQAgCdASoQAAwAA4BaJaACdAYtfve+uwKAAP7yEk2oCVtuNBQ2taZyjkD8B5b3kWF70tL2DtSAVRoBh6TCU0MeyVqjDESlN2lciAgZDbITYLnBR9xAAA==",
+  "ar": "ثلاثة متاجر ملوّنة وطرود جاهزة للاستلام",
+  "en": "Three colourful shops with parcels ready for pickup"
+ },
+ "next-day": {
+  "src": "/images/next-day.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoQAAwAA4BaJYwAAxebr08UHsgA/ufuMy5F/jTT+iSF/Xi4Z3v5hXKdD69MELhdrazNCZTr6iyYU8uoLw/3pIiYRSYCqim8gCEf5IAA",
+  "ar": "طرود مرتبة أمام متجر بانتظار الشاحنة",
+  "en": "Parcels lined up outside a shop, ready for the van"
+ },
+ "night": {
+  "src": "/images/night.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAwAA4BaJbACdAEOYheZAAD+9osUALXeWetNxcE1LN0NalNQa7efpsf3I40mWJUKn2OS26rgaCpeyJQeaspoYdwAAA==",
+  "ar": "سيارة تضيء شارعًا ليليًا",
+  "en": "A car lighting up a street at night"
+ },
+ "oman": {
+  "src": "/images/oman.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAQCdASoQAAwAA4BaJQBdgMXS3KaXAAD+7e7lmZI90KRyX9UdDFe+DSMjrGmOQW3clfb7NnXlEd0DoOsqrOhDr0vI3CTE5HREiZhZ95HgemGelJ9cRPYYAAA=",
+  "ar": "مبانٍ بيضاء منخفضة أمام الجبال",
+  "en": "Low white buildings in front of mountains"
+ },
+ "platform": {
+  "src": "/images/platform.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAwAA4BaJagCdAYtLi/1z56AAP72E80QbcojWztLEmWgFsKa4Z1hL8gnZMiTajMejtE98l8viRQp3yxiRN3is0mIqyuC6Zk9AkQ89vXjgAAA",
+  "ar": "طبقات النظام مفصولة فوق بعضها",
+  "en": "The layers of the system, separated and stacked"
+ },
+ "qatar": {
+  "src": "/images/qatar.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwAQCdASoQAAwAA4BaJZgC7ADjRnjvywAA/vCL+uJc+zbK96Qqr/AGsWnzTUPBrhnDxOLMYEDOMOWERHq1dOrJFSNGBtllaW9PbBAagJ7L49SPCkXzhJbAhMNEoT/5Pne81rXU8AA=",
+  "ar": "أبراج مستديرة ومركب شراعي",
+  "en": "Round towers and a dhow"
+ },
+ "returns": {
+  "src": "/images/returns.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAQCdASoQAAwAA4BaJZwCdAEVVHzadWAA/vAWap9D4dzyrs9lXUdHhPKCVc94SMecr11HL5Y2y2yiYXmyeWRzpj5Or13fo/D54ptikgB41RSeAAA=",
+  "ar": "شاحنة صغيرة تعيد طردًا إلى المتجر",
+  "en": "A van bringing a parcel back to the shop"
+ },
+ "same-day": {
+  "src": "/images/same-day.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAAAQAgCdASoQAAwAA4BaJZQCdAD6m3Ng/y8AAP7x85Qp0HfP2XBmXnwtACM5RF68HRzbGP/WtlhKup5gmZIHwEBE8db7AAAA",
+  "ar": "سيارة صفراء ودراجة على طريق داخل المدينة",
+  "en": "A yellow car and a bike on a city road"
+ },
+ "saudi-arabia": {
+  "src": "/images/saudi-arabia.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABQAgCdASoQAAwAA4BaJYwC7AEP7fpgrUeQCYAA/uuOzdkEYfDfoLRu9/1UEV1+4D4NZ0x37eJZCD8HNNuoEIlu1QFfSLkdFZuq8Lbadq3w1Edz3W454AAA",
+  "ar": "برج ومسجد ونخيل في مدينة سعودية",
+  "en": "A tower, a mosque and palms in a Saudi city"
+ },
+ "scheduled-routes": {
+  "src": "/images/scheduled-routes.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoQAAwAA4BaJZQCw7Cnls74AAD+5270FoAS7xWcuB2dK+hVrFFD3fG8X2ufo7dJzh2hTAzIZIN1xRF7T3Agcc8cRMiEjE3AAAA=",
+  "ar": "ثلاث سيارات على ثلاثة خطوط متوازية",
+  "en": "Three vehicles on three parallel routes"
+ },
+ "track": {
+  "src": "/images/track.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAQCdASoQAAwAA4BaJQAATO98x4ybgAD+5+0KVBQuXBEhkJnbLD3zXl0nHxjsKyKTwy9XVXc2PBStaQ/86Lykx8NftNV8EgcE35Bl9MDEUp4+mSuP4noAAAA=",
+  "ar": "شاحنة تقترب من علامة موقع عند تقاطع",
+  "en": "A van nearing a location pin at a crossroads"
+ },
+ "united-arab-emirates": {
+  "src": "/images/united-arab-emirates.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAQCdASoQAAwAA4BaJZQAAumm7HO6e7gA/u49S2SNFozdr3jikZku56lCO7AWgLSlLKkZCENm897q4kuDMYQAgSjznxNg/RRtskCutelPx7deu5ut22OAAAA=",
+  "ar": "أبراج زجاجية وبرج هواء تقليدي",
+  "en": "Glass towers and a traditional wind tower"
+ }
+}

@@ -1,0 +1,3 @@
+import sharp from "sharp"; import { readdirSync } from "node:fs";
+const fs = readdirSync("public/images").filter((f) => f.endsWith(".webp") && (process.argv.length < 4 || process.argv.slice(3).some((n) => f.startsWith(n)))), W = 480, H = 360, C = 4;
+for (let p = 0; p * 12 < fs.length; p++) { const s = fs.slice(p * 12, p * 12 + 12); await sharp({ create: { width: W * C, height: H * Math.ceil(s.length / C), channels: 3, background: "#fff" } }).composite(await Promise.all(s.map(async (f, i) => ({ input: await sharp("public/images/" + f).resize(W - 6, H - 6, { fit: "cover" }).toBuffer(), left: (i % C) * W, top: Math.floor(i / C) * H })))).jpeg({ quality: 85 }).toFile(`${process.argv[2]}-${p}.jpg`); console.log(p, s.join(" ")); }
