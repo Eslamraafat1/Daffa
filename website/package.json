@@ -15,6 +15,7 @@
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-table": "^9.3.7",
     "animejs": "^5.1.0",
+    "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.31",
     "bwip-js": "^4.11.4",
     "drizzle-orm": "^0.45.4",
@@ -31,6 +32,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.94.0",
+    "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "three": "^0.188.0",
     "zod": "^4.6.7"
@@ -52,5 +54,22 @@
     "tsx": "^4.23.16",
     "typescript": "6.0",
     "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "setup": "tsx --conditions=react-server scripts/setup.ts",
+    "simulate": "tsx scripts/simulate.ts",
+    "images": "tsx scripts/generate-images.ts",
+    "db:generate": "drizzle-kit generate",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "contract:sync": "node scripts/contract.mjs sync",
+    "contract:check": "node scripts/contract.mjs check"
   }
 }
