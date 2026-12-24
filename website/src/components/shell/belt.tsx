@@ -13,6 +13,6 @@ export function Belt({ word, arabic, hint }: { word: string; arabic: boolean; hi
     return () => { cancelAnimationFrame(raf); io.disconnect(); el.removeEventListener("pointerdown", nudge); el.removeEventListener("pointerover", over); };
   }, [arabic]);
   return <div ref={ref} aria-hidden="true" data-cursor={hint} className="relative h-[clamp(9rem,24vw,22rem)] select-none" dir="ltr">
-    {items.map((c, i) => <div key={i} data-box className="absolute bottom-8 left-0 grid h-[78%] touch-manipulation place-items-center will-change-transform" style={{ width: `${100 / items.length}%`, transform: `translateX(${i * 100}%)` }}><span dir="auto" className={`font-display text-[clamp(5rem,${arabic ? 15 : 17}vw,16rem)] font-extrabold leading-[1.35] text-carbon`}>{c}</span></div>)}
+    {items.map((c, i) => <div key={i} data-box className="absolute bottom-8 left-0 grid h-[78%] touch-manipulation place-items-center will-change-transform" style={{ width: `${100 / items.length}%`, transform: `translateX(${i * 100}%)` }}><span dir="auto" className="font-display font-extrabold leading-[1.35] text-carbon" style={{ fontSize: `clamp(5rem,${arabic ? 15 : 17}vw,16rem)` }}>{c}</span></div>)}
     <div data-rollers className="absolute inset-x-0 bottom-0 h-8 border-t-4 border-ink bg-[radial-gradient(circle_at_50%_50%,var(--ink)_0_9px,transparent_10px)] bg-[length:44px_100%]" /></div>;
 }

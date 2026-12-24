@@ -1,0 +1,134 @@
+## Do you need an integration at all?
+
+Maybe not. If you send five orders a day, the form in your portal is quicker than any integration. The need starts when you catch yourself copying the same names and addresses from one screen to another and getting a digit wrong every couple of days.
+
+There are three ways to send orders to Daffa. They share one account and one set of price rules, and they all end up in the same list.
+
+| | Form | CSV file | API |
+|---|---|---|---|
+| Suits | Up to about 10 orders a day | One or two batches a day | A steady flow |
+| Needs a developer | No | No | Yes |
+| Map pin | Yes | No, measured to the city centre | Yes |
+| Price before confirming | Shown as you type | After upload, on each order | Through a separate quote call |
+| Status updates | In the portal | In the portal | Sent to your store |
+| Limit | One order | 500 rows a file | 300 orders a minute |
+
+## How do you upload a CSV?
+
+Export your orders, then name the columns exactly like this:
+
+```csv
+recipient_name,recipient_phone,city,address,contents,weight_kg,cod,service,reference,notes
+Mona Ahmed,01001234567,Cairo,"Maadi, Road 9, building 41, flat 8",Bag,1.2,850,same_day,A-1042,Bell is broken
+```
+
+The first six columns are required. City names work in Arabic or English. If you leave the service blank, we treat it as same-day.
+
+Do a trial run first. The system reads the whole file and lists every mistake with its row number and column name, without creating anything. When you upload for real, the good rows become orders and the bad ones stay in a list for you to fix.
+
+## How do you create an order with the API?
+
+Generate a key on the Developers page of your portal. It's shown once, so store it in an environment variable on your server. Never put it in code that reaches a customer's browser.
+
+```http
+POST /api/v1/orders
+Authorization: Bearer dfk_...
+Idempotency-Key: order-A-1042
+Content-Type: application/json
+
+{
+  "pickupAddressId": "adr_...",
+  "service": "same_day",
+  "vehicle": "bike",
+  "recipientName": "Mona Ahmed",
+  "recipientPhone": "+201001234567",
+  "cityId": "cairo",
+  "addressLine": "Maadi, Road 9, building 41, flat 8",
+  "landmark": "Opposite the metro station",
+  "lat": 29.9602,
+  "lng": 31.2569,
+  "contents": "Bag",
+  "weightG": 1200,
+  "codMinor": 85000,
+  "reference": "A-1042"
+}
+```
+
+Four things that often trip people up:
+
+1. **Amounts are whole numbers in the smallest unit.** EGP 850 is 85000. Oman, Bahrain and Kuwait use three decimals, so KWD 12.500 is 12500.
+2. **Weight is in grams.** 1.2 kg is 1200.
+3. **The pickup address is an ID, not text.** List yours with `GET /api/v1/addresses`.
+4. **So is the city.** The full list is at `GET /api/v1/countries` and doesn't need a key.
+
+To show a price at checkout before creating anything, call `POST /api/v1/quote`.
+
+## How do you avoid duplicate orders?
+
+Picture the connection dropping after you send the request and before you get the answer. Was the order created? Resend it without protection and two drivers may turn up for one parcel.
+
+The `Idempotency-Key` header solves this. Send a unique value per order, such as your own order number. If the same key arrives with the same content, we return the first answer and create nothing new. If it arrives with different content we refuse it, because that points to a bug on your side that deserves attention.
+
+## How do you find out what happened to an order?
+
+Register a URL in your store and choose the events you care about:
+
+| Event | Sent when |
+|---|---|
+| `order.created` | The order is created |
+| `order.updated` | Its status changes |
+| `order.delivered` | It's delivered |
+| `order.returned` | The parcel is back with you |
+| `payout.paid` | Your money has been transferred |
+
+Reply with a status between 200 and 299 within eight seconds, and leave any heavy work until after you've replied. If we don't get a successful response, we try again after 30 seconds, 2 minutes, 10 minutes, 1 hour and 6 hours. That's six attempts in total.
+
+The same event can reach you twice. Store the value of `x-daffa-delivery` and ignore repeats.
+
+## How do you know it really came from us?
+
+Anyone who knows your URL could post "delivered" to it. So we sign every event with a secret that's shown once, when you add the URL. Check it before you believe the contents:
+
+```js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+export function isFromDaffa(rawBody, header, secret) {
+  const [t, v1] = header.split(",").map((part) => part.split("=")[1]);
+  const fresh = Math.abs(Date.now() / 1000 - Number(t)) < 300;
+  const expected = createHmac("sha256", secret).update(`${t}.${rawBody}`).digest("hex");
+  return fresh && v1?.length === expected.length && timingSafeEqual(Buffer.from(v1), Buffer.from(expected));
+}
+```
+
+Pass in the raw body exactly as it arrived, not the parsed JSON. Turning it back into text can change a single space, and then the signature fails. The header is called `x-daffa-signature`.
+
+## What do the error messages mean?
+
+Every error has the same shape: a stable code for your program, a message for a person and a request ID. If one field is to blame, you'll find its name under `fields`.
+
+| Status | Meaning | What to do |
+|---|---|---|
+| 401 | The key is missing or revoked | Check the header, then create a new key |
+| 409 | A conflict, such as cancelling after pickup | Read the order's status first, and don't retry |
+| 422 | A field isn't valid | Fix the field it names and resend |
+| 429 | Too many requests | Wait a minute, then slow down |
+| 500 | A fault on our side | Retry with the same idempotency key |
+
+Don't show the raw message to your customer. Log it with the `requestId` and quote that ID to support, so we can go straight to your request.
+
+## How do you keep the key safe?
+
+- **One key per system.** If one leaks, you revoke it and the others keep working.
+- **A clear name.** "Web store" will mean more in six months than "key 2".
+- **A monthly look.** The portal shows when each key was last used. Revoke the idle ones.
+- **Replace, then revoke.** Create the new key, put it in your store, and only then remove the old one.
+
+## A one-day integration plan
+
+1. Request a quote and show it at checkout.
+2. Create one order to your own address, then cancel it before pickup.
+3. Add webhooks, press the test button and make sure verification passes.
+4. Send the same order twice with the same key and check that only one appears in the portal.
+5. Go live for one city, watch it for two days, then open the rest.
+
+The full OpenAPI specification is at `/api/docs/openapi.json`. No developer yet? Start with a CSV today. You won't have to change accounts when you move to the API. To see what the driver does with this data, read [how it works](/how-it-works).

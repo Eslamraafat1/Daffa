@@ -106,3 +106,5 @@ html[data-motion=on] .mess:not([data-live]) { visibility:visible; }
 .env[open] .letter { animation:letter .6s .12s both cubic-bezier(.2,.9,.25,1); } .env .letter { z-index:-1; } .env { isolation:isolate; }
 @keyframes letter { from { transform:translateY(-105%); } }
 .stamp > span { mask-image:radial-gradient(#000 62%,#0008 64%),radial-gradient(circle at 20% 30%,#000 70%,#0006); mask-size:7px 6px,100% 100%; mask-composite:add; }
+@keyframes drain { from { stroke-dashoffset:0; } to { stroke-dashoffset:1; } }
+@keyframes belt { to { transform:translateX(var(--to)); } } @keyframes ride { from { offset-distance:0%; } to { offset-distance:100%; } } @keyframes haul { from { transform:translateX(-120px); } 50% { transform:translateX(110px); } to { transform:translateX(-120px); } }

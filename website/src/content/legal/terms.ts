@@ -1,0 +1,58 @@
+import { brand } from "@/config/brand";
+import { ADDRESS, EMAIL, ENTITY, list, NAME, note, p, REGISTRATION, REVIEW_NOTE, TAX_ID, type LegalDoc } from "./types";
+
+export const terms: LegalDoc = {
+  slug: "terms", updated: "2026-12-24", reviewed: brand.legal.reviewed, reviewNote: REVIEW_NOTE,
+  title: { ar: "الشروط والأحكام", en: "Terms and conditions" },
+  description: { ar: "الاتفاق بين دفّة والتاجر والسائق والمستلم: الحسابات والأسعار والتحصيل والتحويلات والإلغاء والمسؤولية، بلغة واضحة. مسودة كاملة بانتظار المراجعة القانونية.", en: "The agreement between Daffa, merchants, drivers and recipients: accounts, prices, cash, payouts, cancellation and liability, in plain words. Draft for review." },
+  summary: { ar: "التاجر يصف الطرد بصدق ويدفع السعر الذي أكّده. السائق يوصّل بمركبته ويورّد ما حصّله كاملًا. ودفّة تنظّم وتتابع وتحاسب، وتحوّل ما وصلها.", en: "Merchants describe parcels honestly and pay the price they confirmed. Drivers deliver with their own vehicle and hand in all the cash they collect. Daffa organises, follows up, settles, and pays out what it has received." },
+  sections: [
+    { id: "parties", title: { ar: "الأطراف والتعريفات", en: "Who’s who" }, body: [
+      p(`«دفّة» أو «نحن» تعني ${ENTITY.ar}، سجل تجاري ${REGISTRATION.ar}، رقم ضريبي ${TAX_ID.ar}، وعنوانها ${ADDRESS.ar}.`, `“Daffa” or “we” means ${ENTITY.en}, registration ${REGISTRATION.en}, tax number ${TAX_ID.en}, at ${ADDRESS.en}.`),
+      list(["التاجر: من يفتح حساب متجر ويرسل طلبات.", "السائق: من يقدّم خدمة التوصيل بمركبته بعد قبول طلبه.", "المستلم: من يُسلَّم إليه الطرد.", "مبلغ التحصيل: النقد الذي يطلب التاجر تحصيله عند الباب."], ["Merchant: someone who opens a shop account and sends orders.", "Driver: someone approved to deliver with their own vehicle.", "Recipient: the person a parcel is delivered to.", "Cash amount: the money a merchant asks us to collect at the door."]),
+      p("استخدامك للخدمة يعني قبولك هذه الشروط وسياسة الخصوصية وسياسة الشحن.", "By using the service you accept these terms, the privacy policy and the shipping policy."),
+    ] },
+    { id: "accounts", title: { ar: "حسابك", en: "Your account" }, body: [
+      list(["عمرك 18 عامًا أو أكثر، وبياناتك صحيحة.", "تحافظ على كلمة مرورك ورموز الدخول ومفاتيح الربط. ما يُنفَّذ بها يُنسب إليك حتى تبلغنا بفقدها.", "حساب واحد لا يكون تاجرًا وسائقًا معًا.", "تحديث بياناتك مسؤوليتك."], ["You’re 18 or over and your details are true.", "You keep your password, sign-in codes and API keys safe. What’s done with them counts as yours until you tell us they’re lost.", "One account can’t be both a merchant and a driver.", "Keeping your details up to date is your responsibility."]),
+    ] },
+    { id: "merchant", title: { ar: "التزامات التاجر", en: "What merchants agree to" }, body: [
+      list(["وصف المحتوى والوزن بصدق، وتغليف الطرد بما يحميه.", "عدم إرسال أي شيء ممنوع في سياسة الشحن.", "الحصول على بيانات المستلم بطريقة قانونية، وإخباره أنها تُستخدم للتوصيل.", "تحديد مبلغ التحصيل الصحيح، والالتزام بقانون حماية المستهلك وبسياسة الإرجاع المعلنة لعملائه.", "دفع سعر الشحن لكل طلب سُلّم أو أُعيد."], ["Describe contents and weight honestly, and pack the parcel so it’s protected.", "Send nothing banned by the shipping policy.", "Obtain recipients’ details lawfully and tell them they’re used for delivery.", "Set the right cash amount, and follow consumer law and the returns policy they advertise.", "Pay the delivery price for each order that’s delivered or returned."]),
+      p("البيع بين التاجر وعميله. دفّة ليست طرفًا فيه، ولا تضمن جودة البضاعة.", "The sale is between the merchant and their customer. Daffa isn’t a party to it and doesn’t vouch for the goods."),
+    ] },
+    { id: "prices", title: { ar: "الأسعار والضرائب", en: "Prices and tax" }, body: [
+      list(["يظهر السعر شاملًا الضريبة قبل التأكيد، ويثبت بعده.", "قد نغيّر الأسعار للطلبات الجديدة. الطلب المؤكَّد لا يتأثر.", "لو تبيّن أن الوزن أو الحجم يختلف جوهريًا عن المسجَّل، يحق لنا رفض الاستلام وطلب إنشاء طلب صحيح.", "تُصدر فاتورة شهرية بالطلبات المكتملة."], ["You see the price with tax before confirming, and it’s fixed after that.", "We may change rates for new orders. Confirmed orders aren’t affected.", "If the weight or size is materially different from what was entered, we may refuse pickup and ask for a correct order.", "A monthly invoice covers completed orders."]),
+    ] },
+    { id: "cancel", title: { ar: "الإلغاء والمرتجعات", en: "Cancelling and returns" }, body: [
+      p("يلغي التاجر الطلب بلا رسوم قبل أن يستلمه السائق. بعد الاستلام لا يُلغى، بل يُسلَّم أو يُعاد.", "Merchants can cancel free of charge until the driver collects. After pickup an order can’t be cancelled. It’s either delivered or returned."),
+      p("عن الطرد المُعاد يُدفع سعر الشحن من دون رسوم التحصيل. وإعادة الجدولة بلا رسوم في الوقت الحالي، ويجوز لنا تحديد عدد المحاولات أو رسومها مستقبلًا بعد إعلان مسبق.", "A returned parcel is charged at the delivery price without the cash-handling fee. Rescheduling is currently free. We may set a limit or a charge in future, after giving notice."),
+    ] },
+    { id: "cash", title: { ar: "التحصيل والتحويلات", en: "Cash and payouts" }, body: [
+      list(["نحصّل المبلغ المسجَّل كاملًا، ضمن السقف المعلن لكل بلد.", "النقد الذي يحصّله السائق أمانة، وليس من أجره.", "نحوّل إلى التاجر بعد أن يورّد السائق النقد، ناقصًا أسعار الشحن المستحقة.", "التحويل بعملة بلد الحساب، إلى حساب باسم صاحب المتجر أو السائق.", "جدول التحويل: [يُستكمل: أيام الدفعات والحد الأدنى للتحويل]."], ["We collect the full recorded amount, within each country’s published limit.", "Cash collected by a driver is held in trust. It isn’t their pay.", "Merchants are paid after the driver hands the cash in, less delivery prices due.", "Payouts are in the currency of the account’s country, to an account in the name of the shop owner or driver.", "Payout schedule: [to be completed: payout days and minimum amount]."]),
+      p("راجع كشفك، وأبلغنا بأي خطأ خلال 30 يومًا [مدة مقترحة]. نصحّح الخطأ بقيد عكسي ظاهر، ولا نمحو القيد الأصلي.", "Check your statement and tell us about any mistake within 30 days [proposed period]. We correct errors with a visible reversing entry and don’t erase the original."),
+    ] },
+    { id: "drivers", title: { ar: "التزامات السائق", en: "What drivers agree to" }, body: [
+      list(["مستندات صحيحة وسارية، ومركبة صالحة ومرخّصة، وتأمين يغطي التوصيل.", "الالتزام بقواعد المرور، وبسلامته وسلامة غيره قبل أي موعد.", "الحفاظ على الطرد مغلقًا، وتسليمه بإثبات حقيقي.", "توريد النقد كاملًا عند الطلب أو عند بلوغ السقف.", "استخدام بيانات المستلم للتوصيل فقط، وعدم حفظها أو التواصل معه بعده.", "عدم إعارة الحساب لغيره."], ["Genuine, valid documents, a roadworthy and licensed vehicle, and insurance that covers delivery work.", "Obey traffic law, and put safety before any deadline.", "Keep parcels sealed and deliver them with genuine proof.", "Hand in all cash when asked, or on reaching the limit.", "Use recipients’ details for delivery only, without keeping them or getting in touch afterwards.", "Never lend the account to anyone."]),
+      p("يختار السائق أوقاته، ويحق له رفض أي عرض. وبحسب نموذج العمل الحالي هو متعاقد مستقل، لا موظف [تُراجَع صفة السائق وفق قانون العمل في كل بلد].", "Drivers choose their hours and may decline any offer. Under the current model they’re independent contractors, not employees [status to be reviewed under each country’s labour law]."),
+      p("قد نوقف حساب سائق مؤقتًا لو انتهى مستند، أو تأخر النقد، أو وُجد خطر على السلامة. نخبره بالسبب، ويحق له طلب المراجعة.", "We may pause a driver’s account if a document expires, cash is overdue or there’s a safety concern. We’ll say why, and they can ask for a review."),
+    ] },
+    { id: "liability", title: { ar: "الفقد والتلف والمسؤولية", en: "Loss, damage and liability" }, body: [
+      p("لو فُقد طرد أو تلف وهو في عهدة السائق، نفتح تحقيقًا من سجل الطلب وإثباتاته. يقدّم التاجر مطالبته خلال 7 أيام من التسليم أو من الموعد المتوقع [مدة مقترحة]، ومعها ما يثبت القيمة.", "If a parcel is lost or damaged while in a driver’s care, we investigate using the order’s record and proof. Merchants should claim within 7 days of delivery or the expected date [proposed period], with evidence of the value."),
+      p("سقف التعويض عن الطرد الواحد: [يُستكمل: قيمة لكل بلد، بعد الاتفاق مع شركة التأمين]. لا توجد حاليًا تغطية تأمينية معلنة، فلا ترسل ما تتجاوز قيمته قدرتك على تحمّل فقده قبل نشر هذا السقف.", "Maximum compensation per parcel: [to be completed: an amount for each country, once agreed with an insurer]. No insurance cover has been announced yet. Until this limit is published, please don’t send anything you couldn’t afford to lose."),
+      list(["لا نتحمل تلفًا سببه تغليف ضعيف أو وصف غير صحيح.", "ولا تأخيرًا سببه إغلاق طرق أو طقس أو قرار رسمي أو بيانات خاطئة.", "ولا خسائر غير مباشرة مثل الربح الفائت، في حدود ما يسمح به القانون."], ["We aren’t liable for damage caused by weak packing or an inaccurate description.", "Or for delays caused by road closures, weather, official decisions or wrong details.", "Or for indirect losses such as lost profit, as far as the law allows."]),
+      note("لا شيء هنا يلغي حقًا يمنحك إياه القانون ولا يجوز التنازل عنه.", "Nothing here removes a right the law gives you that can’t be waived."),
+    ] },
+    { id: "platform", title: { ar: "استخدام المنصّة والواجهة البرمجية", en: "Using the platform and API" }, body: [
+      list(["لا تحاول الوصول إلى بيانات غيرك، ولا تتجاوز حدود الاستخدام، ولا تنشئ طلبات وهمية.", "مفاتيح الربط لمتجرك وحده.", "قد تتوقف الخدمة للصيانة أو لعطل. نعمل على إعادتها، ولا نضمن عملها بلا انقطاع.", `اسم ${NAME.ar} وشعارها وتصميمها ملك لنا.`], ["Don’t try to reach other people’s data, exceed usage limits or create fake orders.", "API keys are for your own shop only.", "The service may stop for maintenance or faults. We’ll work to restore it but don’t guarantee it will never be interrupted.", `The ${NAME.en} name, logo and design belong to us.`]),
+    ] },
+    { id: "end", title: { ar: "إيقاف الحساب وإنهاؤه", en: "Suspension and ending" }, body: [
+      p("تستطيع حذف حسابك متى شئت، بعد إغلاق الطلبات وتسوية النقد. وقد نوقف حسابًا يخالف هذه الشروط أو القانون، مع إخطار صاحبه بالسبب ما لم يمنعنا القانون. وتبقى المستحقات المالية قائمة للطرفين.", "You can delete your account at any time once orders are closed and cash is settled. We may suspend an account that breaks these terms or the law, and we’ll explain why unless the law prevents it. Money owed on either side stays owed."),
+    ] },
+    { id: "law", title: { ar: "الخلافات والقانون", en: "Disputes and law" }, body: [
+      p(`ابدأ بتذكرة دعم أو رسالة إلى ${EMAIL.ar}. نسعى إلى الرد خلال 7 أيام عمل [مدة مقترحة]. ولو لم نصل إلى حل، يُطبَّق قانون [يُستكمل: البلد] وتختص محاكم [يُستكمل: المدينة]، من دون المساس بحق المستهلك في اللجوء إلى جهات بلده.`, `Start with a support ticket or a message to ${EMAIL.en}. We aim to reply within 7 working days [proposed period]. If we can’t settle it, the law of [to be completed: country] applies and the courts of [to be completed: city] decide, without affecting a consumer’s right to go to the authorities in their own country.`),
+      p("لو اختلف النص العربي عن الإنجليزي، يُعتمد العربي [يُؤكَّد في المراجعة القانونية].", "If the Arabic and English versions differ, the Arabic one applies [to be confirmed at legal review]."),
+    ] },
+    { id: "changes", title: { ar: "تعديل الشروط", en: "Changes" }, body: [
+      p("ننشر التعديل هنا بتاريخه، ونخبر أصحاب الحسابات قبل سريانه بـ14 يومًا على الأقل لو كان جوهريًا [مدة مقترحة]. استمرارك بعد ذلك يعني قبوله.", "We publish changes here with their date and give account holders at least 14 days’ notice of anything significant [proposed period]. Continuing after that means you accept them."),
+    ] },
+  ],
+};

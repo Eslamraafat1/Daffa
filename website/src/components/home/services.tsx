@@ -24,7 +24,7 @@ export function Services({ pictures }: { pictures: ReactNode[] }) {
         <ul ref={list} className="group/l border-t-2 border-ink">
           {SERVICES_INDEX.map((s, i) => (
             <li key={s.slug} data-svc={i} className="border-b-2 border-ink">
-              <Link href={`/services/${s.slug}`} className={cn("group relative grid items-center gap-x-8 py-3 transition-colors duration-300 pointer-fine:hover:text-carbon pointer-fine:focus-visible:text-carbon md:grid-cols-[1fr_16rem_auto] pointer-coarse:overflow-hidden pointer-coarse:min-h-[13rem] pointer-coarse:content-end")}>
+              <Link href={`/services/${s.slug}`} className={cn("group relative grid items-center gap-x-8 py-3 rtl:pb-7 transition-colors duration-300 pointer-fine:hover:text-carbon pointer-fine:focus-visible:text-carbon md:grid-cols-[1fr_16rem_auto] pointer-coarse:overflow-hidden pointer-coarse:min-h-[13rem] pointer-coarse:content-end")}>
                 <span aria-hidden className={cn("absolute inset-0 hidden transition-[clip-path] duration-700 ease-[cubic-bezier(.7,0,.2,1)] pointer-coarse:block [&_img]:size-full [&_img]:object-cover", open === i ? "[clip-path:inset(0)]" : "[clip-path:inset(0_0_100%_0)]")}>{pictures[i]}<i className="absolute inset-0 bg-[linear-gradient(to_top,#11153Ae6,#11153A00_78%)]" /></span>
                 <span className={cn("relative font-display text-[clamp(2.1rem,7.2vw,7.4rem)] font-extrabold leading-[1.62] transition-colors duration-500 ltr:leading-[1.06] ltr:tracking-[-.045em]", open === i && "pointer-coarse:text-white")}>{pick(l, s.name)}</span>
                 <span className={cn("relative text-lg leading-snug text-muted transition-colors duration-500", open === i && "pointer-coarse:text-white")}>{pick(l, s.short)}</span>

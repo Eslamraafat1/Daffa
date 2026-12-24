@@ -28,7 +28,7 @@ export function Cash({ l, q, cod }: { l: string; q: Quote; cod: number }) {
             <li key={i} data-slip className={`relative flex flex-col bg-surface p-6 md:px-7 ${i ? "md:border-s-2 md:border-dashed md:border-line" : ""}`}>
               <h3 className="font-display text-2xl font-bold">{pick(l, s.t)}</h3><p className="mt-1.5 text-muted md:min-h-[4.8em]">{pick(l, s.b)}</p>
               <table className="mt-4 w-full"><caption className="sr-only">{pick(l, s.t)}</caption><thead className="text-sm text-muted"><tr><th scope="col" className="pb-1 text-start font-normal">{ar ? "الحساب" : "Account"}</th><th scope="col" className="pb-1 text-end font-normal">{ar ? "المبلغ" : "Amount"}</th></tr></thead>
-                <tbody>{s.e.map((e) => <tr key={e.account} data-row className="border-t border-line"><td className="py-1.5">{pick(l, ACC[e.account])}</td><td className="print py-1.5 text-end text-2xl"><bdi dir="ltr" data-num={Math.abs(e.amountMinor)}>{e.amountMinor > 0 ? "+" : "−"}{m(e.amountMinor)}</bdi></td></tr>)}</tbody>
+                <tbody>{s.e.map((e) => <tr key={e.account} data-row className="border-t border-line"><td className="py-1.5">{pick(l, ACC[e.account])}</td><td className="py-1.5 text-end text-lg font-semibold tabular-nums"><bdi dir="ltr" data-num={Math.abs(e.amountMinor)}>{e.amountMinor > 0 ? "+" : "−"}{m(e.amountMinor)}</bdi></td></tr>)}</tbody>
               </table>
               <p className="mt-auto flex items-baseline justify-between border-t-2 border-ink pt-3 font-semibold">{ar ? "المجموع" : "Balance"}<span data-zero className="print text-4xl text-ok" dir="ltr">0.00</span></p>
             </li>))}

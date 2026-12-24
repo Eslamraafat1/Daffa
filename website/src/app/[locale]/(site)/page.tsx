@@ -9,6 +9,8 @@ import { Dispatcher } from "@/components/home/dispatcher";
 import { Price } from "@/components/home/price";
 import { Network } from "@/components/home/network";
 import { Services } from "@/components/home/services";
+import { Container } from "@/components/home/container";
+import { Phones } from "@/components/home/phones";
 import { Cash } from "@/components/home/cash";
 import { Night } from "@/components/home/night";
 import { Questions } from "@/components/home/questions";
@@ -26,5 +28,5 @@ const net = COUNTRIES.map((c) => ({ slug: slug(c.en), ar: c.ar, en: c.en, cur: c
 const drive = COUNTRIES.map((c) => ({ code: c.code, ar: c.ar, en: c.en, cur: c.currency, pay: quote(c.code, 8000, 0).driverPayoutMinor }));
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: l } = await params; setRequestLocale(l);
-  return <><Hero poster={<><Picture name="hero" l={l} alt="" sizes="100vw" className="absolute inset-0 hidden size-full object-cover rtl:-scale-x-100 md:block" /><Picture name="hero-tall" l={l} alt="" sizes="100vw" className="absolute inset-0 size-full object-cover md:hidden" /></>} /><Mess /><Printer l={l} /><Copies l={l} /><Road l={l} /><Dispatcher /><Price countries={countries} cities={cities} first={first} /><Network countries={net} /><Services pictures={SERVICES_INDEX.map((s) => <Picture key={s.slug} name={s.slug} l={l} alt="" sizes="(pointer:coarse) 100vw, 1px" />)} /><Cash l={l} q={cash} cod={100_000} /><Night countries={drive} /><Voices /><Questions l={l} /><Finale /><Stub chapters={CHAPTERS} /></>;
+  return <><Hero poster={<><Picture name="hero" l={l} alt="" sizes="100vw" className="absolute inset-0 hidden size-full object-cover rtl:-scale-x-100 md:block" /><Picture name="hero-tall" l={l} alt="" sizes="100vw" className="absolute inset-0 size-full object-cover md:hidden" /></>} /><Mess /><Printer l={l} /><Copies l={l} /><Road l={l} /><Dispatcher /><Price countries={countries} cities={cities} first={first} /><Network countries={net} /><Services pictures={SERVICES_INDEX.map((s) => <Picture key={s.slug} name={s.slug} l={l} alt="" sizes="(pointer:coarse) 100vw, 1px" />)} /><Container /><Phones l={l} /><Cash l={l} q={cash} cod={100_000} /><Night countries={drive} /><Voices /><Questions l={l} /><Finale /><Stub chapters={CHAPTERS} /></>;
 }
