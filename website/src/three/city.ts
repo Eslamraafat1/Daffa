@@ -39,7 +39,7 @@ export class City {
   /** `t` seconds, `dt` seconds. */
   update(t: number, dt: number) {
     const { half, block } = CITY, o = THREE.MathUtils.smootherstep(this.order, 0, 1), W = half * 2, d = this.dummy;
-    this.routeMat.opacity = o * 0.95; if (o > 0.02) this.layRoutes();
+    this.routeMat.opacity = o * 0.95; if (o > 0.02 && this.laid.distanceToSquared(this.pointer) > 1e-4) { this.laid.copy(this.pointer); this.layRoutes(); }
     for (const f of this.fleets) { f.items.forEach((v, i) => {
       v.wa += Math.sin(t * 0.9 + v.seed) * dt * 1.7; v.wx += Math.cos(v.wa) * v.speed * dt; v.wz -= Math.sin(v.wa) * v.speed * dt; if (Math.abs(v.wx) > half || Math.abs(v.wz) > half) { v.wa += Math.PI * 0.7; v.wx = THREE.MathUtils.clamp(v.wx, -half, half); v.wz = THREE.MathUtils.clamp(v.wz, -half, half); }
       const a = ((((v.phase + t * v.speed * v.dir) % W) + W) % W) - half, b = -half + v.lane * block + 0.24 * v.dir * (v.axis ? -1 : 1), ox = v.axis ? b : a, oz = v.axis ? a : b, oa = v.axis ? (v.dir > 0 ? -Math.PI / 2 : Math.PI / 2) : v.dir > 0 ? 0 : Math.PI;
@@ -48,12 +48,12 @@ export class City {
     // The one vehicle the camera follows, with our parcel on its roof rack.
     this.way = t * 1.25; const p = this.along(0); this.lead.position.set(p.x, 0.04, p.z); this.lead.rotation.y = this.parcel.rotation.y = -p.h; this.lead.scale.setScalar(0.56); this.parcel.position.set(p.x - Math.cos(p.h) * 0.1, 0.6, p.z - Math.sin(p.h) * 0.1); this.parcel.scale.setScalar(0.62);
   }
-  private way = 0;
-  /** A point on the lead van's circuit, `d` ahead of the van: four roads and four rounded corners, so it never jumps and the camera behind it never leaves the road. */
+  private way = 0; private laid = new THREE.Vector3(Infinity, 0, 0);
+  /** A point on the lead van's circuit, `d` ahead of the van: four roads and four wide left turns on the outer lane, so it never jumps and the camera behind it never leaves the road. */
   along(d: number) {
-    const a = CITY.block * 2 - 0.24, r = 0.55, L = 2 * (a - r), leg = L + (Math.PI * r) / 2, P = leg * 4, s = (((this.way + d) % P) + P) % P, k = Math.floor(s / leg), u = s - k * leg, f = Math.max(0, u - L) / r;
+    const a = CITY.block * 2 + 0.24, r = 0.9, L = 2 * (a - r), leg = L + (Math.PI * r) / 2, P = leg * 4, s = (((this.way + d) % P) + P) % P, k = Math.floor(s / leg), u = s - k * leg, f = Math.max(0, u - L) / r;
     let x = -a + r + Math.min(u, L) + r * Math.sin(f), z = -a + r - r * Math.cos(f); for (let i = 0; i < k; i++) [x, z] = [-z, x];
-    return { x, z, h: f + (k * Math.PI) / 2 };
+    return { x, z: -z, h: -f - (k * Math.PI) / 2 };
   }
   dispose() { disposeAll(this.group); }
 }

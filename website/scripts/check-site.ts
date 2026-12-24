@@ -19,6 +19,8 @@ async function pool<T>(xs: T[], n: number, f: (x: T) => Promise<unknown>) { cons
   const rest = [...new Set([...links.keys()].map((x) => x.split("#")[0]!))].filter((x) => !ids.has(x)); await pool(rest, 6, async (x) => { const r = await fetch(base + x, { redirect: "follow" }); if (r.status >= 400) bad.push(`${x}: status ${r.status}, linked from ${[...(links.get(x) ?? [])].slice(0, 3).join(" ")}`); });
   for (const [x, from] of links) { const [p, a] = x.split("#"); if (a && ids.has(p!) && !ids.get(p!)!.has(decodeURIComponent(a))) bad.push(`${x}: no such anchor, linked from ${[...from][0]}`); }
   for (const x of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/api/docs", "/md/ar/home.md", "/md/en/pricing.md"]) { const r = await fetch(base + x); if (!r.ok) bad.push(`${x}: status ${r.status}`); }
+  const rules = [...(await (await fetch(`${base}/robots.txt`)).text()).matchAll(/^Disallow: (\S+)/gm)].map((m) => m[1]!), blocked = (u: string) => rules.some((r) => (r.endsWith("$") ? u === r.slice(0, -1) : u.startsWith(r)));
+  for (const u of urls) if (blocked(u)) bad.push(`${u}: robots.txt blocks a public page`); for (const u of ["/ar/merchant", "/en/merchant/orders", "/ar/ops"]) if (!blocked(u)) bad.push(`${u}: robots.txt does not block a private page`);
   const nf = await fetch(`${base}/ar/no-such-page`); if (nf.status !== 404) bad.push(`missing pages answer ${nf.status}, not 404`);
   console.log(`${urls.length} pages, ${links.size} internal links, ${rest.length} other addresses`); if (bad.length) { console.log(`${bad.length} problems\n${bad.join("\n")}`); process.exit(1); } console.log("No problems");
 })();

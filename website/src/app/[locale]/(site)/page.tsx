@@ -34,5 +34,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: l } = await params; setRequestLocale(l);
-  return <><Hero poster={<><Picture name="hero" l={l} alt="" sizes="100vw" className="absolute inset-0 hidden size-full object-cover rtl:-scale-x-100 md:block" /><Picture name="hero-tall" l={l} alt="" sizes="100vw" className="absolute inset-0 size-full object-cover md:hidden" /></>} /><Mess /><Printer l={l} /><Copies l={l} /><Road l={l} /><Dispatcher /><Price countries={countries} cities={cities} first={first} /><Network countries={net} /><Services pictures={SERVICES_INDEX.map((s) => <Picture key={s.slug} name={s.slug} l={l} alt="" sizes="(pointer:coarse) 100vw, 1px" />)} /><Container /><Phones l={l} /><Cash l={l} q={cash} cod={100_000} /><Night countries={drive} /><Voices /><Questions l={l} /><Finale /><Stub chapters={CHAPTERS} /></>;
+  return <><Hero poster={<><Picture name="hero" l={l} alt="" sizes="100vw" className="absolute inset-0 hidden size-full object-cover rtl:-scale-x-100 md:block" /><Picture name="hero-tall" l={l} alt="" sizes="100vw" className="absolute inset-0 size-full object-cover md:hidden" /></>} />
+    <Mess />
+    <Printer l={l} />
+    <Copies l={l} />
+    <Road l={l} />
+    <Dispatcher />
+    <Price countries={countries} cities={cities} first={first} />
+    <Network countries={net} />
+    <Services pictures={SERVICES_INDEX.map((s) => <Picture key={s.slug} name={s.slug} l={l} alt="" sizes="(pointer:coarse) 100vw, 1px" />)} />
+    <Container />
+    <Phones l={l} />
+    <Cash l={l} q={cash} cod={100_000} />
+    <Night countries={drive} />
+    <Voices />
+    <Questions l={l} />
+    <Finale />
+    <Stub chapters={CHAPTERS} />
+  </>;
 }

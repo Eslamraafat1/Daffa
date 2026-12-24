@@ -36,4 +36,10 @@ export function canWebgl(): boolean {
   if (n.connection?.saveData || /2g/.test(n.connection?.effectiveType ?? "") || (n.deviceMemory ?? 8) < 4 || (n.hardwareConcurrency ?? 8) < 4) return false;
   try { const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); gl?.getExtension("WEBGL_lose_context")?.loseContext(); return !!gl; } catch { return false; }
 }
+/** On a phone the 3D waits for the first touch, scroll or key: the still picture is the same view, and nobody pays battery or data for a scene they never look at. */
+export const whenAwake = (fn: () => void) => {
+  if (!matchMedia("(hover:none)").matches || scrollY > 8) { fn(); return () => {}; }
+  const ev = ["pointerdown", "touchstart", "scroll", "keydown"], off = () => ev.forEach((e) => removeEventListener(e, go)), go = () => { off(); fn(); };
+  ev.forEach((e) => addEventListener(e, go, { passive: true })); return off;
+};
 export const whenIdle = (fn: () => void, timeout = 2500) => { if ("requestIdleCallback" in window) { const id = requestIdleCallback(fn, { timeout }); return () => cancelIdleCallback(id); } const id = setTimeout(fn, 600); return () => clearTimeout(id); };

@@ -74,7 +74,8 @@ bdi, .ltr { direction:ltr; unicode-bidi:isolate; }
   /* Scroll stages: tall only when motion is on, set before first paint, so nothing ever shifts. */
   .stage-pin { position:relative; }
   html[data-motion=on] .stage { height:var(--stage,300svh); }
-  html[data-motion=on] .stage-pin { position:sticky; top:0; height:100svh; overflow:clip; }
+  /* A stage is always exactly one screen tall, so the browser can skip laying out the ones that are off screen without anything moving. */
+  html[data-motion=on] .stage-pin { position:sticky; top:0; height:100svh; overflow:clip; content-visibility:auto; contain-intrinsic-size:100vw 100svh; }
 }
 .skip { position:fixed; inset-inline-start:1rem; top:-5rem; z-index:200; } .skip:focus { top:1rem; }
 @keyframes spin-helm { to { transform:rotate(360deg); } } @keyframes dash { to { stroke-dashoffset:0; } } @keyframes shimmer { to { background-position:-200% 0; } }
@@ -97,7 +98,7 @@ html.lenis, html.lenis body { height:auto; } .lenis.lenis-smooth { scroll-behavi
 .mess[data-sorted], .mess:not([data-live]) { display:flex; flex-direction:column; }
 .mess[data-sorted] .mess-it, .mess:not([data-live]) .mess-it { width:100%; max-width:none; border-radius:0; background:var(--surface); color:var(--ink); box-shadow:none; border-bottom:1px solid var(--line); padding-block:clamp(.15rem,.75svh,.8rem); }
 .mess[data-sorted] .mess-it, .mess:not([data-live]) .mess-it { font-size:1.05rem; }
-.mess[data-sorted] .mess-done, .mess:not([data-live]) .mess-done { display:flex; margin-inline-start:auto; text-align:end; } @media (max-width:640px) { .mess[data-sorted] .mess-it, .mess:not([data-live]) .mess-it { font-size:.82rem; line-height:1.25; gap:.5rem; padding-block:.16rem; } }
+.mess[data-sorted] .mess-done, .mess:not([data-live]) .mess-done { display:flex; margin-inline-start:auto; text-align:end; } @media (max-width:640px) { .mess[data-sorted] .mess-it, .mess:not([data-live]) .mess-it { font-size:.88rem; line-height:1.28; gap:.5rem; padding-block:.26rem; } }
 html[data-motion=on] .mess:not([data-live]) { visibility:visible; }
 /* Screen-unit dashes: strokes that keep their width while the map stretches ignore pathLength. */
 @keyframes lay { from { stroke-dasharray:0 2400; } to { stroke-dasharray:2400 0; } }
