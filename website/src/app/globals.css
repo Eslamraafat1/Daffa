@@ -97,8 +97,10 @@ html.lenis, html.lenis body { height:auto; } .lenis.lenis-smooth { scroll-behavi
 .mess[data-sorted], .mess:not([data-live]) { display:flex; flex-direction:column; }
 .mess[data-sorted] .mess-it, .mess:not([data-live]) .mess-it { width:100%; max-width:none; border-radius:0; background:var(--surface); color:var(--ink); box-shadow:none; border-bottom:1px solid var(--line); padding-block:clamp(.15rem,.75svh,.8rem); }
 .mess[data-sorted] .mess-it, .mess:not([data-live]) .mess-it { font-size:1.05rem; }
-.mess[data-sorted] .mess-done, .mess:not([data-live]) .mess-done { display:flex; margin-inline-start:auto; text-align:end; } @media (max-width:640px) { .mess[data-sorted] .mess-it, .mess:not([data-live]) .mess-it { font-size:.9rem; gap:.5rem; } }
+.mess[data-sorted] .mess-done, .mess:not([data-live]) .mess-done { display:flex; margin-inline-start:auto; text-align:end; } @media (max-width:640px) { .mess[data-sorted] .mess-it, .mess:not([data-live]) .mess-it { font-size:.82rem; line-height:1.25; gap:.5rem; padding-block:.16rem; } }
 html[data-motion=on] .mess:not([data-live]) { visibility:visible; }
+/* Screen-unit dashes: strokes that keep their width while the map stretches ignore pathLength. */
+@keyframes lay { from { stroke-dasharray:0 2400; } to { stroke-dasharray:2400 0; } }
 @keyframes trace { from { stroke-dasharray:1; stroke-dashoffset:1; } to { stroke-dasharray:1; stroke-dashoffset:0; } } @keyframes land { from { opacity:0; scale:2.2; } } @keyframes nudge { to { transform:translate(-50%,-56%); } }
 /* A wide table or a long word must scroll or wrap inside its own column, never widen the page. */
 @layer base { :where(.grid) > :where(*) { min-width:0; } }

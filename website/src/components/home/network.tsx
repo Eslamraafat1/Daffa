@@ -16,7 +16,7 @@ export function Network({ countries }: { countries: NetCountry[] }) {
     <section ref={root} id="network" aria-labelledby="net-h" className="stage bg-bg" style={{ "--stage": "520svh" } as CSSProperties}>
       <div className="stage-pin still:py-24">
         <Gate load={load} props={props} className="absolute inset-0 still:hidden" />
-        <div aria-hidden className="hero-wash absolute inset-0 max-md:opacity-80 still:hidden" />
+        <div aria-hidden className="hero-wash absolute inset-0 max-md:hidden still:hidden" /><div aria-hidden className="absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(to_top,var(--bg)_66%,transparent)] md:hidden still:hidden" />
         <div className="wrap relative flex h-full flex-col motion:pointer-events-none motion:pb-24 motion:pt-24">
           <h2 id="net-h" className="display display-3 max-w-[15ch]">{ar ? "نظام واحد من القاهرة إلى مسقط" : "One system, from Cairo to Muscat"}</h2>
           <ol className="motion:relative motion:mt-auto motion:grid motion:md:my-auto still:mt-10 still:grid still:gap-x-10 still:gap-y-12 still:md:grid-cols-2">

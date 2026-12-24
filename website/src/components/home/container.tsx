@@ -20,7 +20,7 @@ export function Container() {
     <section ref={root} id="container" aria-labelledby="con-h" className="stage bg-sunk" style={{ "--stage": "520svh" } as CSSProperties}>
       <div className="stage-pin still:py-24">
         <Gate load={load} props={props} className="absolute inset-0 still:hidden" />
-        <div className="wrap relative flex h-full flex-col motion:pointer-events-none motion:pb-10 motion:pt-24 md:motion:justify-center md:motion:pb-0">
+        <div className="wrap relative flex h-full flex-col motion:pointer-events-none motion:pb-28 motion:pt-24 md:motion:justify-center md:motion:pb-0">
           <h2 id="con-h" className={cn("display display-2 max-w-[9ch] motion:transition-[opacity,translate] motion:duration-500 motion:md:absolute", cur >= 0 && "motion:-translate-y-10 motion:opacity-0")}>{ar ? "افتحها، وانظر من يديرها" : "Open it. See who runs it."}</h2>
           <ol className="motion:relative motion:mt-auto motion:grid motion:md:mt-0 still:mt-12 still:grid still:gap-x-12 still:gap-y-14 still:md:grid-cols-2">{LAYERS.map((x, i) => <li key={x.k} className={cn("max-w-[25rem] motion:[grid-area:1/1] motion:self-end motion:transition-[opacity,translate,visibility] motion:duration-500 motion:md:self-center still:max-w-none", i !== cur && "motion:invisible motion:opacity-0", i > cur ? "motion:translate-y-12" : i < cur && "motion:-translate-y-12")}>
             <img src={src[i]} alt={ar ? `شاشة ${x.t.ar} في لوحة التشغيل` : `${x.t.en} screen in the operations dashboard`} width={1440} height={900} loading="lazy" className="mb-5 w-full border-2 border-ink motion:hidden" /><h3 className="display display-2 text-carbon">{pick(l, x.t)}</h3><p className="mt-3 text-lg md:text-xl">{pick(l, x.b)}</p></li>)}</ol>

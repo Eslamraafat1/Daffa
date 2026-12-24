@@ -46,9 +46,15 @@ export class City {
       const x = v.wx + (ox - v.wx) * o, z = v.wz + (oz - v.wz) * o; let da = (oa - v.wa) % (Math.PI * 2); if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2;
       d.position.set(x, 0.04 + this.bend(x, z) + (1 - o) * 0.02, z); d.rotation.set(0, v.wa + da * o, 0); d.scale.setScalar(0.42); d.updateMatrix(); f.mesh.setMatrixAt(i, d.matrix); }); f.mesh.instanceMatrix.needsUpdate = true; }
     // The one vehicle the camera follows, with our parcel on its roof rack.
-    const lx = ((((t * 1.25 + half) % W) + W) % W) - half, lz = -half + Math.round(half / block) * block + 0.24; this.lead.position.set(lx, 0.04, lz); this.lead.scale.setScalar(0.56); this.parcel.position.set(lx - 0.1, 0.6, lz); this.parcel.scale.setScalar(0.62);
+    this.way = t * 1.25; const p = this.along(0); this.lead.position.set(p.x, 0.04, p.z); this.lead.rotation.y = this.parcel.rotation.y = -p.h; this.lead.scale.setScalar(0.56); this.parcel.position.set(p.x - Math.cos(p.h) * 0.1, 0.6, p.z - Math.sin(p.h) * 0.1); this.parcel.scale.setScalar(0.62);
   }
-  get leadPosition() { return this.lead.position; }
+  private way = 0;
+  /** A point on the lead van's circuit, `d` ahead of the van: four roads and four rounded corners, so it never jumps and the camera behind it never leaves the road. */
+  along(d: number) {
+    const a = CITY.block * 2 - 0.24, r = 0.55, L = 2 * (a - r), leg = L + (Math.PI * r) / 2, P = leg * 4, s = (((this.way + d) % P) + P) % P, k = Math.floor(s / leg), u = s - k * leg, f = Math.max(0, u - L) / r;
+    let x = -a + r + Math.min(u, L) + r * Math.sin(f), z = -a + r - r * Math.cos(f); for (let i = 0; i < k; i++) [x, z] = [-z, x];
+    return { x, z, h: f + (k * Math.PI) / 2 };
+  }
   dispose() { disposeAll(this.group); }
 }
 export function lightRig(scene: THREE.Scene, theme: Theme, size = 16, shadow = 2048) {

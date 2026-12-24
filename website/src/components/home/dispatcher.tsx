@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as PE } fro
 import { useLocale } from "next-intl";
 import type { DispatchDriver, DispatchOrder } from "@/engines/dispatch";
 import type { LngLat } from "@/engines/geo";
+import { motionOn } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 import { play } from "@/lib/sound";
 import { Icon } from "../ui/icons";
@@ -30,7 +31,7 @@ export function Dispatcher() {
   const finish = useCallback(async (p: Plan) => { setPhase("done"); setSel(null); setDrag(null); setShow("mine"); setMine(await measure(p)); }, []);
   useEffect(() => { if (phase !== "play") return; const id = setInterval(() => { if (!document.hidden) setLeft((x) => Math.max(0, x - 1)); }, 1000); return () => clearInterval(id); }, [phase]);
   useEffect(() => { if (phase === "play" && (left === 0 || Object.keys(plan).length === ORDERS.length)) { const t = setTimeout(() => void finish(plan), 350); return () => clearTimeout(t); } }, [phase, left, plan, finish]);
-  const start = () => { setPlan({}); setLeft(TIME); setMine(null); setOurs(null); setSel(null); setPhase("play"); setSay(ar ? "بدأت الوردية. اختر طلبًا ثم سائقًا." : "Shift started. Pick an order, then a driver."); };
+  const start = () => { setPlan({}); setLeft(TIME); setMine(null); setOurs(null); setSel(null); setPhase("play"); if (innerWidth < 1024) board.current?.scrollIntoView({ block: "center", behavior: motionOn() ? "smooth" : "auto" }); setSay(ar ? "بدأت الوردية. اختر طلبًا ثم سائقًا." : "Shift started. Pick an order, then a driver."); };
   const give = (o: string, d: string) => { const who = DRIVERS.find((x) => x.id === d)!; if (load(d) >= CAP) { setSay(ar ? `${who.name.ar} ممتلئ. ثلاثة طلبات تكفيه.` : `${who.name.en} is full. Three orders is the limit.`); return; } setPlan((p) => ({ ...p, [o]: d })); setSel(null); play("tick"); setSay(ar ? `الطلب ${n(+o)} مع ${who.name.ar}` : `Order ${o} is with ${who.name.en}`); };
   const pt = (e: { clientX: number; clientY: number }): Pt => { const r = board.current!.getBoundingClientRect(); return [((e.clientX - r.x) / r.width) * 100, ((e.clientY - r.y) / r.height) * 62]; };
   const near = (p: Pt) => { let b: string | null = null, m = 11; for (const d of DRIVERS) { const k = Math.hypot(d.at[0] - p[0], d.at[1] - p[1]); if (k < m && load(d.id) < CAP) { m = k; b = d.id; } } return b; };
@@ -42,7 +43,7 @@ export function Dispatcher() {
   const pos = ([x, y]: Pt) => ({ left: `${x}%`, top: `${(y / 62) * 100}%` });
   return (
     <section id="dispatcher" aria-labelledby="dsp-h" className="bg-[#11153A] text-[#EEF0FF] dark:bg-[#070919]">
-      <div className="mx-auto grid max-w-[1720px] lg:min-h-[100svh] lg:grid-cols-[minmax(0,26rem)_1fr]">
+      <div className="mx-auto grid max-w-[1720px] max-md:pb-20 lg:min-h-[100svh] lg:grid-cols-[minmax(0,26rem)_1fr]">
         <div className="flex flex-col px-[clamp(1.1rem,4vw,3.2rem)] pb-6 pt-24 lg:pb-16">
           <h2 id="dsp-h" className="display display-3">{ar ? "ثلاثون ثانية وأنت على الدفّة" : "Thirty seconds at the helm"}</h2>
           <p className="mt-3 text-lg text-[#B9BEE4]">{ar ? "وصّل كل طلب بسائق قبل أن ينتهي الوقت. اسحب الطلب إلى السيارة، أو المس الطلب ثم السائق." : "Give every order a driver before the clock runs out. Drag an order onto a car, or tap the order and then the driver."}</p>
@@ -66,7 +67,7 @@ export function Dispatcher() {
             <svg viewBox="0 0 100 62" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
               <g stroke="#8E9BFF" strokeOpacity=".22" vectorEffect="non-scaling-stroke" fill="none">{[6, 17, 28, 39, 50, 61, 72, 83, 94].map((x) => <path key={x} vectorEffect="non-scaling-stroke" d={`M${x} 0 L${x + (x % 4) - 1.5} 62`} />)}{[7, 16, 25, 34, 43, 52].map((y) => <path key={y} vectorEffect="non-scaling-stroke" d={`M0 ${y} L100 ${y + (y % 3) - 1}`} />)}</g>
               <path d="M0 27C18 22 26 30 41 24S70 24 100 40" fill="none" stroke="#4354F0" strokeOpacity=".42" strokeWidth="16" vectorEffect="non-scaling-stroke" />
-              {paths && DRIVERS.map((d, i) => (paths[d.id]?.length ?? 0) > 1 && <polyline key={`${show}${d.id}`} points={paths[d.id]!.map((p) => p.join(",")).join(" ")} pathLength={1} fill="none" stroke={show === "ours" ? "#8E9BFF" : "#FFD95A"} strokeWidth="4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="motion:animate-[trace_1.1s_both_ease-out]" style={{ animationDelay: `${i * 0.12}s` }} />)}
+              {paths && DRIVERS.map((d, i) => (paths[d.id]?.length ?? 0) > 1 && <polyline key={`${show}${d.id}`} points={paths[d.id]!.map((p) => p.join(",")).join(" ")} fill="none" stroke={show === "ours" ? "#8E9BFF" : "#FFD95A"} strokeWidth="4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="motion:animate-[lay_1.6s_both_ease-out]" style={{ animationDelay: `${i * 0.12}s` }} />)}
               {phase !== "done" && ORDERS.filter((o) => plan[o.id]).map((o) => { const d = DRIVERS.find((x) => x.id === plan[o.id])!; return <path key={o.id} d={`M${d.at} L${o.a} L${o.b}`} fill="none" stroke="#FFD95A" strokeOpacity=".75" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />; })}
               {focus && <path d={`M${focus.a} L${focus.b}`} fill="none" stroke="#FFABC4" strokeWidth="3" strokeDasharray="7 7" vectorEffect="non-scaling-stroke" />}
               {drag && <path d={`M${ORDERS.find((o) => o.id === drag.id)!.a} L${over ? DRIVERS.find((d) => d.id === over)!.at : drag.p}`} fill="none" stroke="#FFD95A" strokeWidth="4" vectorEffect="non-scaling-stroke" />}

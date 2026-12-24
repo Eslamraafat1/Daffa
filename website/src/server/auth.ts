@@ -49,7 +49,7 @@ function build(db: DB) {
     database: drizzleAdapter(db as never, { provider: "pg", schema: { user: s.users, session: s.sessions, account: s.accounts, verification: s.verifications, rateLimit: s.rateLimits } }),
     trustedOrigins: [brand.url, `${brand.scheme}://`, ...(process.env.TRUSTED_ORIGINS?.split(",") ?? []), ...(dev ? ["exp://", "exp://**", "http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8081"] : [])],
     emailAndPassword: {
-      enabled: true, minPasswordLength: 8,
+      enabled: true, minPasswordLength: 8, revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => { await email.send({ to: user.email, subject: `${brand.name.ar} | ${brand.name.en}: كلمة المرور / Password`, html: `<p dir="rtl">لاختيار كلمة مرور جديدة افتح هذا الرابط خلال ساعة:</p><p><a href="${url}">${url}</a></p><p>Open this link within one hour to choose a new password.</p>` }); },
     },
     user: {
