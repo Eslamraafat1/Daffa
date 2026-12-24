@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "دفّة",
+    "NSLocationWhenInUseUsageDescription": "نستخدم موقعك أثناء ورديتك فقط، لنعرض عليك الطلبات القريبة ونُري التاجر أين وصلت شحنته. يتوقف ذلك فور إنهاء الوردية.",
+    "NSCameraUsageDescription": "نستخدم الكاميرا لمسح باركود البوليصة، وتصوير مستنداتك، وتصوير إثبات التسليم.",
+    "NSPhotoLibraryUsageDescription": "نفتح الصورة التي تختارها أنت فقط، لإرفاق مستند أو إثبات تسليم."
+  },
+  "android": { "app_name": "دفّة" }
+}

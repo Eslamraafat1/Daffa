@@ -76,7 +76,7 @@ export const SERVICE_DETAILS: ServiceDetail[] = [
     limits: [
       { k: { ar: "سقف الطلب الواحد", en: "Per-order limit" }, v: { ar: "15,000 ج.م في مصر، و5,000 بعملة السعودية والإمارات وقطر، و500 في عُمان والبحرين، و400 د.ك في الكويت.", en: "EGP 15,000 in Egypt; 5,000 in Saudi, UAE and Qatari currency; 500 in Oman and Bahrain; KWD 400 in Kuwait." } },
       { k: { ar: "الرسوم", en: "Fee" }, v: { ar: "1% من المبلغ. الحد الأدنى في مصر بسيارة 6 ج.م قبل الضريبة.", en: "1% of the amount. In Egypt by car the minimum is EGP 6 before VAT." } },
-      { k: { ar: "النقد مع السائق", en: "Cash a driver may hold" }, v: { ar: "له سقف، افتراضيًا 12,000 ج.م في مصر. الطلب الذي يتجاوزه يحتاج إلى إسناد يدوي.", en: "Capped, by default at EGP 12,000 in Egypt. An order that goes over it has to be assigned by hand." } },
+      { k: { ar: "النقد مع السائق", en: "Cash a driver may hold" }, v: { ar: "له سقف، افتراضيًا 24,000 ج.م في مصر. الطلب الذي يتجاوزه يحتاج إلى إسناد يدوي.", en: "Capped, by default at EGP 24,000 in Egypt. An order that goes over it has to be assigned by hand." } },
       vehicle,
     ],
     notCovered: { ar: ["الدفع الجزئي أو التقسيط عند الباب.", "الدفع بالبطاقة عند الباب.", "تحصيل مبلغ بلا تسليم طرد.", "التحويل قبل أن يورّد السائق النقد."], en: ["Part payment or instalments at the door.", "Card payment at the door.", "Collecting money without delivering a parcel.", "Payouts before the driver has handed in the cash."] },

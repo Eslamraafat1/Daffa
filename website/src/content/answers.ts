@@ -42,7 +42,7 @@ export const PAGE_ANSWERS: Record<PageKey, PageAnswer> = {
     facts: [
       { term: { ar: "الوردية", en: "Shift" }, text: { ar: "تبدأ وتنتهي بزر. موقعك يُجمع خلالها فقط، وتُغلق تلقائيًا بعد 20 دقيقة بلا اتصال.", en: "You start and end it with one control. Location is collected only while it’s on, and it closes by itself after 20 minutes without contact." } },
       { term: { ar: "الاعتمادية", en: "Reliability" }, text: { ar: "مؤشر من 1000 يبدأ من 800. كل تسليم يرفعه 4 نقاط، ورفض العرض يخفضه 3.", en: "A score out of 1,000 that starts at 800. Each delivery adds 4 points and declining an offer takes off 3." } },
-      { term: { ar: "سقف النقد", en: "Cash limit" }, text: { ar: "أقصى نقد تحمله، افتراضيًا 12,000 ج.م في مصر. عنده تتوقف طلبات التحصيل حتى تورّد.", en: "The most cash you may hold, EGP 12,000 by default in Egypt. At the limit, cash jobs stop until you hand it in." } },
+      { term: { ar: "سقف النقد", en: "Cash limit" }, text: { ar: "أقصى نقد تحمله، افتراضيًا 24,000 ج.م في مصر. عنده تتوقف طلبات التحصيل حتى تورّد.", en: "The most cash you may hold, EGP 24,000 by default in Egypt. At the limit, cash jobs stop until you hand it in." } },
       { term: { ar: "عدد الطلبات", en: "Open orders" }, text: { ar: "حتى 8 في الوقت نفسه، ضمن حمولة مركبتك.", en: "Up to 8 at once, within your vehicle’s capacity." } },
     ],
   },

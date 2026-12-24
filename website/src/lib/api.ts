@@ -1,6 +1,7 @@
 "use client";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type UseQueryOptions } from "@tanstack/react-query";
 import type { ApiError, Currency, OrderDTO, Page } from "@/contract";
+import { NATIONAL_ADDRESS_ERROR } from "@/contract/money";
 import type { L } from "./cn";
 
 /** What every failed call throws. `code` is stable; the English server text is only a fallback. */
@@ -52,10 +53,14 @@ const CODES: Record<string, L> = {
   already_posted: { ar: "هذه الحركة المالية مسجّلة بالفعل.", en: "This money movement is already recorded." },
   needs_force: { ar: "على هذا السائق تنبيهات. راجعها قبل الإسناد.", en: "This driver has warnings. Review them before assigning." },
   documents_pending: { ar: "اقبل المستندات الأربعة أولًا.", en: "Approve all four documents first." },
+  already_settled: { ar: "حُوّل هذا المبلغ إلى صاحبه بالفعل. اعكس التحويل أولًا.", en: "This money was already paid out. Reverse that payout first." },
+  cash_moved: { ar: "سُلّم نقد هذه الشحنة بالفعل. اعكس إيداعه أولًا.", en: "This parcel's cash was already handed in. Reverse that deposit first." },
+  has_business_account: { ar: "هذا الحساب مرتبط بمتجر أو بسائق، فلا يصلح لموظف في دفّة.", en: "This account belongs to a store or a driver, so it can't be a Daffa role." },
   self_change: { ar: "لا يمكنك تغيير صلاحياتك بنفسك.", en: "You can't change your own access." },
   internal: { ar: "حدث خطأ عندنا، ولم يُحفظ شيء. أعد المحاولة بعد قليل.", en: "Something broke on our side and nothing was saved. Try again shortly." },
 };
 const FIELD_CODES: Record<string, L> = {
+  national_address: NATIONAL_ADDRESS_ERROR,
   taken: { ar: "مستخدَم في حساب آخر", en: "Another account already uses this" },
   not_found: { ar: "غير موجود", en: "Not found" }, unavailable: { ar: "غير متاح هنا بعد", en: "Not available here yet" }, invalid: { ar: "القيمة غير صحيحة", en: "This isn't valid" }, above_limit: { ar: "أعلى من الحد المسموح في بلدك", en: "Above the limit for your country" }, required: { ar: "هذا الحقل مطلوب", en: "This is required" },
 };

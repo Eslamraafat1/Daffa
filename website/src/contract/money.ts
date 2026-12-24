@@ -58,6 +58,17 @@ export function toLatinDigits(s: string): string {
   return s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
 }
 
+/** Saudi short national address: 4 letters and 4 digits, like RHMA3184. */
+export function normalizeNationalAddress(input: string): string | null { const s = toLatinDigits(input).replace(/[\s-]/g, "").toUpperCase(); return /^[A-Z]{4}\d{4}$/.test(s) ? s : null; }
+export const NATIONAL_ADDRESS_ERROR = { ar: "اكتب العنوان الوطني المختصر للمستلم: 4 أحرف ثم 4 أرقام، مثل RHMA3184. لا يُقبل طرد في السعودية من دونه.", en: "Enter the recipient's short national address: 4 letters then 4 digits, like RHMA3184. Parcels in Saudi Arabia aren't accepted without it." };
+
+const IBAN_LENGTH: Record<string, number> = { EG: 29, SA: 24, AE: 23, OM: 23, BH: 22, KW: 30, QA: 29 };
+/** Length for the country plus the ISO 13616 checksum, so a mistyped digit never reaches the bank. */
+export function normalizeIban(input: string): string | null {
+  const s = toLatinDigits(input).replace(/[\s-]/g, "").toUpperCase(); if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(s) || s.length !== IBAN_LENGTH[s.slice(0, 2)]) return null;
+  let rest = 0; for (const c of s.slice(4) + s.slice(0, 4)) { const n = parseInt(c, 36); rest = (rest * (n > 9 ? 100 : 10) + n) % 97; } return rest === 1 ? s : null;
+}
+
 /** Normalise a local or international number to E.164 for our seven countries. */
 const DIAL: Record<string, { cc: string; re: RegExp }> = {
   EG: { cc: "20", re: /^1[0125]\d{8}$/ },

@@ -1,0 +1,20 @@
+{
+  "ar": {
+    "name": "دفّة: شحن وتوصيل وتتبّع",
+    "subtitle": "اكتب البوليصة، وتابع الطرد",
+    "short": "اكتب البوليصة واعرف سعرها، وتابع الطرد والمبلغ حتى يصلا. وللسائق أجر معلوم سلفًا",
+    "keywords": "شحن,توصيل,طرد,تتبع,بوليصة,سائق,مندوب,تاجر,متجر,كاش,استلام,مرتجع,مسار,ارباح",
+    "promo": "اكتب عنوان المستلم وشاهد السعر كاملًا قبل أن تؤكد. اقطع البوليصة، وتابع السائق على الخريطة حتى الباب.",
+    "description": "دفّة تطبيق واحد للتاجر الذي يشحن وللسائق الذي يوصّل.\n\nللتجار\n• اكتب بوليصة جديدة في أقل من دقيقة، وشاهد السعر شاملًا الضريبة قبل التأكيد.\n• حدد باب المستلم على الخريطة، أو استخدم مستلمًا شحنت له من قبل.\n• تابع السائق على الخريطة، وأرسل رابط التتبع للمستلم. لا يحتاج إلى حساب.\n• اطلب الدفع عند الاستلام، واعرف أين كل مبلغ: مع السائق، أو جاهز للتحويل، أو في الطريق إليك.\n• كشف مفصّل مع كل تحويل، وفاتورة لكل شهر.\n• إن تعذّر التسليم، اختر: محاولة أخرى أو إرجاع.\n\nللسائقين\n• قدّم طلبك من هاتفك وصوّر مستنداتك.\n• اعمل حين تريد: اسحب لتبدأ الوردية، واسحب لتنهيها.\n• اعرف أجرك والمسافة قبل أن تقبل أي طلب.\n• محطاتك مرتبة في أقصر مسار، والاتصال وواتساب والخرائط بضغطة.\n• امسح الباركود عند الاستلام، وأثبت التسليم برمز أو صورة أو توقيع.\n• يعمل بلا إشارة: كل خطوة تُحفظ على هاتفك وتُرسل بالترتيب حين تعود الشبكة.\n• اعرف كم معك من النقد وكم ربحت، يومًا بيوم.\n\nموقعك\nنستخدم موقع السائق أثناء الوردية فقط، وتبدأها أنت وتنهيها أنت. يظهر إشعار ثابت طوال الوقت، ويتوقف كل شيء مع نهايتها.\n\nخصوصيتك\nلا إعلانات ولا تتبّع بين التطبيقات. تحذف حسابك من داخل التطبيق متى شئت.\n\nبالعربية والإنجليزية، وفي وضعي النهار والليل.",
+    "notes": "الإصدار الأول: بوليصة جديدة في أقل من دقيقة، وتتبّع مباشر، ومحفظة للتحصيل. وللسائق ورديات بالسحب، ومسار مرتب، وإثبات تسليم يعمل بلا إشارة."
+  },
+  "en": {
+    "name": "Daffa: Ship, Deliver, Track",
+    "subtitle": "Write a waybill, follow it",
+    "short": "Write a waybill, see the price, follow parcel and cash. Drivers see pay first.",
+    "keywords": "shipping,delivery,parcel,tracking,waybill,courier,driver,merchant,cash,cod,returns,route,earnings",
+    "promo": "Type the address and see the full price before you confirm. Tear off the waybill, then follow the driver on the map to the door.",
+    "description": "Daffa is one app for the merchant who ships and the driver who delivers.\n\nFOR MERCHANTS\n• Write a waybill in under a minute and see the price, tax included, before you confirm.\n• Put a pin on the recipient's door, or reuse someone you've shipped to before.\n• Follow the driver on the map and send the recipient a tracking link. They don't need an account.\n• Ask for cash on delivery and know where every amount is: with the driver, ready to transfer, or on its way to you.\n• An itemised statement with every payout and an invoice for every month.\n• When a delivery fails, you decide: try again or bring it back.\n\nFOR DRIVERS\n• Apply from your phone and photograph your documents.\n• Work when you want: slide to start a shift, slide to end it.\n• See your pay and the distance before you accept any order.\n• Your stops in the shortest order, with calls, WhatsApp and maps one press away.\n• Scan the barcode at pickup. Prove delivery with a code, a photo or a signature.\n• Works without signal: every step is saved on your phone and sent in order when the network returns.\n• See the cash you're holding and what you've earned, day by day.\n\nYOUR LOCATION\nWe use a driver's location only during a shift, which you start and you end. A notification stays visible the whole time, and everything stops when the shift does.\n\nYOUR PRIVACY\nNo ads and no tracking across apps. Delete your account inside the app whenever you like.\n\nIn Arabic and English, with light and dark appearance.",
+    "notes": "First release: a new waybill in under a minute, live tracking and a cash wallet. For drivers: slide-to-start shifts, an ordered route, and proof of delivery that works without signal."
+  }
+}

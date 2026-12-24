@@ -1,0 +1,7 @@
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	# Live updates are a stream: send each event at once.
+	reverse_proxy web:3000 {
+		flush_interval -1
+	}
+}

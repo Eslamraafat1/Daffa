@@ -51,8 +51,8 @@ export async function depositCash(actor: Actor, driverId: string, collectionIds:
     if (total !== countedMinor) throw invalid("The counted cash does not match the selected collections", { countedMinor: `Expected ${total}` });
     const now = new Date();
     await tx.update(s.codCollections).set({ status: "deposited", depositedAt: now }).where(inArray(s.codCollections.id, rows.map((r) => r.id)));
-    const txId = await postTransaction(tx, { kind: "deposit", currency, entries: depositEntries(driverId, total), key: `deposit:${[...collectionIds].sort().join(",").slice(0, 900)}`, by: actor.userId });
-    await audit(tx, actor, "cash.deposit", "driver", driverId, null, { total, currency, count: rows.length });
+    const txId = await postTransaction(tx, { kind: "deposit", currency, entries: depositEntries(driverId, total), key: `deposit:${uid("dep")}`, by: actor.userId }); // the row locks above already stop the same cash being deposited twice
+    await audit(tx, actor, "cash.deposit", "driver", driverId, null, { total, currency, count: rows.length, transactionId: txId, collectionIds: rows.map((r) => r.id) });
     return { transactionId: txId, amountMinor: total, currency };
   });
 }
@@ -109,12 +109,33 @@ export async function markPayoutPaid(actor: Actor, payoutId: string, reference: 
   if (row.party === "merchant") await queueWebhook(row.partyId, "payout.paid", { payoutId: row.id, amountMinor: row.amountMinor, currency: row.currency, reference });
   return row;
 }
+/** The ledger mirrors a movement; the cash records it moved must go back too, or the same money would be counted in two places. */
+async function undoCash(tx: Tx, t: typeof s.ledgerTransactions.$inferSelect) {
+  if (t.kind === "deposit") {
+    const [log] = await tx.select({ after: s.auditLogs.after }).from(s.auditLogs).where(and(eq(s.auditLogs.action, "cash.deposit"), sql`${s.auditLogs.after}->>'transactionId' = ${t.id}`));
+    // Deposits recorded before the audit entry listed its parcels carry them in the key.
+    const ids = (log?.after as { collectionIds?: string[] } | undefined)?.collectionIds ?? t.idempotencyKey.replace(/^deposit:/, "").split(",");
+    const rows = await tx.select().from(s.codCollections).where(inArray(s.codCollections.id, ids)).for("update");
+    if (rows.some((r) => r.status === "settled")) throw conflict("already_settled", "The merchant was already paid from this cash. Reverse that payout first.");
+    await tx.update(s.codCollections).set({ status: "held", depositedAt: null }).where(inArray(s.codCollections.id, ids));
+  }
+  if (t.kind === "payout" && t.payoutId) {
+    const [p] = await tx.update(s.payouts).set({ status: "failed" }).where(eq(s.payouts.id, t.payoutId)).returning();
+    if (p?.statement.orderIds.length) await tx.update(s.codCollections).set({ status: "deposited", settledAt: null }).where(and(inArray(s.codCollections.orderId, p.statement.orderIds), eq(s.codCollections.status, "settled")));
+  }
+  if (t.kind === "delivery" && t.orderId) {
+    const [c] = await tx.select().from(s.codCollections).where(eq(s.codCollections.orderId, t.orderId)).for("update");
+    if (c && c.status !== "held") throw conflict("cash_moved", "The cash of this parcel was already handed over. Reverse that deposit first.");
+    if (c) await tx.delete(s.codCollections).where(eq(s.codCollections.id, c.id));
+  }
+}
 export async function reverseTransaction(actor: Actor, txId: string, memo: string) {
   const db = await getDb();
   return db.transaction(async (tx) => {
-    const [orig] = await tx.select().from(s.ledgerTransactions).where(eq(s.ledgerTransactions.id, txId));
+    const [orig] = await tx.select().from(s.ledgerTransactions).where(eq(s.ledgerTransactions.id, txId)).for("update");
     if (!orig) throw notFound("Transaction");
     if (orig.reversesId) throw invalid("A reversal cannot be reversed");
+    await undoCash(tx, orig);
     const rows = await tx.select({ e: s.ledgerEntries, a: s.ledgerAccounts }).from(s.ledgerEntries).innerJoin(s.ledgerAccounts, eq(s.ledgerAccounts.id, s.ledgerEntries.accountId)).where(eq(s.ledgerEntries.transactionId, txId));
     const id = await postTransaction(tx, { kind: "reversal", currency: rows[0]!.e.currency, entries: reversalEntries(rows.map((r) => ({ account: r.a.kind, ownerId: r.a.ownerId || null, amountMinor: r.e.amountMinor }))), key: `reverse:${txId}`, reversesId: txId, orderId: orig.orderId ?? undefined, memo, by: actor.userId });
     await audit(tx, actor, "ledger.reverse", "ledger_transaction", txId, null, { reversal: id, memo });

@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Daffa",
+    "NSLocationWhenInUseUsageDescription": "Daffa uses your location only during your shift, to offer you nearby orders and show merchants where their parcel is. It stops when you end the shift.",
+    "NSCameraUsageDescription": "Daffa uses the camera to scan waybill barcodes, capture your documents and photograph proof of delivery.",
+    "NSPhotoLibraryUsageDescription": "Daffa opens only the photo you choose, to attach a document or proof of delivery."
+  },
+  "android": { "app_name": "Daffa" }
+}

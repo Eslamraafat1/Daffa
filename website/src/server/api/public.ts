@@ -68,7 +68,8 @@ route({ method: "POST", path: "/me/driver", tag: "Account", summary: "Apply to d
     const id = uid("drv");
     await tx.insert(s.drivers).values({ id, userId: actor.userId!, countryCode: body.country, cityId: body.cityId, status: "applied", nationalIdLast4: body.nationalId.slice(-4), cashLimitMinor: c.c.driverCashLimitMinor });
     await tx.insert(s.vehicles).values({ id: uid("veh"), driverId: id, type: body.vehicle, plate: body.plate, capacityKg: body.capacityKg });
-    const [u] = await tx.select().from(s.users).where(eq(s.users.id, actor.userId!)); await tx.update(s.users).set({ role: "driver", ...(u!.phoneNumber ? {} : { phoneNumber: phone }) }).where(eq(s.users.id, actor.userId!));
+    const [u] = await tx.select().from(s.users).where(eq(s.users.id, actor.userId!)); if (!u!.phoneNumber) { const [other] = await tx.select({ id: s.users.id }).from(s.users).where(eq(s.users.phoneNumber, phone)); if (other) throw invalid("Another account uses this phone number", { phone: "taken" }); }
+    await tx.update(s.users).set({ role: "driver", ...(u!.phoneNumber ? {} : { phoneNumber: phone }) }).where(eq(s.users.id, actor.userId!));
     await audit(tx, actor, "driver.apply", "driver", id, null, { country: body.country, vehicle: body.vehicle });
   });
   await notifyUsers(await opsUserIds(), { kind: "driver", ar: ["طلب انضمام سائق", actor.name ?? ""], en: ["New driver application", actor.name ?? ""] });
@@ -94,8 +95,8 @@ route({ method: "DELETE", path: "/me", tag: "Account", summary: "Delete my accou
   if (d && ((await heldByDrivers(db, [d.id])).get(d.id) ?? 0) > 0) throw conflict("cash_held", "Hand over the cash you are holding first");
   const files = d ? await db.select({ k: s.driverDocuments.fileKey }).from(s.driverDocuments).where(eq(s.driverDocuments.driverId, d.id)) : [];
   await db.transaction(async (tx) => {
-    if (d) { await tx.delete(s.driverDocuments).where(eq(s.driverDocuments.driverId, d.id)); await tx.delete(s.driverLocations).where(eq(s.driverLocations.driverId, d.id)); await tx.update(s.vehicles).set({ plate: "—", active: false }).where(eq(s.vehicles.driverId, d.id)); await tx.update(s.drivers).set({ status: "suspended", online: false, nationalIdLast4: null, lat: null, lng: null }).where(eq(s.drivers.id, d.id)); }
-    if (m) { await tx.delete(s.merchantMembers).where(and(eq(s.merchantMembers.userId, id), eq(s.merchantMembers.merchantId, m.merchantId))); if (m.role === "owner") { await tx.update(s.merchants).set({ active: false, phone: null, email: null }).where(eq(s.merchants.id, m.merchantId)); await tx.update(s.apiKeys).set({ revokedAt: new Date() }).where(eq(s.apiKeys.merchantId, m.merchantId)); await tx.update(s.webhooks).set({ active: false }).where(eq(s.webhooks.merchantId, m.merchantId)); } }
+    if (d) { await tx.delete(s.driverDocuments).where(eq(s.driverDocuments.driverId, d.id)); await tx.delete(s.driverLocations).where(eq(s.driverLocations.driverId, d.id)); await tx.update(s.vehicles).set({ plate: "—", active: false }).where(eq(s.vehicles.driverId, d.id)); await tx.update(s.drivers).set({ status: "suspended", online: false, nationalIdLast4: null, payoutMethod: null, lat: null, lng: null }).where(eq(s.drivers.id, d.id)); }
+    if (m) { await tx.delete(s.merchantMembers).where(and(eq(s.merchantMembers.userId, id), eq(s.merchantMembers.merchantId, m.merchantId))); if (m.role === "owner") { await tx.update(s.merchants).set({ active: false, phone: null, email: null, payoutMethod: null }).where(eq(s.merchants.id, m.merchantId)); await tx.update(s.apiKeys).set({ revokedAt: new Date() }).where(eq(s.apiKeys.merchantId, m.merchantId)); await tx.update(s.webhooks).set({ active: false }).where(eq(s.webhooks.merchantId, m.merchantId)); } }
     for (const t of [s.pushTokens, s.notifications, s.sessions, s.accounts] as const) await tx.delete(t).where(eq(t.userId, id));
     const [t] = await tx.select({ p: s.users.phoneNumber }).from(s.users).where(eq(s.users.id, id)); if (t?.p) await tx.delete(s.otpCodes).where(eq(s.otpCodes.phone, t.p));
     // Money records must stay for the law; the person behind them does not.

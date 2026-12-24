@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
@@ -7,7 +7,7 @@ import * as schema from "./schema";
 export type DB = PgDatabase<PgQueryResultHKT, typeof schema>;
 type Handle = { db: DB; kind: "postgres" | "pglite"; close: () => Promise<void>; pool?: import("pg").Pool };
 /** One instance per process. globalThis survives dev hot reloads. */
-const g = globalThis as unknown as { __daffaDb?: Promise<Handle> };
+const g = globalThis as unknown as { __daffaDb?: Promise<Handle>; __daffaMigrated?: { journal: string; done: Promise<void> } };
 
 async function open(): Promise<Handle> {
   const url = process.env.DATABASE_URL;
@@ -29,9 +29,15 @@ export function dbHandle(): Promise<Handle> {
   if (process.env.NEXT_PHASE === "phase-production-build") throw new Error("The database must not be queried during next build");
   return (g.__daffaDb ??= open().catch((e) => { g.__daffaDb = undefined; throw e; }));
 }
-export const getDb = async () => (await dbHandle()).db;
+export const getDb = async () => { const h = await dbHandle(); if (h.kind === "pglite" && process.env.NODE_ENV === "development") await catchUp(); return h.db; };
 export async function closeDb() { if (g.__daffaDb) { await (await g.__daffaDb).close(); g.__daffaDb = undefined; } }
 
+/** In development the embedded database belongs to the running server alone, so it applies new migrations itself, once each. */
+const journal = path.join(process.cwd(), "drizzle", "meta", "_journal.json"); let latest: string | undefined;
+function catchUp() {
+  latest ??= readFileSync(journal, "utf8"); if (g.__daffaMigrated?.journal !== latest) g.__daffaMigrated = { journal: latest, done: migrateDb().catch((e) => { g.__daffaMigrated = undefined; throw e; }) };
+  return g.__daffaMigrated.done;
+}
 export async function migrateDb() {
   const h = await dbHandle();
   const migrationsFolder = path.join(process.cwd(), "drizzle");

@@ -40,7 +40,7 @@ export const whatsapp = {
 export const email = {
   driver: () => (env("RESEND_API_KEY") ? "resend" : "local"),
   async send(m: { to: string; subject: string; html: string }) {
-    if (email.driver() === "local") return local("email", `${m.to}: ${m.subject}`);
+    if (email.driver() === "local") return local("email", `${m.to}: ${m.subject} ${/href="([^"]+)"/.exec(m.html)?.[1] ?? ""}`);
     await call("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${need("RESEND_API_KEY")}`, "content-type": "application/json" }, body: JSON.stringify({ from: env("EMAIL_FROM") ?? `${brand.name.en} <no-reply@${brand.domain}>`, to: [m.to], subject: m.subject, html: m.html, reply_to: isSet(brand.contact.email) ? brand.contact.email : undefined }) });
   },
 };

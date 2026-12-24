@@ -25,4 +25,11 @@ export class AppError extends Error {
 export const notFound = (what = "Resource") => new AppError(404, "not_found", `${what} not found`);
 export const forbidden = (m = "You do not have access to this") => new AppError(403, "forbidden", m);
 export const conflict = (code: string, m: string) => new AppError(409, code, m);
+/** 09:00 tomorrow on the wall clock of a time zone, whatever its offset is on that day. */
+export function nextMorning(timeZone: string, now = new Date(), hour = 9): Date {
+  const wall = (d: Date) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(d).map((x) => [x.type, Number(x.value)])); return Date.UTC(p.year!, p.month! - 1, p.day!, p.hour!, p.minute!, p.second!); };
+  const t = new Date(wall(now)), target = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + 1, hour); let at = target;
+  for (let i = 0; i < 2; i++) at = target - (wall(new Date(at)) - at);
+  return new Date(at);
+}
 export const invalid = (m: string, fields?: Record<string, string>) => new AppError(422, "invalid", m, fields);

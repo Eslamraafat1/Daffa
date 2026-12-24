@@ -19,7 +19,7 @@ const ring = (lat: number, lng: number, r: number, n = 8, sq = 1.1): [number, nu
 export async function seedReference() {
   const db = await getDb();
   for (const c of COUNTRIES) {
-    await db.insert(s.countries).values({ code: c.code, nameAr: c.ar, nameEn: c.en, currency: c.currency, taxBps: c.tax, timezone: c.tz, dialCode: c.dial, codLimitMinor: c.u * 5000, driverCashLimitMinor: c.u * 4000 }).onConflictDoNothing();
+    await db.insert(s.countries).values({ code: c.code, nameAr: c.ar, nameEn: c.en, currency: c.currency, taxBps: c.tax, timezone: c.tz, dialCode: c.dial, codLimitMinor: c.u * 5000, driverCashLimitMinor: c.u * 8000 }).onConflictDoNothing();
     await db.insert(s.cities).values(c.cities.map(([id, nameAr, nameEn, lat, lng]) => ({ id, countryCode: c.code, nameAr, nameEn, lat, lng }))).onConflictDoNothing();
     await db.insert(s.zones).values(c.cities.slice(0, 2).flatMap(([id, ar, en, lat, lng]) => [{ id: `zon_${id}_1`, cityId: id, nameAr: `${ar}: الوسط`, nameEn: `${en}: centre`, tier: 1, polygon: ring(lat, lng, 0.05) }, { id: `zon_${id}_2`, cityId: id, nameAr: `${ar}: الأحياء`, nameEn: `${en}: districts`, tier: 2, polygon: ring(lat, lng, 0.12) }, { id: `zon_${id}_3`, cityId: id, nameAr: `${ar}: الأطراف`, nameEn: `${en}: outskirts`, tier: 3, polygon: ring(lat, lng, 0.24) }])).onConflictDoNothing();
     await db.insert(s.pricingRules).values(SERVICES.flatMap((service) => VEHICLES.map((vehicle) => ({ id: `rule_${c.code}_${service}_${vehicle}`, countryCode: c.code, service, vehicle, ...ruleFor(c.u, service, vehicle) })))).onConflictDoNothing();
@@ -58,7 +58,7 @@ export async function seedDemo(log: (m: string) => void = () => undefined, size:
     const settled: string[] = [];
     for (const [i, path] of paths.entries()) {
       const m = merchants[i % merchants.length]!, d = drivers[i % Math.min(drivers.length, 2)]!, cod = rnd() < 0.7 ? Math.round(40 + rnd() * 160) * c.u : 0, days = path.at(-1) === "delivered" ? Math.floor(rnd() * 28) + 1 : 0;
-      const o = await createOrder(m.actor, m.id, { pickupAddressId: m.adr, service: pick(["same_day", "same_day", "next_day", "scheduled"] as const), vehicle: "bike", recipientName: pick(DEMO.recipients), recipientPhone: PHONE[c.code](phoneN++), cityId: home[0], addressLine: `${Math.floor(rnd() * 90) + 1} ${pick(DEMO.streets)}`, lat: jitter(home[3], 0.13), lng: jitter(home[4], 0.13), contents: pick(DEMO.contents), weightG: 300 + Math.floor(rnd() * 3500), codMinor: cod, reference: `INV-${1000 + i}`, confirm: true }, { isDemo: true });
+      const o = await createOrder(m.actor, m.id, { pickupAddressId: m.adr, service: pick(["same_day", "same_day", "next_day", "scheduled"] as const), vehicle: "bike", recipientName: pick(DEMO.recipients), recipientPhone: PHONE[c.code](phoneN++), cityId: home[0], addressLine: `${Math.floor(rnd() * 90) + 1} ${pick(DEMO.streets)}`, lat: jitter(home[3], 0.13), lng: jitter(home[4], 0.13), contents: pick(DEMO.contents), weightG: 300 + Math.floor(rnd() * 3500), codMinor: cod, reference: `INV-${1000 + i}`, ...(c.code === "SA" ? { nationalAddress: `RHMA${2000 + i * 37}` } : {}), confirm: true }, { isDemo: true });
       if (i >= paths.length - 1) continue; // the last one stays in the queue
       await assignManually(ops, o.id, d.id, true);
       for (const to of path) await moveOrder(to === "returning" ? ops : d.actor, o.id, { to, ...(to === "delivered" ? { proof: { type: "code", code: o.deliveryPin! }, cashCollectedMinor: cod } : {}), ...(to === "delivery_failed" ? { reason: "no_answer" } : {}) });
@@ -73,7 +73,7 @@ export async function seedDemo(log: (m: string) => void = () => undefined, size:
     if (settled.length) { const p = await createPayout(ops, "merchant", merchants[0]!.id).catch(() => null); if (p) await markPayoutPaid(ops, p.id, `DEMO-${c.code}-001`); }
     log(`  ${c.en}: ${paths.length} orders, ${drivers.length} drivers`);
   }
-  const ap = await user("driver", "متقدّم جديد (تجريبي)", DEMO.applicant, PHONE.EG(phoneN++)), aid = uid("drv"); await db.insert(s.drivers).values({ id: aid, userId: ap, countryCode: "EG", cityId: "giza", status: "applied", nationalIdLast4: "1234", cashLimitMinor: 1_200_000, isDemo: true }); await db.insert(s.vehicles).values({ id: uid("veh"), driverId: aid, type: "car", plate: "TEST 999", capacityKg: 120 });
+  const ap = await user("driver", "متقدّم جديد (تجريبي)", DEMO.applicant, PHONE.EG(phoneN++)), aid = uid("drv"); await db.insert(s.drivers).values({ id: aid, userId: ap, countryCode: "EG", cityId: "giza", status: "applied", nationalIdLast4: "1234", cashLimitMinor: 2_400_000, isDemo: true }); await db.insert(s.vehicles).values({ id: uid("veh"), driverId: aid, type: "car", plate: "TEST 999", capacityKg: 120 });
   const now = new Date(), prev = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)); await generateInvoices(SYSTEM, prev.getUTCFullYear(), prev.getUTCMonth() + 1);
   await db.delete(s.notifications);
 }

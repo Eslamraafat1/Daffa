@@ -13,16 +13,16 @@ for (const w of list("w", "1440")) for (const l of list("l", "ar")) for (const t
   const g = await c.newPage(); let where = "";
   g.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/GPU stall|GL Driver|preload|Download the React|THREE.Clock/.test(m.text())) issues.add(`${where} ${m.text().slice(0, 260)}`); });
   g.on("pageerror", (e) => issues.add(`${where} PAGE ${e.message.slice(0, 260)}`)); g.on("response", (r) => { if (r.status() >= 400) issues.add(`${where} ${r.status()} ${r.url().slice(0, 140)}`); });
-  for (const p of paths.split(",")) {
-    where = `${p} ${w}/${l}/${t}`; try { await g.goto(`${base}/${l}${p === "/" ? "" : p}`, { waitUntil: "domcontentloaded", timeout: 120000 }); } catch (e) { issues.add(`${where} LOAD ${e.message.slice(0, 120)}`); continue; } await g.waitForLoadState("load", { timeout: 20000 }).catch(() => issues.add(`${where} slow load`)); if (o.full) { const h = await g.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < h; y += 1100) { await g.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y); await g.waitForTimeout(90); } await g.evaluate(() => scrollTo(0, 0)); } await g.waitForTimeout(+(o.wait ?? 1200));
+  for (const p of paths.split(",")) for (let turn = 1; turn <= 3; turn++) try {
+    where = `${p} ${w}/${l}/${t}`; try { await g.goto(`${base}/${l}${p === "/" ? "" : p}`, { waitUntil: "domcontentloaded", timeout: 120000 }); } catch (e) { throw e; } await g.waitForLoadState("load", { timeout: 20000 }).catch(() => issues.add(`${where} slow load`)); if (o.full) { const h = await g.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < h; y += 1100) { await g.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y); await g.waitForTimeout(90); } await g.evaluate(() => scrollTo(0, 0)); } await g.waitForTimeout(+(o.wait ?? 1200));
     for (const sel of o.sel ? o.sel.split(",") : [null]) for (const a of sel ? list("at", "0,.25,.5,.75,1") : o.at ? list("at") : ["0"]) {
       const y = await g.evaluate(([s, a]) => { if (!s) return Math.max(0, document.documentElement.scrollHeight - innerHeight) * a; const e = document.querySelector(s); if (!e) return -1; const r = e.getBoundingClientRect(); return r.top + scrollY + Math.max(0, r.height - innerHeight) * a; }, [sel, +a]);
       if (y < 0) { issues.add(`${where} missing ${sel}`); break; }
       if (sel || +a) { const cur = await g.evaluate(() => scrollY), n = 6; for (let i = 1; i <= n; i++) { await g.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), cur + ((y - cur) * i) / n); await g.waitForTimeout(40); } await g.waitForTimeout(+(o.settle ?? 750)); }
       const key = sel ? `${out}-${sel.replace(/\W/g, "")}` : out; (sheets.get(key) ?? sheets.set(key, []).get(key)).push(await g.screenshot({ fullPage: !!o.full }));
     }
-    const over = await g.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) issues.add(`${where} OVERFLOW ${over}px`);
-  }
+    const over = await g.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); if (over > 0) issues.add(`${where} OVERFLOW ${over}px`); break;
+  } catch (e) { if (turn === 3) issues.add(`${where} ${e.message.slice(0, 160)}`); /* the dev server reloads pages while files change: try again */ }
   await c.close();
 }
 await b.close();

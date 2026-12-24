@@ -1,0 +1,9 @@
+/* Two leaves joined by a perforation: holes are bitten out of the coloured leaf along the edge it shares with the form. */
+.a-leaf { --r:5px; -webkit-mask:radial-gradient(circle var(--r) at 50% 100%,#0000 98%,#000) 50% 0/16px 100% repeat-x; mask:radial-gradient(circle var(--r) at 50% 100%,#0000 98%,#000) 50% 0/16px 100% repeat-x; }
+@media (min-width:1024px) {
+  .a-leaf { -webkit-mask:radial-gradient(circle var(--r) at 0 50%,#0000 98%,#000) 0 50%/100% 16px repeat-y; mask:radial-gradient(circle var(--r) at 0 50%,#0000 98%,#000) 0 50%/100% 16px repeat-y; }
+  [dir=ltr] .a-leaf { -webkit-mask:radial-gradient(circle var(--r) at 100% 50%,#0000 98%,#000) 0 50%/100% 16px repeat-y; mask:radial-gradient(circle var(--r) at 100% 50%,#0000 98%,#000) 0 50%/100% 16px repeat-y; }
+}
+html[data-motion=on] .a-form { animation:a-feed .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes a-feed { from { clip-path:inset(0 0 100% 0); } to { clip-path:inset(0); } }
+.otp { font-family:var(--f-print); font-size:2.6rem; line-height:1; letter-spacing:.42em; text-align:center; padding-inline-start:.42em !important; min-height:72px; }

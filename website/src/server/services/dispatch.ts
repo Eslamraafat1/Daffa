@@ -62,10 +62,10 @@ export async function offerNext(orderId: string, actor: Actor = SYSTEM): Promise
     return { o: row, none: false as const, offer, userId: ds.find((d) => d.id === best.driverId)!.userId };
   });
   if (!r) return { offered: null };
-  await publishOrder(r.o);
+  if (!r.none || r.first) await publishOrder(r.o); // an order that is still waiting has no news for anyone
   if (r.none) { if (r.first) await notifyUsers(await opsUserIds(), { kind: "alert", orderId: r.o.id, ar: ["لا يوجد سائق متاح", r.o.code], en: ["No driver available", r.o.code] }); return { offered: null }; }
   await publish({ type: "offer", driverId: r.offer.driverId, offerId: r.offer.id, status: "pending", orderId });
-  await notifyUsers([r.userId], { kind: "offer", orderId, ar: ["طلب جديد قريب منك", "افتح التطبيق للرد خلال ٣٠ ثانية"], en: ["New order near you", "Open the app to answer within 30 seconds"] });
+  await notifyUsers([r.userId], { kind: "offer", orderId, ar: ["طلب جديد قريب منك", "افتح التطبيق للرد خلال 30 ثانية"], en: ["New order near you", "Open the app to answer within 30 seconds"] });
   return { offered: r.offer.driverId };
 }
 async function insertOffer(tx: Tx, o: OrderRow, best: Ranked, manual: boolean) {

@@ -14,7 +14,7 @@ const kind = (s: Sc): string => (s.enum ? s.enum.map(String).join(" | ") : s.any
 const Code = ({ children, label }: { children: string; label: string }) => <pre dir="ltr" tabIndex={0} aria-label={label} className="overflow-x-auto bg-[#0B0E24] p-5 text-[.93rem] leading-relaxed text-[#EEF0FF]"><code>{children}</code></pre>;
 export default async function Page({ params }: P) {
   const { locale: l } = await params; setRequestLocale(l); const ar = l === "ar", doc = openapi(), base = brand.url;
-  const ops = Object.entries(doc.paths).flatMap(([path, ms]) => Object.entries(ms).map(([m, o]) => ({ path, m: m.toUpperCase(), o: o as Op }))).filter((x) => x.o.security.some((s) => "apiKey" in s) || /\/(quote|track|countries)/.test(x.path));
+  const ops = Object.entries(doc.paths).flatMap(([path, ms]) => Object.entries(ms).map(([m, o]) => ({ path, m: m.toUpperCase(), o: o as Op }))).filter((x) => x.o.security.some((s) => "apiKey" in s) || /^\/api\/v1\/(quote|track\/|countries$)/.test(x.path));
   const heads = [["start", ar ? "ابدأ" : "Start"], ["order", ar ? "أنشئ طلبًا" : "Create an order"], ["hooks", ar ? "الإشعارات" : "Webhooks"], ["errors", ar ? "الأخطاء" : "Errors"], ["money", ar ? "العملات" : "Money"], ["endpoints", ar ? "كل المسارات" : "Endpoints"]];
   return (
     <>

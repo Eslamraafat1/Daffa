@@ -102,7 +102,7 @@ for (const seed of COUNTRIES) {
   walk(c, at); answer(c.answer, at); image(c.image, at);
   check(c.cities.join() === seed.cities.map((x) => x[0]).join(), at, "cities differ from the seed");
   check(c.taxPct * 100 === seed.tax && c.currency === seed.currency && c.timezone === seed.tz, at, "tax, currency or time zone differs from the seed");
-  check(c.codLimit * scale === seed.u * 5000 && c.driverCashLimit * scale === seed.u * 4000, at, "cash limits differ from the seed");
+  check(c.codLimit * scale === seed.u * 5000 && c.driverCashLimit * scale === seed.u * 8000, at, "cash limits differ from the seed");
   check(r.baseMinor > 0, at, "no same-day price in the seed");
 }
 for (const [key, a] of Object.entries(PAGE_ANSWERS)) { walk(a, `answers/${key}`); answer(a.answer, `answers/${key}`); check(routes.has(`/${key}`), `answers/${key}`, "unknown page"); }

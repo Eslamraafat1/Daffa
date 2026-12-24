@@ -1,0 +1,28 @@
+@keyframes p-in { from { opacity:0; transform:translateY(10px); } }
+@keyframes p-stamp { 0% { opacity:0; transform:scale(2.1) rotate(-14deg); } 60% { opacity:1; transform:scale(.94) rotate(-4deg); } 100% { transform:scale(1) rotate(-4deg); } }
+@keyframes p-feed { from { transform:translateY(-101%); } }
+@keyframes p-dash { to { stroke-dashoffset:-24; } }
+.min-h-13 { min-height:3.25rem; }
+/* The edge between the counterfoil and the page: a real perforation. */
+.perf-e { --r:4px; -webkit-mask:radial-gradient(circle var(--r) at 100% 50%,#0000 98%,#000) 0 0/100% calc(var(--r)*3.4) repeat-y; mask:radial-gradient(circle var(--r) at 100% 50%,#0000 98%,#000) 0 0/100% calc(var(--r)*3.4) repeat-y; }
+[dir=rtl] .perf-e { -webkit-mask-image:radial-gradient(circle var(--r) at 0 50%,#0000 98%,#000); mask-image:radial-gradient(circle var(--r) at 0 50%,#0000 98%,#000); }
+.ruled { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:28px 28px; background-position:-1px -1px; }
+/* Dense ledger table. */
+.dt { width:100%; border-collapse:collapse; font-size:.96rem; }
+.dt th { position:sticky; top:0; z-index:2; background:var(--surface); text-align:start; font-weight:600; font-size:.9rem; color:var(--ink-muted); padding:.6rem .85rem; white-space:nowrap; box-shadow:inset 0 -2px 0 var(--ink); }
+.dt td { padding:.62rem .85rem; border-bottom:1px solid var(--line); vertical-align:middle; }
+.dt tbody tr { transition:background-color .12s; } .dt tbody tr[data-go] { cursor:pointer; } .dt tbody tr:hover { background:color-mix(in srgb,var(--carbon) 5%,transparent); }
+.dt tbody tr[data-cur=true] { background:color-mix(in srgb,var(--carbon) 10%,transparent); box-shadow:inset 4px 0 0 var(--carbon); } [dir=rtl] .dt tbody tr[data-cur=true] { box-shadow:inset -4px 0 0 var(--carbon); }
+.dt tbody tr[data-sel=true] { background:color-mix(in srgb,var(--carbon) 14%,transparent); }
+.dt .num { text-align:end; font-variant-numeric:tabular-nums; }
+.ck { appearance:none; width:1.2rem; height:1.2rem; flex:none; border:2px solid var(--ink-muted); border-radius:2px; background:var(--surface); display:inline-grid; place-items:center; cursor:pointer; vertical-align:middle; }
+.ck[type=radio] { border-radius:50%; } .ck:hover { border-color:var(--ink); }
+.ck:checked, .ck:indeterminate { background:var(--carbon); border-color:var(--carbon); }
+.ck:checked::after { content:""; width:.62rem; height:.34rem; border:solid var(--on-carbon); border-width:0 0 2.5px 2.5px; transform:translateY(-1px) rotate(-45deg); } .ck[type=radio]:checked::after { width:.45rem; height:.45rem; border:0; border-radius:50%; background:var(--on-carbon); transform:none; } .ck:indeterminate::after { content:""; width:.6rem; height:2.5px; background:var(--on-carbon); }
+select.field { appearance:none; padding-inline-end:2.4rem; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23767CA6' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-size:1.15rem; background-position:right .75rem center; } [dir=rtl] select.field { background-position:left .75rem center; }
+select.field option { background:var(--surface); color:var(--ink); }
+.field-sm { min-height:40px; padding-block:.35rem; font-size:.95rem; }
+/* MapLibre in our clothes. */
+.maplibregl-map { font:inherit !important; } .maplibregl-ctrl-group { border-radius:3px !important; background:var(--surface) !important; box-shadow:0 0 0 1px var(--line) !important; } .maplibregl-ctrl-group button + button { border-color:var(--line) !important; } [data-theme=dark] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter:invert(1); }
+.maplibregl-ctrl-attrib { background:color-mix(in srgb,var(--surface) 86%,transparent) !important; color:var(--ink) !important; font-size:11px; direction:ltr; } .maplibregl-ctrl-attrib a { color:inherit !important; }
+@media print { .shell-main { padding:0 !important; } }

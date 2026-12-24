@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-or
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { brand } from "@/config/brand";
-import { addressInput, apiKeyInput, BULK_COLUMNS, bulkInput, inviteInput, moveInput, normalizePhone, orderInput, orderQuery, parseMoney, SERVICES, toLatinDigits, webhookInput, type Currency, type Service } from "@/contract";
+import { addressInput, apiKeyInput, BULK_COLUMNS, bulkInput, inviteInput, moveInput, normalizeNationalAddress, normalizePhone, orderInput, orderQuery, parseMoney, SERVICES, toLatinDigits, webhookInput, type Currency, type Service } from "@/contract";
 import { getAuth } from "../auth";
 import { getDb } from "../db/client";
 import * as s from "../db/schema";
@@ -11,7 +11,7 @@ import { conflict, forbidden, invalid, isProd, notFound, sha256, uid } from "../
 import { email, payment } from "../adapters";
 import { audit, isPrivateHost, queueWebhook, requireMerchant, type Actor } from "../services/core";
 import { accountLines, merchantWallet } from "../services/finance";
-import { createOrder, getOrderRow, listOrders, moveOrder, orderDetail } from "../services/orders";
+import { createOrder, getOrderRow, listOrders, moveOrder, orderDetail, quoteOrder } from "../services/orders";
 import { route } from "./router";
 
 const owner = (a: Actor) => { if (a.role !== "merchant_owner") throw forbidden("Only the account owner can do this"); return requireMerchant(a); };
@@ -19,6 +19,7 @@ async function merchantOf(a: Actor) { const db = await getDb(); const [m] = awai
 
 route({ method: "GET", path: "/orders", tag: "Orders", summary: "Orders you can see, newest first", access: "user", apiKey: true, query: orderQuery }, ({ actor, query }) => listOrders(actor, query));
 route({ method: "POST", path: "/orders", tag: "Orders", summary: "Create an order", access: "merchant", apiKey: true, idempotent: true, body: orderInput, status: 201, rate: [300, 60] }, ({ actor, body }) => createOrder(actor, requireMerchant(actor), body));
+route({ method: "POST", path: "/orders/quote", tag: "Orders", summary: "The exact price of an order before you create it", access: "merchant", apiKey: true, body: orderInput.pick({ pickupAddressId: true, cityId: true, lat: true, lng: true, service: true, vehicle: true, weightG: true, codMinor: true }), rate: [240, 60] }, ({ actor, body }) => quoteOrder(requireMerchant(actor), body));
 route({ method: "GET", path: "/orders/:id", tag: "Orders", summary: "One order by ID or tracking code", access: "user", apiKey: true }, ({ actor, params }) => orderDetail(actor, params.id!));
 route({ method: "POST", path: "/orders/:id/move", tag: "Orders", summary: "Change an order's status (state machine enforced)", access: "user", apiKey: true, idempotent: true, body: moveInput }, ({ actor, params, body }) => moveOrder(actor, params.id!, body));
 route({ method: "GET", path: "/orders/:id/proof", tag: "Orders", summary: "Proof of delivery", access: "user", apiKey: true }, async ({ actor, params }) => { const o = await getOrderRow(actor, params.id!); const [p] = await (await getDb()).select().from(s.proofs).where(eq(s.proofs.orderId, o.id)); return p ?? null; });
@@ -49,7 +50,8 @@ route({ method: "POST", path: "/orders/bulk", tag: "Orders", summary: "Import up
     const kg = /^\d+(\.\d{1,3})?$/.test(toLatinDigits(get("weight_kg")).replace("٫", ".")) ? Math.round(Number(toLatinDigits(get("weight_kg")).replace("٫", ".")) * 1000) : 0; if (kg < 1) bad("weight_kg", "invalid_number");
     const cod = get("cod") ? parseMoney(get("cod"), m.currency) : 0; if (cod === null) bad("cod", "invalid_amount");
     const service = (get("service") || "same_day") as Service; if (!SERVICES.includes(service)) bad("service", "unknown_service");
-    const p = orderInput.safeParse({ pickupAddressId: body.pickupAddressId, service, recipientName: get("recipient_name"), recipientPhone: get("recipient_phone"), cityId: city?.id ?? "x", addressLine: get("address"), contents: get("contents"), weightG: kg || 1, codMinor: cod ?? 0, reference: get("reference") || undefined, notes: get("notes") || undefined });
+    if (m.m.countryCode === "SA" && !normalizeNationalAddress(get("national_address"))) bad("national_address", "national_address");
+    const p = orderInput.safeParse({ pickupAddressId: body.pickupAddressId, service, recipientName: get("recipient_name"), recipientPhone: get("recipient_phone"), cityId: city?.id ?? "x", addressLine: get("address"), contents: get("contents"), weightG: kg || 1, codMinor: cod ?? 0, reference: get("reference") || undefined, notes: get("notes") || undefined, nationalAddress: get("national_address") || undefined });
     if (!p.success) { const map: Record<string, string> = { recipientName: "recipient_name", recipientPhone: "recipient_phone", addressLine: "address", contents: "contents", reference: "reference", notes: "notes" }; for (const e of p.error.issues) { const c = map[String(e.path[0])]; if (c && !errors.some((x) => x.row === line && x.column === c)) bad(c, "invalid"); } }
     if (errors.length === before && p.success) good.push({ row: line, input: p.data });
   });
@@ -98,14 +100,14 @@ route({ method: "POST", path: "/merchant/topup", tag: "Merchant", summary: "Pay 
 });
 route({ method: "GET", path: "/merchant/invoices", tag: "Merchant", summary: "Monthly invoices", access: "merchant" }, async ({ actor }) => (await getDb()).select().from(s.invoices).where(eq(s.invoices.merchantId, requireMerchant(actor))).orderBy(desc(s.invoices.periodStart)));
 route({ method: "PATCH", path: "/merchant", tag: "Merchant", summary: "Update store details", access: "merchant", body: z.object({ name: z.string().trim().min(2).max(80), phone: z.string().trim().max(24) }) }, async ({ actor, body }) => { const id = owner(actor), m = await merchantOf(actor), phone = normalizePhone(body.phone, m.m.countryCode); if (!phone) throw invalid("The phone number is not valid", { phone: "invalid" }); await (await getDb()).update(s.merchants).set({ name: body.name, phone }).where(eq(s.merchants.id, id)); return { ok: true }; });
-route({ method: "GET", path: "/merchant/profile", tag: "Merchant", summary: "Store details", access: "merchant" }, async ({ actor }) => { const m = await merchantOf(actor); return { ...m.m, currency: m.currency }; });
+route({ method: "GET", path: "/merchant/profile", tag: "Merchant", summary: "Store details", access: "merchant" }, async ({ actor }) => { const { m: { payoutMethod: _p, ...m }, currency } = await merchantOf(actor); return { ...m, currency }; });
 
 route({ method: "GET", path: "/merchant/team", tag: "Merchant", summary: "Team members", access: "merchant" }, async ({ actor }) => (await getDb()).select({ id: s.users.id, name: s.users.name, email: s.users.email, role: s.merchantMembers.role, joinedAt: s.merchantMembers.createdAt }).from(s.merchantMembers).innerJoin(s.users, eq(s.users.id, s.merchantMembers.userId)).where(eq(s.merchantMembers.merchantId, requireMerchant(actor))));
 route({ method: "POST", path: "/merchant/team", tag: "Merchant", summary: "Add a staff member; they receive a link to set a password", access: "merchant", body: inviteInput, status: 201, rate: [20, 3600] }, async ({ actor, body }) => {
   const merchantId = owner(actor), db = await getDb(), e = body.email.toLowerCase(), [had] = await db.select().from(s.users).where(eq(s.users.email, e)); if (had) throw conflict("email_taken", "This email already has an account");
   const auth = await getAuth(), r = await auth.api.signUpEmail({ body: { name: body.name, email: e, password: randomBytes(24).toString("base64url") } });
   await db.update(s.users).set({ role: "merchant_staff" }).where(eq(s.users.id, r.user.id)); await db.insert(s.merchantMembers).values({ merchantId, userId: r.user.id, role: "staff" }); await db.delete(s.sessions).where(eq(s.sessions.userId, r.user.id));
-  await auth.api.requestPasswordReset({ body: { email: e, redirectTo: `${brand.url}/ar/reset-password` } }).catch(() => email.send({ to: e, subject: brand.name.en, html: `${brand.url}/ar/forgot-password` }));
+  await auth.api.requestPasswordReset({ body: { email: e, redirectTo: `${brand.url}/ar/reset-password?welcome=1` } }).catch(() => email.send({ to: e, subject: brand.name.en, html: `${brand.url}/ar/forgot-password` }));
   await audit(db, actor, "team.add", "user", r.user.id, null, { email: e }); return { id: r.user.id };
 });
 route({ method: "DELETE", path: "/merchant/team/:id", tag: "Merchant", summary: "Remove a staff member", access: "merchant" }, async ({ actor, params }) => { const merchantId = owner(actor), db = await getDb(); const [r] = await db.delete(s.merchantMembers).where(and(eq(s.merchantMembers.merchantId, merchantId), eq(s.merchantMembers.userId, params.id!), eq(s.merchantMembers.role, "staff"))).returning(); if (!r) throw notFound("Team member"); await db.update(s.users).set({ disabled: true }).where(eq(s.users.id, r.userId)); await db.delete(s.sessions).where(eq(s.sessions.userId, r.userId)); await audit(db, actor, "team.remove", "user", r.userId); return { ok: true }; });

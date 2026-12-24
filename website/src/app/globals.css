@@ -36,6 +36,8 @@ bdi, .ltr { direction:ltr; unicode-bidi:isolate; }
   /* Arabic never gets letter-spacing, and gets the line height its marks need. */
   .display { font-family:var(--f-display); font-weight:800; line-height:1.28; text-wrap:balance; }
   html[lang=en] .display { line-height:.98; letter-spacing:-.045em; }
+  html[lang=ar] .font-display.leading-snug { line-height:1.58; }
+  html[lang=ar] .display-1, html[lang=ar] .display-2 { padding-bottom:.12em; }
   .display-1 { font-size:clamp(2.7rem,6.9vw,7.4rem); }
   .display-2 { font-size:clamp(2.1rem,5.6vw,5.4rem); }
   .display-3 { font-size:clamp(1.55rem,3.1vw,2.9rem); line-height:1.35; }

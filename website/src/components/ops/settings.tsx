@@ -1,0 +1,42 @@
+"use client";
+import { useMemo, useState } from "react";
+import { CURRENCIES, minorToDecimal, parseMoney, toLatinDigits } from "@/contract/money";
+import { api, useAct, useApi } from "@/lib/api";
+import type { L } from "@/lib/cn";
+import { Btn, Confirm, Load, Mark, PageHead, Panel, toast, useFilters, useL } from "../portal";
+import { COUNTRIES, CountryTabs } from "./common";
+import type { OpsCountry, OpsSettings, Pricing } from "./types";
+
+const ADAPTERS: [keyof OpsSettings["adapters"], L][] = [["database", { ar: "قاعدة البيانات", en: "Database" }], ["storage", { ar: "تخزين الملفات", en: "File storage" }], ["routing", { ar: "حساب الطرق", en: "Road distances" }], ["sms", { ar: "الرسائل القصيرة", en: "Text messages" }], ["whatsapp", { ar: "واتساب", en: "WhatsApp" }], ["email", { ar: "البريد", en: "Email" }], ["push", { ar: "إشعارات التطبيق", en: "App notifications" }], ["paymentEgypt", { ar: "الدفع في مصر", en: "Payments in Egypt" }], ["paymentGulf", { ar: "الدفع في الخليج", en: "Payments in the Gulf" }]];
+/** Stand-ins that work without an outside account. */
+const LOCAL = new Set(["console", "local", "log", "none", "pglite", "haversine", "estimate", "mock", "dev", "disk", "sandbox", "outbox", "manual"]);
+export function Settings() {
+  const { t } = useL(), q = useApi<OpsSettings>("/ops/settings"), [f, setF] = useFilters(["c"] as const), c = COUNTRIES[f.c] ? f.c : "EG", p = useApi<Pricing>("/ops/pricing"), [ask, setAsk] = useState(false);
+  const auto = useAct<unknown, boolean>((autoDispatch) => api("PUT", "/ops/settings", { body: { autoDispatch } }), { refresh: ["/ops/settings", "/ops/board"], onDone: () => { setAsk(false); toast(t({ ar: "حُفظ الإعداد", en: "Setting saved" })); } }), stop = useAct<unknown, void>(() => api("POST", "/ops/simulation", { body: { seconds: 0 } }), { refresh: ["/ops/settings", "/ops/board"] });
+  return (
+    <>
+      <PageHead title={t({ ar: "الإعدادات", en: "Settings" })} />
+      <Load q={q}>{(s) => <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="min-w-0 space-y-6">
+          <Panel title={t({ ar: "التوزيع التلقائي", en: "Automatic dispatch" })} side={<Mark tone={s.autoDispatch ? "ok" : "warn"}>{s.autoDispatch ? t({ ar: "يعمل", en: "On" }) : t({ ar: "متوقف", en: "Off" })}</Mark>}><p className="max-w-[60ch]">{s.autoDispatch ? t({ ar: "تُعرض كل شحنة مؤكدة على أفضل سائق، وأمامه 30 ثانية ليرد، ثم على من يليه.", en: "Each confirmed parcel is offered to the best driver, who has 30 seconds to answer, then to the next." }) : t({ ar: "لا تُعرض أي شحنة وحدها. كل شيء ينتظر أن يسنده أحد من لوحة التوزيع.", en: "Nothing is offered by itself. Every parcel waits for someone to assign it on the board." })}</p><Btn className="mt-4" kind={s.autoDispatch ? "line" : "primary"} busy={auto.isPending} onClick={() => (s.autoDispatch ? setAsk(true) : auto.mutate(true))}>{s.autoDispatch ? t({ ar: "أوقفه", en: "Turn it off" }) : t({ ar: "شغّله", en: "Turn it on" })}</Btn></Panel>
+          <div><div className="mb-4"><CountryTabs value={c} onChange={(x) => setF({ c: x })} /></div><Load q={p}>{(d) => { const x = d.countries.find((y) => y.code === c)!; return <Country key={JSON.stringify(x)} x={x} />; }}</Load></div>
+        </div>
+        <div className="min-w-0 space-y-6">
+          <Panel title={t({ ar: "الخدمات المتصلة", en: "Connected services" })}><ul className="-my-2 divide-y divide-line">{ADAPTERS.map(([k, label]) => { const v = s.adapters[k], local = LOCAL.has(v); return <li key={k} className="flex min-h-11 items-center justify-between gap-4"><span>{t(label)}</span><Mark tone={local ? "idle" : "ok"}><bdi dir="ltr">{v}</bdi></Mark></li>; })}</ul><p className="mt-4 border-t border-line pt-3 text-[.93rem] text-muted">{t({ ar: "المربع الفارغ بديل محلي يعمل دون حساب خارجي. تُوصل الخدمات بمفاتيحها في إعدادات الخادم، وهي في ملف .env.example.", en: "An empty square is a local stand-in that needs no outside account. Services connect through the server's environment keys, listed in .env.example." })}</p></Panel>
+          <Panel title={t({ ar: "المحاكاة", en: "Simulation" })}>{s.simulation ? <><p>{t({ ar: "تعمل الآن من سطر الأوامر، ويظهر شريط تنبيه فوق كل صفحة.", en: "It is running from the command line and every page shows a notice." })}</p><Btn className="mt-3" busy={stop.isPending} onClick={() => stop.mutate()}>{t({ ar: "أزل التنبيه", en: "Clear the notice" })}</Btn></> : <><p>{t({ ar: "حرّك سائقين وشحنات تجريبية لتجربة اللوحة أو عرضها. لا تعمل على الموقع الحقيقي.", en: "Move demo drivers and parcels to try or show the dashboard. It refuses to run on the live site." })}</p><p className="mt-3 bg-sunk px-4 py-2.5"><bdi dir="ltr" className="font-mono text-[.95rem]">npm run simulate -- --minutes 10</bdi></p></>}</Panel>
+        </div></div>}</Load>
+      <Confirm open={ask} onClose={() => setAsk(false)} onYes={() => auto.mutate(false)} busy={auto.isPending} title={t({ ar: "إيقاف التوزيع التلقائي؟", en: "Turn off automatic dispatch?" })} body={t({ ar: "ستنتظر الشحنات الجديدة حتى يسندها أحد بيده. من معه عرض الآن يبقى أمامه وقته ليرد.", en: "New parcels will wait until someone assigns them. Drivers with an offer now can still answer it." })} yes={t({ ar: "أوقفه", en: "Turn it off" })} />
+    </>
+  );
+}
+type Key = "taxBps" | "minMarginBps" | "codLimitMinor" | "driverCashLimitMinor";
+const ROWS: { k: Key; money?: boolean; max?: number; label: L; note: L }[] = [
+  { k: "taxBps", max: 5000, label: { ar: "الضريبة على الشحن", en: "Tax on shipping" }, note: { ar: "تُضاف إلى سعر كل شحنة جديدة", en: "Added to every new order" } }, { k: "minMarginBps", max: 9000, label: { ar: "أقل هامش مقبول", en: "Lowest margin accepted" }, note: { ar: "ما دونه يظهر في تنبيهات غرفة التحكم", en: "Anything under it raises an alert" } },
+  { k: "codLimitMinor", money: true, label: { ar: "أعلى تحصيل للشحنة", en: "Most cash per parcel" }, note: { ar: "تُرفض الشحنة إن تجاوزته", en: "Orders above it are refused" } }, { k: "driverCashLimitMinor", money: true, label: { ar: "أعلى نقد مع السائق الجديد", en: "Most cash for a new driver" }, note: { ar: "للسائقين الجدد. الحاليون يُعدَّل حدّهم من صفحة السائق", en: "For new drivers. Change existing ones on their own page" } },
+];
+function Country({ x }: { x: OpsCountry }) {
+  const { t, l } = useL(), init = useMemo(() => Object.fromEntries(ROWS.map((r) => [r.k, r.money ? minorToDecimal(x[r.k], x.currency) : String(x[r.k] / 100)])) as Record<Key, string>, [x]), [d, setD] = useState(init);
+  const v = Object.fromEntries(ROWS.map((r) => { if (r.money) return [r.k, parseMoney(d[r.k], x.currency)]; const n = Math.round(Number(toLatinDigits(d[r.k]).trim() || NaN) * 100); return [r.k, Number.isInteger(n) && n >= 0 && n <= r.max! ? n : null]; })) as Record<Key, number | null>, bad = Object.values(v).includes(null), changed = ROWS.some((r) => v[r.k] !== x[r.k]);
+  const save = useAct<unknown, void>(() => api("PATCH", `/ops/countries/${x.code}`, { body: v }), { refresh: ["/ops/pricing"], onDone: () => toast(t({ ar: "حُفظت إعدادات البلد", en: "Country settings saved" })) });
+  return <Panel title={t({ ar: `قواعد العمل في ${COUNTRIES[x.code]!.ar}`, en: `Rules for ${COUNTRIES[x.code]!.en}` })}><form onSubmit={(e) => { e.preventDefault(); if (!bad && changed) save.mutate(); }}><div className="-mt-2 divide-y divide-line">{ROWS.map((r) => <label key={r.k} className="grid items-center gap-x-6 gap-y-1.5 py-3 sm:grid-cols-[minmax(0,1fr)_12rem]"><span><span className="font-medium">{t(r.label)}</span><span className="block text-[.93rem] text-muted">{t(r.note)}</span></span><span className="relative"><input inputMode="decimal" dir="ltr" autoComplete="off" aria-invalid={v[r.k] === null} value={d[r.k]} onChange={(e) => setD({ ...d, [r.k]: e.target.value })} className="field w-full tabular-nums rtl:pl-16! rtl:text-right ltr:pr-16!" /><span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-muted">{r.money ? CURRENCIES[x.currency][l === "en" ? "en" : "ar"] : "%"}</span></span></label>)}</div>{bad && <p role="alert" className="mb-3 font-medium text-bad">{t({ ar: "راجع القيم المعلَّمة.", en: "Check the marked values." })}</p>}<div className="mt-3 flex gap-2.5"><Btn type="submit" kind="primary" disabled={bad || !changed} busy={save.isPending}>{t({ ar: "احفظ", en: "Save" })}</Btn>{changed && <Btn kind="quiet" onClick={() => setD(init)}>{t({ ar: "تراجع", en: "Undo" })}</Btn>}</div></form></Panel>;
+}
