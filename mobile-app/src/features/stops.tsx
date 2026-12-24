@@ -12,8 +12,8 @@ export const stopTitle = (s: RouteStop) => (s.kind === "pickup" || s.order.statu
 /** A stop on the continuous route line. Pink square: collect from the merchant. Carbon: hand to the recipient. */
 export function StopLine({ stop, n = 1, first, last, link }: { stop: Local<RouteStop>; n?: number; first?: boolean; last?: boolean; link?: boolean }) {
   const { c } = useTheme(), { t, lang, pick } = useI18n(), o = stop.order, back = o.status === "returning", take = stop.kind === "pickup", what = back ? t("أعِد للتاجر", "Return to merchant") : take ? t("استلم", "Collect") : t("سلّم", "Deliver");
-  return (
-    <Tap disabled={!link} onPress={() => router.push(`/driver/stop/${o.id}`)} style={{ flexDirection: "row", gap: 14, paddingHorizontal: 14, minHeight: 84, opacity: 1 }} accessibilityLabel={`${n}. ${what} ${stopTitle(stop)}`}>
+  const row = { flexDirection: "row", gap: 14, paddingHorizontal: 14, minHeight: 84 } as const, name = `${n}. ${what} ${stopTitle(stop)}`, body = (
+    <>
       <View style={{ width: 34, alignItems: "center" }}>
         <View style={{ width: 5, height: 14, backgroundColor: first ? "transparent" : c.carbon }} />
         <View style={{ width: 34, height: 34, borderRadius: 3, backgroundColor: take || back ? c.pink : c.carbon, alignItems: "center", justifyContent: "center" }}><Print size={22} style={{ color: take || back ? c.onCopy : c.onCarbon }}>{n}</Print></View>
@@ -25,6 +25,7 @@ export function StopLine({ stop, n = 1, first, last, link }: { stop: Local<Route
       </View>
       {!take && !back && o.codMinor > 0 ? <View style={{ justifyContent: "center", alignItems: "flex-end" }}><T kind="label">{t("حصّل", "Collect")}</T><T weight="bold">{iso(formatMoney(o.codMinor, o.currency, lang))}</T></View> : null}
       {link ? <View style={{ justifyContent: "center" }}><Icon name="chevron" size={16} tone="inkMuted" /></View> : null}
-    </Tap>
+    </>
   );
+  return link ? <Tap onPress={() => router.push(`/driver/stop/${o.id}`)} style={row} accessibilityLabel={name}>{body}</Tap> : <View style={row} accessible accessibilityLabel={name}>{body}</View>;
 }

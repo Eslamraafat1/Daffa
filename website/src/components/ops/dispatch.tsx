@@ -5,7 +5,7 @@ import type { OrderDTO } from "@/contract";
 import { api, ApiFail, useAct, useApi, useInvalidate } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { Ago, Btn, Code, Confirm, count, Empty, Fold, Icon, IconBtn, kg, km, Load, Mark, Money, PageHead, SERVICE_LABELS, StatusMark, toast, useFilters, useL, VEHICLE_LABELS } from "../portal";
-import { BLOCKERS, City, cleanName, COUNTRIES, CountryTabs, OFFER_STATUS, orderHref, Score, Tel, useOpsMove } from "./common";
+import { BLOCKERS, City, cleanName, COUNTRIES, CountryTabs, OFFER_STATUS, orderHref, Score, Tel, useOpsMove, Sep } from "./common";
 import { QUEUE, useSlipDrag } from "./drag";
 import type { Board, BoardDriver, BoardOrder, Explain, RankedDriver } from "./types";
 
@@ -14,7 +14,7 @@ const place = (o: OrderDTO) => (o.driverId && !["confirmed", "offering"].include
 
 /** The wall of slips: the queue on one side, one lane per driver on the other. Choosing a slip makes the lanes explain themselves. */
 export function Dispatch() {
-  const { t, l } = useL(), [f, setF] = useFilters(["c", "o"] as const), all = useApi<Board>("/ops/board", {});
+  const { t } = useL(), [f, setF] = useFilters(["c", "o"] as const), all = useApi<Board>("/ops/board", {});
   // Open on the country with the most parcels waiting.
   const first = all.data ? [...all.data.countries].sort((a, b) => b.waiting - a.waiting || b.open - a.open)[0]?.code : undefined, c = COUNTRIES[f.c] ? f.c : (first ?? "");
   const q = useApi<Board>(c ? "/ops/board" : null, { country: c });
@@ -22,12 +22,12 @@ export function Dispatch() {
     <>
       <PageHead title={t({ ar: "لوحة التوزيع", en: "Dispatch board" })} lead={t({ ar: "اختر شحنة لترى ترتيب السائقين لها وسببه، أو اسحبها مباشرة إلى السائق.", en: "Choose a parcel to see how drivers rank for it and why, or drag it straight to one." })} meta={q.data && <p className="mt-1.5"><Mark tone={q.data.autoDispatch ? "ok" : "warn"}>{q.data.autoDispatch ? t({ ar: "التوزيع الآلي يعمل", en: "Automatic dispatch is on" }) : t({ ar: "التوزيع الآلي متوقف، وكل إسناد من هنا", en: "Automatic dispatch is off. Every assignment is yours." })}</Mark></p>} />
       <div className="mb-5"><CountryTabs value={c} onChange={(x) => setF({ c: x }, true)} counts={all.data && Object.fromEntries(all.data.countries.map((x) => [x.code, x.waiting]))} /></div>
-      <Load q={q} rows={9}>{(b) => <Wall key={c} b={b} chosen={f.o} choose={(o) => setF({ c, o: o ?? "" })} l={l} />}</Load>
+      <Load q={q} rows={9}>{(b) => <Wall key={c} b={b} chosen={f.o} choose={(o) => setF({ c, o: o ?? "" })} />}</Load>
     </>
   );
 }
 
-function Wall({ b, chosen, choose, l }: { b: Board; chosen: string; choose: (id: string | null) => void; l: string }) {
+function Wall({ b, chosen, choose }: { b: Board; chosen: string; choose: (id: string | null) => void }) {
   const { t } = useL(), inv = useInvalidate(), [sent, setSent] = useState<Record<string, string>>({}), [force, setForce] = useState<{ o: BoardOrder; driverId: string } | null>(null), [said, say] = useState(""), wall = useRef<HTMLDivElement>(null);
   // Until the server answers and the board refetches, a dropped slip already sits where it was put.
   const orders = useMemo(() => b.orders.map((o) => (sent[o.id] === undefined ? o : sent[o.id] === QUEUE ? { ...o, driverId: null, status: "confirmed" as const, offer: null } : { ...o, driverId: sent[o.id]!, status: "assigned" as const, offer: null })), [b.orders, sent]);
@@ -44,28 +44,28 @@ function Wall({ b, chosen, choose, l }: { b: Board; chosen: string; choose: (id:
     if (to === from) return; setSent((s) => ({ ...s, [id]: to }));
     if (to === QUEUE) back.mutate({ id, to: "confirmed", note: "Returned to queue" }, { onError: () => undo(id) }); else assign.mutate({ id, driverId: to });
   }, [assign, back]);
-  const d = useSlipDrag(drop), active = d.lift?.id ?? pick?.id ?? null, why = useApi<Explain>(active ? `/ops/orders/${active}/explain` : null, undefined, { staleTime: 8_000 }).data;
+  const { lift, over, down: grab, cancel, ghostRef, wasDrag, liftKeys, setOver } = useSlipDrag(drop), active = lift?.id ?? pick?.id ?? null, why = useApi<Explain>(active ? `/ops/orders/${active}/explain` : null, undefined, { staleTime: 8_000 }).data;
   const rank = useMemo(() => new Map((why?.ranked ?? []).map((r, i) => [r.driverId, { ...r, i }])), [why]), blocked = useMemo(() => new Map((why?.rejected ?? []).map((r) => [r.driverId, r.blockers])), [why]);
 
   const by = useMemo(() => { const m = new Map<string, BoardOrder[]>([[QUEUE, []]]); for (const o of orders) { const k = place(o); (m.get(k) ?? m.set(k, []).get(k)!).push(o); } for (const [k, v] of m) if (k !== QUEUE) v.sort((x, y) => (x.stopSequence ?? 99) - (y.stopSequence ?? 99)); return m; }, [orders]);
   // While a slip is held the lanes keep the order they had, so nothing moves under the pointer. They reorder only when one is chosen and at rest.
-  const held = useRef<string[]>([]), order = (a: BoardDriver, z: BoardDriver) => (d.lift ? held.current.indexOf(a.id) - held.current.indexOf(z.id) : 0) || (pick && !d.lift && why ? (rank.get(a.id)?.i ?? 999) - (rank.get(z.id)?.i ?? 999) : 0) || Number(z.online) - Number(a.online) || (by.get(z.id)?.length ?? 0) - (by.get(a.id)?.length ?? 0) || a.name.localeCompare(z.name, "ar");
+  const [held, hold] = useState<string[]>([]), order = (a: BoardDriver, z: BoardDriver) => (lift ? held.indexOf(a.id) - held.indexOf(z.id) : 0) || (pick && !lift && why ? (rank.get(a.id)?.i ?? 999) - (rank.get(z.id)?.i ?? 999) : 0) || Number(z.online) - Number(a.online) || (by.get(z.id)?.length ?? 0) - (by.get(a.id)?.length ?? 0) || a.name.localeCompare(z.name, "ar");
   const on = b.drivers.filter((x) => x.online || by.has(x.id)).sort(order), off = b.drivers.filter((x) => !x.online && !by.has(x.id)), [showOff, setShowOff] = useState(false), lanes = showOff || (pick && !on.length) ? [...on, ...off] : on;
-
-  const live = useRef({ d, pick, why, lanes, assign, offer, orders }); useEffect(() => { live.current = { d, pick, why, lanes, assign, offer, orders }; if (!d.lift) held.current = lanes.map((x) => x.id); });
+  const down: typeof grab = (e, id, from) => { hold(lanes.map((x) => x.id)); grab(e, id, from); };
+  const live = useRef({ lift, over, cancel, wasDrag, liftKeys, setOver, pick, why, lanes, assign, offer, orders }); useEffect(() => { live.current = { lift, over, cancel, wasDrag, liftKeys, setOver, pick, why, lanes, assign, offer, orders }; });
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const s = live.current, el = e.target as HTMLElement; if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
-      const lift = s.d.lift; if (lift?.how === "keys") {
-        const spots = [QUEUE, ...s.lanes.map((x) => x.id)].filter((x) => x !== lift.from), i = spots.indexOf(s.d.over ?? "");
-        const go = (n: number) => { e.preventDefault(); const to = spots[(n + spots.length) % spots.length]!; s.d.setOver(to); wall.current?.querySelector(`[data-lane="${to}"]`)?.scrollIntoView({ block: "nearest" }); const r = s.why?.ranked.find((x) => x.driverId === to), no = s.why?.rejected.find((x) => x.driverId === to); say(to === QUEUE ? t({ ar: "الطابور", en: "Queue" }) : `${nameOf(to)}. ${r ? t({ ar: `النتيجة ${r.score}`, en: `Score ${r.score}` }) : no ? no.blockers.map((x) => t(BLOCKERS[x])).join("، ") : ""}`); };
+      const lift = s.lift; if (lift?.how === "keys") {
+        const spots = [QUEUE, ...s.lanes.map((x) => x.id)].filter((x) => x !== lift.from), i = spots.indexOf(s.over ?? "");
+        const go = (n: number) => { e.preventDefault(); const to = spots[(n + spots.length) % spots.length]!; s.setOver(to); wall.current?.querySelector(`[data-lane="${to}"]`)?.scrollIntoView({ block: "nearest" }); const r = s.why?.ranked.find((x) => x.driverId === to), no = s.why?.rejected.find((x) => x.driverId === to); say(to === QUEUE ? t({ ar: "الطابور", en: "Queue" }) : `${nameOf(to)}. ${r ? t({ ar: `النتيجة ${r.score}`, en: `Score ${r.score}` }) : no ? no.blockers.map((x) => t(BLOCKERS[x])).join("، ") : ""}`); };
         if (e.key === "ArrowDown" || e.code === "KeyJ") go(i + 1); else if (e.key === "ArrowUp" || e.code === "KeyK") go(i - 1);
-        else if (e.key === "Escape") { e.preventDefault(); s.d.cancel(); say(t({ ar: "أُعيدت إلى مكانها", en: "Put back" })); }
-        else if ((e.key === "Enter" || e.key === " ") && s.d.over) { e.preventDefault(); const to = s.d.over; s.d.cancel(); drop(lift.id, lift.from, to); }
+        else if (e.key === "Escape") { e.preventDefault(); s.cancel(); say(t({ ar: "أُعيدت إلى مكانها", en: "Put back" })); }
+        else if ((e.key === "Enter" || e.key === " ") && s.over) { e.preventDefault(); const to = s.over; s.cancel(); drop(lift.id, lift.from, to); }
         return;
       }
       const slip = el.closest<HTMLElement>("[data-slip]");
-      if (e.key === " " && slip?.dataset.free === "true") { e.preventDefault(); const from = slip.dataset.from!, best = s.why?.ranked.find((r) => r.driverId !== from && s.pick?.id === slip.dataset.slip)?.driverId ?? [QUEUE, ...s.lanes.map((x) => x.id)].find((x) => x !== from) ?? null; s.d.liftKeys(slip.dataset.slip!, from, best); say(t({ ar: "رُفعت الشحنة. اختر السائق بالسهمين، وEnter للإسناد، وEsc للتراجع.", en: "Lifted. Arrows choose a driver, Enter assigns, Escape puts it back." })); }
+      if (e.key === " " && slip?.dataset.free === "true") { e.preventDefault(); const from = slip.dataset.from!, best = s.why?.ranked.find((r) => r.driverId !== from && s.pick?.id === slip.dataset.slip)?.driverId ?? [QUEUE, ...s.lanes.map((x) => x.id)].find((x) => x !== from) ?? null; hold(s.lanes.map((x) => x.id)); s.liftKeys(slip.dataset.slip!, from, best); say(t({ ar: "رُفعت الشحنة. اختر السائق بالسهمين، وEnter للإسناد، وEsc للتراجع.", en: "Lifted. Arrows choose a driver, Enter assigns, Escape puts it back." })); }
       else if (e.key === "Escape" && s.pick) { e.preventDefault(); choose(null); }
       else if (s.pick && e.code === "KeyO" && s.pick.status === "confirmed" && !s.offer.isPending) { e.preventDefault(); s.offer.mutate(s.pick.id); }
       else if (s.pick && /^Digit[1-9]$/.test(e.code) && !e.shiftKey && !s.assign.isPending) { const r = s.why?.ranked[Number(e.code.slice(5)) - 1]; if (r && r.driverId !== s.pick.driverId) { e.preventDefault(); drop(s.pick.id, place(s.pick), r.driverId); } }
@@ -73,22 +73,22 @@ function Wall({ b, chosen, choose, l }: { b: Board; chosen: string; choose: (id:
     addEventListener("keydown", key); return () => removeEventListener("keydown", key);
   }, [choose, drop, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tap = useCallback((o: BoardOrder) => { if (!live.current.d.wasDrag()) choose(live.current.pick?.id === o.id ? null : o.id); }, [choose]), queue = by.get(QUEUE)!, flying = d.lift && orders.find((o) => o.id === d.lift!.id);
+  const tap = useCallback((o: BoardOrder) => { if (!live.current.wasDrag()) choose(live.current.pick?.id === o.id ? null : o.id); }, [choose]), queue = by.get(QUEUE)!, flying = lift && orders.find((o) => o.id === lift!.id);
   return (
     <div ref={wall} className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[21rem_minmax(0,1fr)]">
       <p aria-live="assertive" className="sr-only">{said}</p>
-      <section data-lane={QUEUE} aria-label={t({ ar: "الطابور", en: "Queue" })} className={cn("z-10 min-w-0 bg-bg max-lg:sticky max-lg:top-14 md:max-lg:top-0 lg:sticky lg:top-3", d.lift && d.lift.from !== QUEUE && "outline-2 outline-dashed outline-offset-4 outline-carbon", d.over === QUEUE && "bg-surface")}>
+      <section data-lane={QUEUE} aria-label={t({ ar: "الطابور", en: "Queue" })} className={cn("z-10 min-w-0 bg-bg max-lg:sticky max-lg:top-14 md:max-lg:top-0 lg:sticky lg:top-3", lift && lift.from !== QUEUE && "outline-2 outline-dashed outline-offset-4 outline-carbon", over === QUEUE && "bg-surface")}>
         <h2 className="flex items-baseline gap-3 border-b-2 border-ink pb-1.5 font-display text-[1.1rem] font-bold leading-relaxed">{t({ ar: "الطابور", en: "Queue" })}<span className="print text-[1.6rem] leading-none">{queue.length}</span><span className="ms-auto font-sans text-[.9rem] font-normal text-muted">{t({ ar: "الأقدم أولًا", en: "Oldest first" })}</span></h2>
-        {queue.length ? <ul className="flex gap-2 py-2.5 max-lg:overflow-x-auto max-lg:[scrollbar-width:thin] lg:max-h-[calc(100svh-7rem)] lg:flex-col lg:-mx-1.5 lg:overflow-y-auto lg:px-1.5">{queue.map((o) => <li key={o.id} className="max-lg:w-60 max-lg:shrink-0"><Slip o={o} from={QUEUE} on={pick?.id === o.id} gone={d.lift?.id === o.id} down={d.down} tap={tap} offered={o.offer ? nameOf(o.offer.driverId) : null} /></li>)}</ul> : <p className="py-5 text-muted">{t({ ar: "الطابور فارغ. كل شحنة هنا لها سائق.", en: "The queue is empty. Every parcel here has a driver." })}</p>}
+        {queue.length ? <ul className="flex gap-2 py-2.5 max-lg:overflow-x-auto max-lg:[scrollbar-width:thin] lg:max-h-[calc(100svh-7rem)] lg:flex-col lg:-mx-1.5 lg:overflow-y-auto lg:px-1.5">{queue.map((o) => <li key={o.id} className="max-lg:w-60 max-lg:shrink-0"><Slip o={o} from={QUEUE} on={pick?.id === o.id} gone={lift?.id === o.id} down={down} tap={tap} offered={o.offer ? nameOf(o.offer.driverId) : null} /></li>)}</ul> : <p className="py-5 text-muted">{t({ ar: "الطابور فارغ. كل شحنة هنا لها سائق.", en: "The queue is empty. Every parcel here has a driver." })}</p>}
       </section>
       <section aria-label={t({ ar: "السائقون", en: "Drivers" })} className="min-w-0">
         {pick && <Chosen o={pick} why={why} busy={offer.isPending} onOffer={() => offer.mutate(pick.id)} onClose={() => choose(null)} />}
         <h2 className="flex flex-wrap items-baseline gap-x-3 border-b-2 border-ink pb-1.5 font-display text-[1.1rem] font-bold leading-relaxed">{t({ ar: "السائقون", en: "Drivers" })}<span className="print text-[1.6rem] leading-none"><bdi dir="ltr">{b.drivers.filter((x) => x.online).length}/{b.drivers.length}</bdi></span><span className="font-sans text-[.9rem] font-normal text-muted">{t({ ar: "في الوردية", en: "on shift" })}</span>{pick && why && <span className="ms-auto font-sans text-[.9rem] font-normal text-muted">{t({ ar: "مرتّبون حسب ملاءمتهم للشحنة", en: "Ranked for the chosen parcel" })}</span>}</h2>
-        {lanes.length ? <ul className="divide-y divide-line">{lanes.map((x) => <Lane key={x.id} x={x} orders={by.get(x.id) ?? NONE} rank={active ? rank.get(x.id) : undefined} blockers={active ? blocked.get(x.id) : undefined} pick={pick} over={d.over === x.id} lifted={d.lift?.id ?? null} target={!!d.lift && d.lift.from !== x.id} down={d.down} tap={tap} busy={assign.isPending} onAssign={(id) => drop(id, place(orders.find((o) => o.id === id)!), x.id)} />)}</ul>
+        {lanes.length ? <ul className="divide-y divide-line">{lanes.map((x) => <Lane key={x.id} x={x} orders={by.get(x.id) ?? NONE} rank={active ? rank.get(x.id) : undefined} blockers={active ? blocked.get(x.id) : undefined} pick={pick} over={over === x.id} lifted={lift?.id ?? null} target={!!lift && lift.from !== x.id} down={down} tap={tap} busy={assign.isPending} onAssign={(id) => drop(id, place(orders.find((o) => o.id === id)!), x.id)} />)}</ul>
           : <Empty icon="van" title={t({ ar: "لا سائق في الوردية الآن", en: "Nobody is on shift" })} body={t({ ar: "يظهر السائق هنا حين يبدأ ورديته من التطبيق. يمكنك إظهار غير المتصلين والإسناد إليهم يدويًا.", en: "Drivers appear when they start a shift in the app. You can show the rest and assign by hand." })} />}
         {off.length > 0 && <button type="button" aria-expanded={showOff} onClick={() => setShowOff(!showOff)} className="flex min-h-12 w-full items-center gap-2 border-t border-line text-start font-medium text-muted hover:text-ink"><Icon name={showOff ? "up" : "down"} className="size-4" />{showOff ? t({ ar: "أخفِ من هم خارج الوردية", en: "Hide drivers off shift" }) : t({ ar: `أظهر ${count(off.length, "ar", ["سائقًا واحدًا", "سائقين", "سائقين", "سائقًا"], ["", ""])} خارج الوردية`, en: `Show ${count(off.length, "en", ["", "", "", ""], ["driver", "drivers"])} off shift` })}</button>}
       </section>
-      {flying && d.lift?.how === "pointer" && <div ref={d.ghostRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-50 w-60"><div className="-translate-x-1/2 -translate-y-6 -rotate-2 shadow-[0_18px_40px_-16px_rgb(var(--shadow)/.55)]"><SlipFace o={flying} /></div></div>}
+      {flying && lift?.how === "pointer" && <div ref={ghostRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-50 w-60"><div className="-translate-x-1/2 -translate-y-6 -rotate-2 shadow-[0_18px_40px_-16px_rgb(var(--shadow)/.55)]"><SlipFace o={flying} /></div></div>}
       <Confirm open={!!force} onClose={() => setForce(null)} busy={assign.isPending} onYes={() => { if (!force) return; setSent((s) => ({ ...s, [force.o.id]: force.driverId })); assign.mutate({ id: force.o.id, driverId: force.driverId, force: true }); }} title={t({ ar: `إسناد رغم التنبيهات إلى ${force ? nameOf(force.driverId) : ""}؟`, en: `Assign to ${force ? nameOf(force.driverId) : ""} anyway?` })} yes={t({ ar: "أسند رغم ذلك", en: "Assign anyway" })} body={force && <Overrule id={force.o.id} driverId={force.driverId} />} />
     </div>
   );
@@ -104,8 +104,8 @@ function Chosen({ o, why, busy, onOffer, onClose }: { o: BoardOrder; why: Explai
   const { t, l } = useL(), [open, setOpen] = useState<string | null>(null), shown = why?.offers.find((x) => x.id === open);
   return (
     <div className="mb-5 border-s-4 border-carbon bg-surface px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5"><Code className="text-[1.6em]">{o.code}</Code><span className="text-muted">{t(SERVICE_LABELS[o.service])}، {t(VEHICLE_LABELS[o.vehicle])}، {kg(o.weightG, l)}</span><span className="text-muted">{km(o.distanceM, l)}</span><span className="ms-auto flex items-center gap-1">{o.status === "confirmed" && <Btn kind="primary" icon="bell" busy={busy} onClick={onOffer} aria-keyshortcuts="O">{t({ ar: "اعرضها على الأفضل", en: "Offer to the best" })}</Btn>}<Btn kind="quiet" href={orderHref(o)}>{t({ ar: "التفاصيل", en: "Details" })}</Btn><IconBtn icon="close" label={t({ ar: "ألغِ التحديد", en: "Clear the choice" })} onClick={onClose} /></span></div>
-      <p className="mt-0.5">{o.merchantName} <Icon name="arrow" className="inline size-4 text-muted rtl:-scale-x-100" /> {o.addressLine}، <City o={o} /></p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5"><Code className="text-[1.6em]">{o.code}</Code><span className="text-muted">{t(SERVICE_LABELS[o.service])}<Sep />{t(VEHICLE_LABELS[o.vehicle])}<Sep />{kg(o.weightG, l)}</span><span className="text-muted">{km(o.distanceM, l)}</span><span className="ms-auto flex items-center gap-1">{o.status === "confirmed" && <Btn kind="primary" icon="bell" busy={busy} onClick={onOffer} aria-keyshortcuts="O">{t({ ar: "اعرضها على الأفضل", en: "Offer to the best" })}</Btn>}<Btn kind="quiet" href={orderHref(o)}>{t({ ar: "التفاصيل", en: "Details" })}</Btn><IconBtn icon="close" label={t({ ar: "ألغِ التحديد", en: "Clear the choice" })} onClick={onClose} /></span></div>
+      <p className="mt-0.5">{o.merchantName} <Icon name="arrow" className="inline size-4 text-muted rtl:-scale-x-100" /> <bdi>{o.addressLine}</bdi><Sep /><City o={o} /></p>
       {!!why?.offers.length && <div className="mt-2.5 border-t border-line pt-2.5"><h3 className="mb-1 text-[.93rem] text-muted">{t({ ar: "عُرضت من قبل على، والأسباب كما سُجّلت وقتها:", en: "Offered before, with the reasons stored at the time:" })}</h3><ul className="flex flex-wrap gap-x-2 gap-y-1">{why.offers.map((x) => <li key={x.id}><button type="button" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)} className={cn("flex min-h-10 items-center gap-2.5 px-2.5 hover:bg-sunk", open === x.id && "bg-sunk")}><Mark tone={OFFER_STATUS[x.status]!.tone}>{cleanName(x.name)}</Mark><span className="text-muted">{t(OFFER_STATUS[x.status]!)}</span><bdi dir="ltr" className="print text-[1.25rem]">{x.score}</bdi></button></li>)}</ul><Fold open={!!shown}>{shown && <div className="pt-2"><Score reasons={shown.reasons} open />{shown.manual && <p className="mt-1.5 text-muted">{t({ ar: "إسناد يدوي", en: "Assigned by hand" })} · <Ago at={shown.at} /></p>}</div>}</Fold></div>}
     </div>
   );
@@ -146,7 +146,7 @@ function SlipFace({ o, free = true, offered }: { o: BoardOrder; free?: boolean; 
       <span aria-hidden="true" className="w-1.5 shrink-0 bg-pink" />
       <span className="min-w-0 flex-1 px-3 py-2">
         <span className="flex items-center justify-between gap-2"><Code className="text-[1.3em]">{o.code}</Code>{o.codMinor > 0 && <Money minor={o.codMinor} currency={o.currency} className="text-[.92rem]" />}</span>
-        <span className="block truncate text-[.93rem]">{o.merchantName} <span className="text-muted">{t({ ar: "إلى", en: "to" })}</span> {o.addressLine}</span>
+        <span className="block truncate text-[.93rem]"><bdi>{o.merchantName}</bdi> <span className="text-muted">{t({ ar: "إلى", en: "to" })}</span> <bdi>{o.addressLine}</bdi></span>
         <span className="mt-0.5 flex items-center justify-between gap-2 text-[.88rem] text-muted">{offered ? <Offered to={offered} until={o.offer!.expiresAt} /> : free && !o.driverId ? <span>{t({ ar: "أُنشئت", en: "Created" })} <Ago at={o.createdAt} country={o.country} /></span> : <StatusMark status={o.status} className="text-ink" />}</span>
       </span>
       {free && <span data-grip aria-hidden="true" className="grid w-10 shrink-0 touch-none place-items-center text-muted lg:w-7"><Icon name="grip" /></span>}

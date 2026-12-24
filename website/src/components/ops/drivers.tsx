@@ -3,11 +3,11 @@ import { useCallback } from "react";
 import { useApi } from "@/lib/api";
 import { Link, useRouter } from "@/i18n/routing";
 import { DataTable, DRIVER_STATUS, Empty, Icon, Ltr, Mark, num, PageHead, Panel, pct, Pick, Search, useFilters, useL, VEHICLE_LABELS, ViewTabs, type Col, type View } from "../portal";
-import { cleanName, CountryName, CountryPick, Demo, Tel } from "./common";
+import { cleanName, CountryName, CountryPick, Demo, Tel, Sep } from "./common";
 import type { DriverRow, DriverStatus } from "./types";
 
 export const driverTone = (s: DriverStatus) => (s === "approved" ? "ok" as const : s === "suspended" || s === "rejected" ? "bad" as const : "move" as const);
-const Place = ({ d }: { d: DriverRow }) => { const { l } = useL(); return <>{l === "en" ? d.cityEn : d.cityAr}، <CountryName code={d.country} /></>; };
+const Place = ({ d }: { d: DriverRow }) => { const { l } = useL(); return <>{l === "en" ? d.cityEn : d.cityAr}<Sep /><CountryName code={d.country} /></>; };
 const State = ({ d }: { d: DriverRow }) => { const { t } = useL(); return d.status === "approved" ? <Mark tone={d.online ? "ok" : "idle"}>{d.online ? t({ ar: "في الوردية", en: "On shift" }) : t({ ar: "خارج الوردية", en: "Off shift" })}</Mark> : <Mark tone={driverTone(d.status)}>{t(DRIVER_STATUS[d.status]!)}</Mark>; };
 const Vehicle = ({ d }: { d: DriverRow }) => { const { t } = useL(); return d.vehicle ? <span className="flex items-center gap-2"><Icon name={VEHICLE_LABELS[d.vehicle].icon} />{t(VEHICLE_LABELS[d.vehicle])} <span dir="auto" className="text-muted">{d.plate}</span></span> : <span className="text-muted">—</span>; };
 const COLS: Col<DriverRow>[] = [

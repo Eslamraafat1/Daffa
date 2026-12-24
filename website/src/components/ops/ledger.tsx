@@ -5,7 +5,7 @@ import { api, newKey, useAct, useApiPages } from "@/lib/api";
 import { cn, type L } from "@/lib/cn";
 import { Link } from "@/i18n/routing";
 import { Btn, Empty, ErrorState, fmtDate, Loading, Mark, Modal, Money, PageHead, Panel, Pick, Search, toast, useFilters, useL } from "../portal";
-import { cleanName, COUNTRIES, countryOf } from "./common";
+import { cleanName, COUNTRIES, countryOf, Sep, SEP } from "./common";
 import type { LedgerPage, LedgerTx } from "./types";
 
 const KINDS: Record<string, L> = { delivery: { ar: "تسليم شحنة", en: "Delivery" }, return: { ar: "مرتجع", en: "Return" }, deposit: { ar: "إيداع نقد", en: "Cash deposit" }, payout: { ar: "تحويل بنكي", en: "Bank payout" }, topup: { ar: "سداد من تاجر", en: "Merchant payment" }, reversal: { ar: "قيد عكسي", en: "Reversal" } };
@@ -22,7 +22,7 @@ export function Ledger() {
   return (
     <>
       <PageHead title={t({ ar: "دفتر القيود", en: "Ledger" })} lead={t({ ar: "كل حركة مال بطرفيها المدين والدائن. لا يُعدَّل قيد ولا يُحذف؛ الخطأ يُصحَّح بقيد عكسي.", en: "Every movement of money, with both sides. Entries are never edited or deleted; a mistake is corrected with a reversal." })} />
-      <div className="mb-6 bg-surface"><div className="flex flex-wrap items-center gap-3 border-b-2 border-ink px-5 py-3"><h2 className="font-semibold">{t({ ar: "أرصدة الحسابات", en: "Account balances" })}</h2><div className="ms-auto"><Pick label={t({ ar: "العملة", en: "Currency" })} value={cur} onChange={(v) => setF({ currency: v || "EGP" })} options={CURRENCY_CODES.map((c) => ({ value: c, label: `${t(COUNTRIES[countryOf(c)]!)}، ${c}` }))} /></div></div>
+      <div className="mb-6 bg-surface"><div className="flex flex-wrap items-center gap-3 border-b-2 border-ink px-5 py-3"><h2 className="font-semibold">{t({ ar: "أرصدة الحسابات", en: "Account balances" })}</h2><div className="ms-auto"><Pick label={t({ ar: "العملة", en: "Currency" })} value={cur} onChange={(v) => setF({ currency: v || "EGP" })} options={CURRENCY_CODES.map((c) => ({ value: c, label: `${t(COUNTRIES[countryOf(c)]!)}${t(SEP)}${c}` }))} /></div></div>
         <dl className="grid gap-x-10 px-5 py-3 sm:grid-cols-2 xl:grid-cols-4">{Object.keys(ACCOUNTS).map((k) => <div key={k} className="flex min-h-11 items-center justify-between gap-3 border-b border-dotted border-line"><dt className="text-muted">{t(ACCOUNTS[k]!)}</dt><dd className="font-semibold">{first ? <Money minor={total(k)} currency={cur} /> : <span className="skeleton block h-5 w-20" />}</dd></div>)}</dl></div>
       <Panel flush>
         <div className="flex flex-wrap items-center gap-2.5 border-b border-line p-3"><Search value={f.q} onChange={onQ} label={t({ ar: "تاجر أو سائق أو كود أو مرجع", en: "Merchant, driver, code or reference" })} className="w-full sm:w-80" /><Pick label={t({ ar: "كل الحركات", en: "Any movement" })} value={f.kind} onChange={(kind) => setF({ kind })} options={LEDGER_TX_KINDS.map((k) => ({ value: k, label: t(KINDS[k]!) }))} /></div>
@@ -35,7 +35,7 @@ export function Ledger() {
 }
 function Lines({ x, flip }: { x: Pick<LedgerTx, "entries">; flip?: boolean }) {
   const { t } = useL();
-  return <table className="w-full border-collapse text-[.97rem]"><thead className="sr-only"><tr><th>{t({ ar: "الحساب", en: "Account" })}</th><th>{t({ ar: "مدين", en: "Debit" })}</th><th>{t({ ar: "دائن", en: "Credit" })}</th></tr></thead><tbody>{[...x.entries].map((e) => ({ ...e, amountMinor: flip ? -e.amountMinor : e.amountMinor })).sort((a, b) => b.amountMinor - a.amountMinor).map((e, i) => <tr key={i}><td className="py-1 pe-3">{ACCOUNTS[e.kind] ? t(ACCOUNTS[e.kind]!) : e.kind}{e.owner && <span className="text-muted">، {e.ownerId ? <Link className="hover:text-carbon hover:underline" href={`/ops/${e.kind === "merchant_payable" ? "merchants" : "drivers"}/${e.ownerId}`}>{cleanName(e.owner)}</Link> : cleanName(e.owner)}</span>}</td>{[e.amountMinor > 0, e.amountMinor < 0].map((on, k) => <td key={k} className="w-[7.5rem] py-1 text-end align-top max-sm:w-[5.6rem] max-sm:text-[.9rem]">{on ? <Money minor={Math.abs(e.amountMinor)} currency={e.currency} /> : <span className="sr-only">0</span>}</td>)}</tr>)}</tbody></table>;
+  return <table className="w-full border-collapse text-[.97rem]"><thead className="sr-only"><tr><th>{t({ ar: "الحساب", en: "Account" })}</th><th>{t({ ar: "مدين", en: "Debit" })}</th><th>{t({ ar: "دائن", en: "Credit" })}</th></tr></thead><tbody>{[...x.entries].map((e) => ({ ...e, amountMinor: flip ? -e.amountMinor : e.amountMinor })).sort((a, b) => b.amountMinor - a.amountMinor).map((e, i) => <tr key={i}><td className="py-1 pe-3">{ACCOUNTS[e.kind] ? t(ACCOUNTS[e.kind]!) : e.kind}{e.owner && <span className="text-muted"><Sep />{e.ownerId ? <Link className="hover:text-carbon hover:underline" href={`/ops/${e.kind === "merchant_payable" ? "merchants" : "drivers"}/${e.ownerId}`}>{cleanName(e.owner)}</Link> : cleanName(e.owner)}</span>}</td>{[e.amountMinor > 0, e.amountMinor < 0].map((on, k) => <td key={k} className="w-[7.5rem] py-1 text-end align-top max-sm:w-[5.6rem] max-sm:text-[.9rem]">{on ? <Money minor={Math.abs(e.amountMinor)} currency={e.currency} /> : <span className="sr-only">0</span>}</td>)}</tr>)}</tbody></table>;
 }
 function Entry({ x, undo }: { x: LedgerTx; undo: () => void }) {
   const { t, l } = useL(), country = countryOf(x.entries[0]?.currency ?? "EGP"), can = !x.reversed && !x.reversesId;

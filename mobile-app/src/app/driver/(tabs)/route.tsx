@@ -1,5 +1,5 @@
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { FAIL_REASONS } from "@/contract";
 import { StopLine, stopTitle } from "@/features/stops";
@@ -13,8 +13,6 @@ import { Btn } from "@/ui/press";
 import { Empty, Screen, Section, State } from "@/ui/screen";
 import { T } from "@/ui/text";
 import { Paper } from "@/ui/theme";
-import { useFocusEffect } from "expo-router";
-import { useCallback } from "react";
 
 export default function RouteScreen() {
   const { t, lang, pick } = useI18n(), q = useRoute(), stops = q.route?.stops ?? [], attention = q.route?.attention ?? [], [me, setMe] = useState<[number, number] | null>(null);

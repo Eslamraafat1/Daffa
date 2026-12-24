@@ -9,7 +9,9 @@ import { Crumbs, meta } from "@/lib/seo";
 type P = { params: Promise<{ locale: string; slug: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => HELP.map((h) => ({ slug: h.slug }));
-export async function generateMetadata({ params }: P): Promise<Metadata> { const { locale, slug } = await params, h = helpBySlug(slug); if (!h) notFound(); return meta(locale, `/help/${slug}`, { title: h.title, desc: h.summary, og: "help" }); }
+/** The summary, then as much of the answer as a result card shows. */
+const describe = (h: NonNullable<ReturnType<typeof helpBySlug>>, l: "ar" | "en") => { let s = h.summary[l]; for (const w of h.body.flatMap((b) => ("items" in b ? b.items[l] : b.type === "h" ? [] : [b.text[l]])).join(" ").split(" ")) { if (s.length + w.length > 150) return `${s.replace(/[،,:;.]$/, "")}…`; s += ` ${w}`; } return s; };
+export async function generateMetadata({ params }: P): Promise<Metadata> { const { locale, slug } = await params, h = helpBySlug(slug); if (!h) notFound(); return meta(locale, `/help/${slug}`, { title: h.title, desc: { ar: describe(h, "ar"), en: describe(h, "en") }, og: "help" }); }
 export default async function Page({ params }: P) {
   const { locale: l, slug } = await params; setRequestLocale(l); const h = helpBySlug(slug); if (!h) notFound(); const ar = l === "ar", a = AUDIENCES.find((x) => x.id === h.audience)!;
   return (

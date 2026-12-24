@@ -10,7 +10,7 @@ import { Icon } from "../ui/icons";
 const COPY = { merchant: "copy-pink", driver: "copy-yellow", daffa: "copy-carbon" } as const;
 /** Bars made from whatever is being typed, so the slip is visibly about this person. Decoration only: it is not a scannable code. */
 function Bars({ text }: { text: string }) {
-  let h = 2166136261; const bars = Array.from({ length: 56 }, (_, i) => { h = Math.imul(h ^ (text.charCodeAt(i % (text.length || 1)) || 68) ^ i, 16777619) >>> 0; return 1 + ((h >>> 13) % 4); });
+  const bars: number[] = []; for (let i = 0, h = 2166136261; i < 56; i++) { h = Math.imul(h ^ (text.charCodeAt(i % (text.length || 1)) || 68) ^ i, 16777619) >>> 0; bars.push(1 + ((h >>> 13) % 4)); }
   return <div aria-hidden="true" className="flex h-16 w-full gap-[2px] overflow-hidden lg:h-20">{bars.map((b, i) => <span key={i} className={cn("transition-[flex-grow] duration-300", i % 2 ? "bg-transparent" : "bg-current")} style={{ flex: `${b} 1 0` }} />)}</div>;
 }
 /** Every account screen is one waybill: the coloured leaf says whose it is and prints what you type, the white leaf is the form. */

@@ -39,7 +39,7 @@ export const Tel = ({ to }: { to: string | null | undefined }) => { const { t } 
 export function PayTo({ party, id }: { party: "merchant" | "driver"; id: string }) {
   const { t } = useL(), q = useApi<PayoutMethodDTO>("/ops/payout-method", { party, partyId: id }), m = q.data?.method, code = m && (m.kind === "bank" ? m.iban : m.phone);
   if (q.isPending) return <div className="skeleton h-12" />; if (!m || !code) return <p className={q.error ? "text-bad" : "text-warn"}>{q.error ? t({ ar: "تعذّر تحميل وجهة التحويل.", en: "Couldn\u0027t load the payout destination." }) : t({ ar: "لم يحدّد بعد أين تُحوَّل مستحقاته. اطلب منه إضافتها من حسابه.", en: "They haven\u0027t said where to pay them. Ask them to add it in their account." })}</p>;
-  return <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><div>{m.kind === "wallet" && !m.bankName ? t({ ar: "محفظة هاتف", en: "Phone wallet" }) : m.bankName}، {m.holderName}</div><Ltr className="break-all font-semibold tabular-nums">{m.kind === "bank" ? code.replace(/(.{4})(?=.)/g, "$1 ") : code}</Ltr></div>{!q.data?.masked && <CopyBtn text={code} label={{ ar: "انسخ رقم الحساب", en: "Copy the account number" }} />}</div>;
+  return <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><div>{m.kind === "wallet" && !m.bankName ? t({ ar: "محفظة هاتف", en: "Phone wallet" }) : m.bankName}<Sep />{m.holderName}</div><Ltr className="break-all font-semibold tabular-nums">{m.kind === "bank" ? code.replace(/(.{4})(?=.)/g, "$1 ") : code}</Ltr></div>{!q.data?.masked && <CopyBtn text={code} label={{ ar: "انسخ رقم الحساب", en: "Copy the account number" }} />}</div>;
 }
 
 /* ---------- dispatch words ---------- */
@@ -70,6 +70,9 @@ export const useOpsMove = (onDone?: (o: OrderDTO) => void) => useAct<OrderDTO, M
 export const orderHref = (o: { code: string }) => `/ops/orders/${o.code}`;
 export const openPrint = (l: string, codes: string[]) => window.open(`/${l}/ops/print?codes=${codes.join(",")}`, "_blank", "noopener");
 export const failText = (r: string | null): L => FAIL_REASONS[r as FailReason] ?? { ar: "تعذّر التسليم", en: "Delivery failed" };
+export const SEP: L = { ar: "، ", en: ", " };
+/** The comma of the page language, between two pieces of content. */
+export const Sep = () => { const { t } = useL(); return <>{t(SEP)}</>; };
 export const City = ({ o }: { o: { cityAr: string; cityEn: string } }) => { const { l } = useL(); return <>{l === "en" ? o.cityEn : o.cityAr}</>; };
 export const orderCols: Col<OrderDTO>[] = [
   { id: "code", head: { ar: "الشحنة", en: "Order" }, cell: (o) => <div className="min-w-0"><span className="flex items-center gap-2"><Link href={orderHref(o)} className="hover:text-carbon"><Code>{o.code}</Code></Link><Demo on={o.isDemo} /></span><div className="mt-0.5 space-y-0.5 sm:hidden"><StatusMark status={o.status} /><div className="text-muted">{o.merchantName} · <City o={o} /></div></div></div> },

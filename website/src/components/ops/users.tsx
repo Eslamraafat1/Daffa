@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { OPS_ROLES, opsInviteInput, ROLES, type Role } from "@/contract";
 import { api, useAct, useApi } from "@/lib/api";
 import { applyFields, Btn, ChoiceField, Confirm, DataTable, Empty, fmtDate, Ltr, Mark, Modal, PageHead, Panel, Pick, ROLE_LABELS, Search, TextField, toast, useFilters, useL, useMe, useZodForm, ViewTabs, type Col, type View } from "../portal";
-import { cleanName, Demo } from "./common";
+import { cleanName, Demo, Sep } from "./common";
 import type { UserRow } from "./types";
 
 const DOES: Record<(typeof OPS_ROLES)[number], { ar: string; en: string }> = { dispatcher: { ar: "يوزّع الشحنات، ويراجع السائقين، ويرسم المناطق", en: "Assigns parcels, reviews drivers, draws zones" }, finance: { ar: "يستلم النقد، وينشئ التحويلات، ويضبط الأسعار", en: "Takes in cash, creates payouts, sets prices" }, admin: { ar: "كل ما سبق، والمستخدمون والإعدادات", en: "All of that, plus users and settings" } };
@@ -12,8 +12,8 @@ export function Users() {
   const { t, l } = useL(), me = useMe(), [f, setF] = useFilters(["role", "q"] as const), q = useApi<UserRow[]>("/ops/users", f), onQ = useCallback((v: string) => setF({ q: v }), [setF]), [add, setAdd] = useState(false), [edit, setEdit] = useState<UserRow | null>(null), [lock, setLock] = useState<UserRow | null>(null);
   const change = useAct<unknown, { id: string; role?: Role; disabled?: boolean }>(({ id, ...body }) => api("PATCH", `/ops/users/${id}`, { body }), { refresh: ["/ops/users"], onDone: () => { setLock(null); setEdit(null); toast(t({ ar: "حُفظ التغيير", en: "Change saved" })); } });
   const cols = useMemo<Col<UserRow>[]>(() => [
-    { id: "name", head: { ar: "الاسم", en: "Name" }, sort: (u) => u.name, cell: (u) => <div className="min-w-0"><span className="flex flex-wrap items-center gap-2 font-medium">{cleanName(u.name)}<Demo on={u.isDemo} />{u.id === me.id && <span className="font-normal text-muted">{t({ ar: "أنت", en: "You" })}</span>}</span><Ltr className="break-all text-[.92rem] text-muted">{u.email}</Ltr></div> },
-    { id: "role", head: { ar: "الدور", en: "Role" }, sort: (u) => u.role, cell: (u) => t(ROLE_LABELS[u.role]) },
+    { id: "name", head: { ar: "الاسم", en: "Name" }, sort: (u) => u.name, cell: (u) => <div className="min-w-0"><span className="flex flex-wrap items-center gap-2 font-medium">{cleanName(u.name)}<Demo on={u.isDemo} />{u.id === me.id && <span className="font-normal text-muted">{t({ ar: "أنت", en: "You" })}</span>}</span><Ltr className="break-all text-[.92rem] text-muted">{u.email}</Ltr><span className="block text-[.92rem] sm:hidden">{t(ROLE_LABELS[u.role])}{u.disabled && <><Sep />{t({ ar: "موقوف", en: "Disabled" })}</>}</span></div> },
+    { id: "role", head: { ar: "الدور", en: "Role" }, from: "sm", sort: (u) => u.role, cell: (u) => t(ROLE_LABELS[u.role]) },
     { id: "state", head: { ar: "الحالة", en: "State" }, from: "sm", sort: (u) => (u.disabled ? 1 : 0), cell: (u) => <Mark tone={u.disabled ? "bad" : "ok"}>{u.disabled ? t({ ar: "موقوف", en: "Disabled" }) : t({ ar: "نشط", en: "Active" })}</Mark> },
     { id: "at", head: { ar: "أُضيف", en: "Added" }, from: "lg", sort: (u) => new Date(u.createdAt).getTime(), cell: (u) => fmtDate(u.createdAt, l, "date") },
     { id: "act", head: { ar: "إجراء", en: "Action" }, end: true, cell: (u) => u.id === me.id ? null : <span className="flex flex-wrap justify-end gap-1.5">{isOps(u.role) && <Btn kind="quiet" onClick={() => setEdit(u)}>{t({ ar: "الدور", en: "Role" })}</Btn>}<Btn kind="quiet" className={u.disabled ? "" : "text-bad"} onClick={() => setLock(u)}>{u.disabled ? t({ ar: "أعد تفعيله", en: "Enable" }) : t({ ar: "أوقفه", en: "Disable" })}</Btn></span> },

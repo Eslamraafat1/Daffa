@@ -23,6 +23,6 @@ export function T({ kind = "body", tone = kind === "label" || kind === "small" ?
 }
 /** Native text swaps left and right in RTL by itself; the web build needs the logical value. */
 const NATURAL = (end?: boolean): TextStyle["textAlign"] => (Platform.OS === "web" ? ((end ? "end" : "start") as TextStyle["textAlign"]) : end ? "right" : "left");
-/** Printed data: codes, counters, phones, times. Always left to right. */
-export function Print({ children, ...p }: Omit<TProps, "kind"> & { children: string | number }) { const s = String(children); return <T kind="print" {...p}>{isArabic(s) ? s : iso(s)}</T>; }
+/** Printed data: codes, counters, phones, times. */
+export function Print({ children, ...p }: Omit<TProps, "kind"> & { children: string | number }) { return <T kind="print" {...p}>{iso(String(children))}</T>; }
 const st = StyleSheet.create({ base: { includeFontPadding: false } as TextStyle });

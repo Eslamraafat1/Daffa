@@ -26,6 +26,11 @@ export function useLocaleSwitch() {
   const l = useLocale(), path = usePathname(), router = useRouter();
   return () => { const q = window.location.search; document.cookie = `NEXT_LOCALE=${l === "ar" ? "en" : "ar"};path=/;max-age=31536000;samesite=lax`; router.replace(`${path}${q}`, { locale: l === "ar" ? "en" : "ar" }); };
 }
+/** At the top of a page the header sits on the hero itself, so it takes that hero's ink, whatever the theme. */
+const ON_BLUE = { color: "#fff", "--ink": "#fff", "--carbon": "#fff", "--on-carbon": "#1B28A8", "--sunk": "#ffffff2e" } as CSSProperties, LIGHT = { color: "#11153A", "--ink": "#11153A", "--carbon": "#2536D9", "--on-carbon": "#fff", "--sunk": "#11153a1f" } as CSSProperties;
+const ON_LIGHT = new Set(["/app", "/drivers", "/merchants", "/contact", "/track"]);
+/** The hero's own colour behind the bar: invisible, but scrolling text and contrast checkers never see through it. The tracking hero is a picture, so it gets a sheet of paper. */
+const BACK: Record<string, string> = { "/help": "#2536D9", "/drivers": "var(--yellow)", "/app": "var(--yellow)", "/merchants": "var(--pink)", "/track": "#F3F5FAE6", "/contact": "var(--pink)" };
 export function Header() {
   const t = useTranslations("nav"), l = useLocale(), path = usePathname(), [menu, setMenu] = useState(false), [pal, setPal] = useState(false), [solid, setSolid] = useState(false);
   const theme = useThemeSwitch(), swap = useLocaleSwitch(), menuBtn = useRef<HTMLButtonElement>(null);
@@ -33,8 +38,8 @@ export function Header() {
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") { e.preventDefault(); setPal((v) => !v); } }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
   const btn = "grid size-11 place-items-center rounded-sheet hover:bg-sunk";
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300", solid && "bg-bg/92 shadow-[0_1px_0_var(--line)]")}>
-      <div className="wrap flex h-[72px] items-center gap-2" style={path === "/help" && !solid ? ({ color: "#fff", "--ink": "#fff", "--carbon": "#fff", "--on-carbon": "#1B28A8", "--sunk": "#ffffff2e" } as CSSProperties) : undefined}>
+    <header className={cn("fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300", solid && "bg-bg/92 shadow-[0_1px_0_var(--line)]")} style={solid ? undefined : { backgroundColor: BACK[path] }}>
+      <div className="wrap flex h-[72px] items-center gap-2" style={solid ? undefined : path === "/help" ? ON_BLUE : ON_LIGHT.has(path) ? LIGHT : undefined}>
         <Link href="/" aria-label={l === "ar" ? "دفّة، الرئيسية" : "Daffa, home"} className="-ms-1 rounded-sheet p-1"><Logo locale={l} /></Link>
         <nav aria-label={t("menu")} className="ms-6 hidden items-center gap-1 lg:flex">
           {NAV.filter((n) => ["/merchants", "/drivers", "/services", "/pricing", "/how-it-works"].includes(n.href)).map((n) => <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined} className="relative rounded-sheet px-3 py-2 text-[.975rem] font-medium after:absolute after:inset-x-3 after:bottom-1 after:h-[3px] after:origin-[right] after:scale-x-0 after:bg-carbon after:transition-transform hover:after:scale-x-100 aria-[current]:after:scale-x-100 ltr:after:origin-left">{pick(l, n.label)}</Link>)}

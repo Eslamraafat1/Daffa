@@ -44,7 +44,7 @@ export function TimeChart({ points, series, kind = "bars", fmt = String, axis, t
 /** Ranked horizontal bars with the value at the tip. The list is its own table. */
 export function RankBars({ rows, fmt = String, color = "carbon", label }: { rows: { id: string; label: ReactNode; value: number; note?: string }[]; fmt?: (n: number) => ReactNode; color?: keyof typeof SERIES; label: string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
-  return <ul aria-label={label} className="space-y-3">{rows.map((r) => <li key={r.id} title={r.note}><div className="mb-1 flex items-baseline justify-between gap-3"><span className="min-w-0 truncate">{r.label}</span><span className="font-semibold tabular-nums">{fmt(r.value)}</span></div><div className="h-2.5 bg-sunk"><div className="h-full rounded-e-[3px]" style={{ width: `${Math.max(1, (r.value / max) * 100)}%`, background: SERIES[color] }} /></div></li>)}</ul>;
+  return <ul aria-label={label} className="space-y-3">{rows.map((r) => <li key={r.id} title={r.note}><div className="mb-1 flex items-baseline justify-between gap-3"><span className="min-w-0 truncate">{r.label}</span><span className="font-semibold tabular-nums">{fmt(r.value)}</span></div><div className="h-2.5 bg-sunk"><div className="h-full rounded-e-[3px]" style={{ width: r.value > 0 ? `${Math.max(1, (r.value / max) * 100)}%` : 0, background: SERIES[color] }} /></div></li>)}</ul>;
 }
 /** One whole split into named parts. */
 export function SplitBar({ parts, fmt = String, label }: { parts: { id: string; label: string; value: number; color: keyof typeof SERIES }[]; fmt?: (n: number) => ReactNode; label: string }) {

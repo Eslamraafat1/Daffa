@@ -100,8 +100,11 @@ html.lenis, html.lenis body { height:auto; } .lenis.lenis-smooth { scroll-behavi
 .mess[data-sorted] .mess-done, .mess:not([data-live]) .mess-done { display:flex; margin-inline-start:auto; text-align:end; } @media (max-width:640px) { .mess[data-sorted] .mess-it, .mess:not([data-live]) .mess-it { font-size:.9rem; gap:.5rem; } }
 html[data-motion=on] .mess:not([data-live]) { visibility:visible; }
 @keyframes trace { from { stroke-dasharray:1; stroke-dashoffset:1; } to { stroke-dasharray:1; stroke-dashoffset:0; } } @keyframes land { from { opacity:0; scale:2.2; } } @keyframes nudge { to { transform:translate(-50%,-56%); } }
+/* A wide table or a long word must scroll or wrap inside its own column, never widen the page. */
+@layer base { :where(.grid) > :where(*) { min-width:0; } }
 /* Headlights: the dark layer has two holes, one round the pointer and one cone from the car. */
 .night-dark { --mx:50%; --my:40%; --cx:50%; --cy:90%; --a:0deg; opacity:.93; mask-image:radial-gradient(circle clamp(130px,17vw,270px) at var(--mx) var(--my),transparent 45%,#000),conic-gradient(from calc(var(--a) - 26deg) at var(--cx) var(--cy),#000 0deg,transparent 11deg,transparent 41deg,#000 52deg); mask-composite:intersect; }
+.night-dark.opacity-0 { opacity:0; }
 /* Envelopes: the flap opens, then the letter slides out from inside. */
 .env { --flap:var(--sunk); } .env .bg-pink { --flap:#F796B2; } .env .bg-yellow { --flap:#F2C41F; }
 .env .flap { transform-origin:50% 0; transition:transform .5s var(--ease-sheet); z-index:5; } .env[open] .flap { transform:scaleY(-.62); } .env summary:hover .flap { transform:scaleY(.86); } .env[open] summary:hover .flap { transform:scaleY(-.62); }

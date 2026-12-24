@@ -16,3 +16,7 @@
 - **Saudi National Address is mandatory for Saudi deliveries,** because carriers have been fined for accepting parcels without one since 1 January 2026 (Saudi Gazette, article 657863).
 - **Test workers follow free memory:** each integration file holds its own database in memory.
 - **E2E runs on the production build with its own database** in `.data/e2e`, so demo data is never touched.
+- **A driver may hold more cash than one order's limit:** the starting limit is 1.6 times the most a single order can collect (EGP 24,000 against 15,000 in Egypt). The first draft had it the other way round, so the largest orders could never be assigned automatically.
+- **Maps print country names only for the seven countries served,** so coverage reads at a glance. City names stay as OpenStreetMap gives them.
+- **Erasing a website message is an admin action** (`DELETE /api/v1/ops/leads/:id`), because the privacy policy promises removal on request. The audit log keeps that it happened, not what was erased.
+- **React Compiler lint rules are off:** the project doesn't use the compiler, and the 3D scenes change their objects on every frame by design.

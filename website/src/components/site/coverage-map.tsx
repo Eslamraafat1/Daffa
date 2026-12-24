@@ -12,8 +12,8 @@ export function CoverageMap({ countries, only, className }: { countries: CovCoun
   const go = (slug: string) => { if (only || sel) return; setSel(slug); setTimeout(() => start(() => r.push(`/coverage/${slug}`)), 750); };
   return (
     <div className={cn("relative", className)}>
-      <ViewTransition name="coverage-map" share="morph"><div className="absolute inset-0"><MapView label={c ? (ar ? `خريطة مدن ${c.ar}` : `Map of cities in ${c.en}`) : (ar ? "خريطة الدول السبع" : "Map of the seven countries")} markers={markers} fitKey={sel ?? "all"} onMarker={only ? undefined : go} className="size-full" /></div></ViewTransition>
-      {!only && <ul className="absolute bottom-0 start-0 z-10 flex max-w-full flex-wrap gap-px bg-ink p-px">{countries.map((x) => <li key={x.slug}><button type="button" onClick={() => go(x.slug)} onPointerEnter={() => r.prefetch(`/coverage/${x.slug}`)} aria-pressed={sel === x.slug} className={cn("min-h-12 px-4 font-semibold", sel === x.slug ? "bg-carbon text-on-carbon" : "bg-surface hover:bg-sunk")}>{n(x)}</button></li>)}</ul>}
+      <ViewTransition name="coverage-map" share="morph"><div className="absolute inset-0"><MapView label={c ? (ar ? `خريطة مدن ${c.ar}` : `Map of cities in ${c.en}`) : (ar ? "خريطة الدول السبع" : "Map of the seven countries")} markers={markers} fitKey={sel ?? "all"} bottom={only ? 150 : 72} onMarker={only ? undefined : go} className="size-full" /></div></ViewTransition>
+      {!only && <ul className="absolute bottom-0 start-0 z-10 flex max-w-full flex-wrap gap-px bg-ink p-px">{countries.map((x) => <li key={x.slug} className="grow"><button type="button" onClick={() => go(x.slug)} onPointerEnter={() => r.prefetch(`/coverage/${x.slug}`)} aria-pressed={sel === x.slug} className={cn("min-h-12 w-full px-4 font-semibold", sel === x.slug ? "bg-carbon text-on-carbon" : "bg-surface hover:bg-sunk")}>{n(x)}</button></li>)}</ul>}
     </div>
   );
 }

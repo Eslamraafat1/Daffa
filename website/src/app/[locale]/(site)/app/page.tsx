@@ -8,7 +8,7 @@ import { brand, isSet } from "@/config/brand";
 import { Link } from "@/i18n/routing";
 import type { L } from "@/lib/cn";
 import { abs, Crumbs, meta } from "@/lib/seo";
-/* eslint-disable @next/next/no-img-element -- pre-sized WebP captures of the app */
+ 
 type P = { params: Promise<{ locale: string }> };
 export const generateMetadata = async ({ params }: P): Promise<Metadata> => meta((await params).locale, "/app", { title: { ar: "تطبيق دفّة للتاجر والسائق", en: "The Daffa app for merchants and drivers" }, desc: { ar: "تطبيق واحد بوضعين: أنشئ طلبًا وتابع محفظتك كتاجر، أو اقبل الطلبات واتبع مسارك كسائق. يعمل حتى مع ضعف الشبكة.", en: "One app, two modes: create orders and follow your wallet as a merchant, or accept jobs and follow your route as a driver. It works on a weak signal." }, og: "app", md: true });
 const FAQ: { q: L; a: L }[] = [

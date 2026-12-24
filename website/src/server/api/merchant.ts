@@ -105,10 +105,11 @@ route({ method: "GET", path: "/merchant/profile", tag: "Merchant", summary: "Sto
 route({ method: "GET", path: "/merchant/team", tag: "Merchant", summary: "Team members", access: "merchant" }, async ({ actor }) => (await getDb()).select({ id: s.users.id, name: s.users.name, email: s.users.email, role: s.merchantMembers.role, joinedAt: s.merchantMembers.createdAt }).from(s.merchantMembers).innerJoin(s.users, eq(s.users.id, s.merchantMembers.userId)).where(eq(s.merchantMembers.merchantId, requireMerchant(actor))));
 route({ method: "POST", path: "/merchant/team", tag: "Merchant", summary: "Add a staff member; they receive a link to set a password", access: "merchant", body: inviteInput, status: 201, rate: [20, 3600] }, async ({ actor, body }) => {
   const merchantId = owner(actor), db = await getDb(), e = body.email.toLowerCase(), [had] = await db.select().from(s.users).where(eq(s.users.email, e)); if (had) throw conflict("email_taken", "This email already has an account");
-  const auth = await getAuth(), r = await auth.api.signUpEmail({ body: { name: body.name, email: e, password: randomBytes(24).toString("base64url") } });
-  await db.update(s.users).set({ role: "merchant_staff" }).where(eq(s.users.id, r.user.id)); await db.insert(s.merchantMembers).values({ merchantId, userId: r.user.id, role: "staff" }); await db.delete(s.sessions).where(eq(s.sessions.userId, r.user.id));
+  // Not signUpEmail: that signs the new person in on this response, so the inviter would lose their own session. The emailed link creates the password.
+  const auth = await getAuth(), id = uid("usr");
+  await db.transaction(async (tx) => { await tx.insert(s.users).values({ id, name: body.name, email: e, role: "merchant_staff" }); await tx.insert(s.merchantMembers).values({ merchantId, userId: id, role: "staff" }); });
   await auth.api.requestPasswordReset({ body: { email: e, redirectTo: `${brand.url}/ar/reset-password?welcome=1` } }).catch(() => email.send({ to: e, subject: brand.name.en, html: `${brand.url}/ar/forgot-password` }));
-  await audit(db, actor, "team.add", "user", r.user.id, null, { email: e }); return { id: r.user.id };
+  await audit(db, actor, "team.add", "user", id, null, { email: e }); return { id };
 });
 route({ method: "DELETE", path: "/merchant/team/:id", tag: "Merchant", summary: "Remove a staff member", access: "merchant" }, async ({ actor, params }) => { const merchantId = owner(actor), db = await getDb(); const [r] = await db.delete(s.merchantMembers).where(and(eq(s.merchantMembers.merchantId, merchantId), eq(s.merchantMembers.userId, params.id!), eq(s.merchantMembers.role, "staff"))).returning(); if (!r) throw notFound("Team member"); await db.update(s.users).set({ disabled: true }).where(eq(s.users.id, r.userId)); await db.delete(s.sessions).where(eq(s.sessions.userId, r.userId)); await audit(db, actor, "team.remove", "user", r.userId); return { ok: true }; });
 

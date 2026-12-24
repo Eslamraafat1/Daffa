@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 import { formatMoney } from "@/contract";
 import { Ledger } from "@/features/ledger";
 import { Statements } from "@/features/statements";
-import { useEarnings, type Earnings } from "@/lib/data";
+import { useEarnings, usePayoutMethod, type Earnings } from "@/lib/data";
 import { lastDays } from "@/lib/days";
 import { feel } from "@/lib/feel";
 import { iso, parcels, plural, useI18n, when } from "@/lib/i18n";
@@ -14,10 +14,11 @@ import { Print, T } from "@/ui/text";
 import { Paper, useTheme } from "@/ui/theme";
 
 export default function EarningsScreen() {
-  const { t, lang } = useI18n(), q = useEarnings(), e = q.data;
+  const { t, lang } = useI18n(), q = useEarnings(), payout = usePayoutMethod(), e = q.data;
   return (
     <Screen tab onRefresh={() => void q.refetch()} refreshing={q.isRefetching && !q.isPending} title={t("أرباحك", "Your earnings")} head={e ? <View><T weight="mid" tone="inkMuted">{t("رصيدك لدى دفّة", "Your balance with Daffa")}</T><T kind="hero" size={46}>{iso(formatMoney(e.balanceMinor, e.currency, lang))}</T><T weight="mid">{t(`${plural(e.completed, "ar", ["تسليم واحد", "تسليمان", "تسليمات", "تسليمًا"], ["", ""])} منذ البداية، والتزامك ${Math.round(e.reliability / 10)}%`, `${e.completed} deliveries so far, ${Math.round(e.reliability / 10)}% reliability`)}</T></View> : undefined}>
       <State q={q}>{e ? <>
+        {payout.data && !payout.data.method ? <Btn kind="line" icon="wallet" label={t("حدد أين نحوّل مستحقاتك", "Tell us where to send your payouts")} onPress={() => router.push("/payout")} /> : null}
         <Section title={t("آخر 14 يومًا", "Last 14 days")}><Days e={e} /></Section>
         <Section title={t("تحويلاتك", "Your payouts")}>{e.payouts.length ? <Statements payouts={e.payouts} driver /> : <Empty title={t("لا تحويلات بعد", "No payouts yet")} body={t("تجمع دفّة أرباحك وتحوّلها دفعة واحدة. تظهر كل دفعة هنا بكشفها.", "Daffa pays your earnings in one transfer. Each one appears here with its statement.")} />}</Section>
         {e.lines.length ? <Section title={t("كل حركة", "Every entry")}><Ledger lines={e.lines} /></Section> : null}

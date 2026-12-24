@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import { brand, isSet } from "@/config/brand";
 import { DOC_TYPES, VEHICLES, type Me } from "@/contract";

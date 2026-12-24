@@ -1,5 +1,5 @@
 /** Draws every app image from the one logo in website/src/components/brand/logo.tsx. Run: npm run assets */
-import sharp from "sharp";
+import { Buffer } from "node:buffer"; import sharp from "sharp";
 import { mkdirSync } from "node:fs";
 mkdirSync("assets", { recursive: true });
 const C = { carbon: "#2536D9", carbonNight: "#8E9BFF", yellow: "#FFD43B", pink: "#FFABC4", ink: "#11153A", white: "#FFFFFF", bg: "#F3F5FA", night: "#0B0E24" };

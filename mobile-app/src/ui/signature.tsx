@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { useSharedValue } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 import { useI18n } from "@/lib/i18n";
@@ -11,12 +12,13 @@ import { Paper, useTheme } from "./theme";
 /** Signatures are stored on a fixed 320×160 sheet, so they redraw the same on any screen. */
 export const SIGN_W = 320, SIGN_H = 160;
 export function SignaturePad({ path, onChange, onActive }: { path: string; onChange: (path: string) => void; onActive: (on: boolean) => void }) {
-  const { c } = useTheme(), { t } = useI18n(), [w, setW] = useState(1), [live, setLive] = useState(""), k = SIGN_W / w;
-  const pan = useMemo(() => {
-    let d = ""; const at = (x: number, y: number) => `${(Math.min(Math.max(x, 0), w) * k).toFixed(1)} ${(Math.min(Math.max(y * k, 0), SIGN_H)).toFixed(1)}`;
-    const start = (x: number, y: number) => { d = `M${at(x, y)} l.1 0`; setLive(d); onActive(true); }, go = (x: number, y: number) => { d += ` L${at(x, y)}`; setLive(d); }, end = () => { onChange(`${path}${path ? " " : ""}${d}`.slice(0, 58_000)); setLive(""); onActive(false); };
-    return Gesture.Pan().minDistance(0).shouldCancelWhenOutside(false).onBegin((e) => { scheduleOnRN(start, e.x, e.y); }).onUpdate((e) => { scheduleOnRN(go, e.x, e.y); }).onFinalize(() => { scheduleOnRN(end); });
-  }, [k, w, path, onChange, onActive]);
+  const { c } = useTheme(), { t } = useI18n(), [w, setW] = useState(1), [live, setLive] = useState(""), stroke = useSharedValue(""), k = SIGN_W / w;
+  const at = (x: number, y: number) => { "worklet"; return `${(Math.min(Math.max(x, 0), w) * k).toFixed(1)} ${Math.min(Math.max(y * k, 0), SIGN_H).toFixed(1)}`; };
+  const done = (d: string) => { onChange(`${path}${path ? " " : ""}${d}`.slice(0, 58_000)); setLive(""); onActive(false); };
+  const pan = Gesture.Pan().minDistance(0).shouldCancelWhenOutside(false)
+    .onBegin((e) => { stroke.set(`M${at(e.x, e.y)} l.1 0`); scheduleOnRN(setLive, stroke.get()); scheduleOnRN(onActive, true); })
+    .onUpdate((e) => { stroke.set(`${stroke.get()} L${at(e.x, e.y)}`); scheduleOnRN(setLive, stroke.get()); })
+    .onFinalize(() => { scheduleOnRN(done, stroke.get()); });
   return (
     <View style={{ gap: 6 }}>
       <Paper style={{ borderWidth: 1.5, borderColor: c.line, overflow: "hidden" }}>

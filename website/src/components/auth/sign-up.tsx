@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 import { brand } from "@/config/brand";
 import { normalizePhone } from "@/contract";

@@ -12,6 +12,7 @@ type Sc = { type?: string | string[]; enum?: unknown[]; properties?: Record<stri
 type Op = { tags: string[]; summary: string; operationId: string; security: Record<string, unknown>[]; parameters: { name: string; in: string; schema: Sc }[]; requestBody?: { content: { "application/json": { schema: Sc } } } };
 const kind = (s: Sc): string => (s.enum ? s.enum.map(String).join(" | ") : s.anyOf ? s.anyOf.map(kind).join(" | ") : s.type === "array" ? `${s.items ? kind(s.items) : ""}[]` : [s.type].flat().filter(Boolean).join(" | ") || "object");
 const Code = ({ children, label }: { children: string; label: string }) => <pre dir="ltr" tabIndex={0} aria-label={label} className="overflow-x-auto bg-[#0B0E24] p-5 text-[.93rem] leading-relaxed text-[#EEF0FF]"><code>{children}</code></pre>;
+/* eslint-disable @next/next/no-html-link-for-pages -- /api/docs is a JSON file, not a page */
 export default async function Page({ params }: P) {
   const { locale: l } = await params; setRequestLocale(l); const ar = l === "ar", doc = openapi(), base = brand.url;
   const ops = Object.entries(doc.paths).flatMap(([path, ms]) => Object.entries(ms).map(([m, o]) => ({ path, m: m.toUpperCase(), o: o as Op }))).filter((x) => x.o.security.some((s) => "apiKey" in s) || /^\/api\/v1\/(quote|track\/|countries$)/.test(x.path));

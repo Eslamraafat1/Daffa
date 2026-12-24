@@ -16,7 +16,7 @@ All data below is **linked to the user**, used only for **App Functionality**. T
 | Customer support | Everyone | Messages in the support chat |
 | User ID | Everyone | Account ID |
 | Device ID | Everyone who allows notifications | Push token, removed on sign-out |
-| Other financial info | Everyone | Cash collected, payouts, wallet and earnings. The app never sees a card number: payment opens the provider's page |
+| Other financial info | Everyone | Cash collected, payouts, wallet, earnings, and the bank account (IBAN) or mobile wallet number that receives payouts. The app never sees a card number: payment opens the provider's page |
 | Sensitive info | Drivers | National ID and driving licence photos, last four digits of the ID number, the recipient's signature |
 
 ## Google Play: Data safety
@@ -24,7 +24,7 @@ All data below is **linked to the user**, used only for **App Functionality**. T
 - Collects data: **Yes**. Shares data with third parties: **No** (service providers that act for Daffa do not count: push delivery, SMS, map tiles).
 - Encrypted in transit: **Yes** in store builds, because `EXPO_PUBLIC_API_URL` must be an `https://` address.
 - Users can ask for deletion: **Yes**. In the app: My account, Delete my account. On the web: `/delete-account`.
-- Data types: name, email, user IDs, address, phone number, other personal info (ID documents); user payment info: **No**; purchase history: **No**; other financial info; precise location; photos; other in-app messages; device or other IDs.
+- Data types: name, email, user IDs, address, phone number, other personal info (ID documents); user payment info: **Yes** (the IBAN or mobile wallet that receives payouts); purchase history: **No**; other financial info; precise location; photos; other in-app messages; device or other IDs.
 - Purpose for each: **App functionality**, plus **Account management** for name, email and phone. Not processed ephemerally. Required, except location and photos (drivers only) and notifications (optional).
 
 ## Google Play: permission declarations

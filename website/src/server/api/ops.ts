@@ -1,5 +1,4 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
 import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { brand } from "@/config/brand";
@@ -144,10 +143,11 @@ route({ method: "DELETE", path: "/ops/testimonials/:id", tag: "Ops", summary: "D
 route({ method: "GET", path: "/ops/users", tag: "Ops", summary: "Users and roles", access: ADMIN, query: z.object({ q: z.string().max(80).optional(), role: z.enum(ROLES).optional() }) }, async ({ query }) => (await getDb()).select({ id: s.users.id, name: s.users.name, email: s.users.email, phone: s.users.phoneNumber, role: s.users.role, disabled: s.users.disabled, isDemo: s.users.isDemo, createdAt: s.users.createdAt }).from(s.users).where(and(query.role ? eq(s.users.role, query.role) : undefined, query.q ? or(ilike(s.users.name, like(query.q)), ilike(s.users.email, like(query.q)), ilike(s.users.phoneNumber, like(query.q))) : undefined)).orderBy(desc(s.users.createdAt)).limit(300));
 route({ method: "POST", path: "/ops/users", tag: "Ops", summary: "Add a colleague; they receive a link to set a password", access: ADMIN, body: opsInviteInput, status: 201, rate: [20, 3600] }, async ({ actor, body }) => {
   const db = await getDb(), e = body.email.toLowerCase(), [had] = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.email, e)); if (had) throw conflict("email_taken", "This email already has an account");
-  const auth = await getAuth(), r = await auth.api.signUpEmail({ body: { name: body.name, email: e, password: randomBytes(24).toString("base64url") } });
-  await db.update(s.users).set({ role: body.role }).where(eq(s.users.id, r.user.id)); await db.delete(s.sessions).where(eq(s.sessions.userId, r.user.id));
+  // Not signUpEmail: that signs the new person in on this response, so the inviter would lose their own session. The emailed link creates the password.
+  const auth = await getAuth(), id = uid("usr");
+  await db.insert(s.users).values({ id, name: body.name, email: e, role: body.role });
   await auth.api.requestPasswordReset({ body: { email: e, redirectTo: `${brand.url}/ar/reset-password?welcome=1` } }).catch(() => email.send({ to: e, subject: brand.name.en, html: `${brand.url}/ar/forgot-password` }));
-  await audit(db, actor, "user.invite", "user", r.user.id, null, { email: e, role: body.role }); return { id: r.user.id };
+  await audit(db, actor, "user.invite", "user", id, null, { email: e, role: body.role }); return { id };
 });
 route({ method: "PATCH", path: "/ops/users/:id", tag: "Ops", summary: "Change a staff role or disable an account", access: ADMIN, body: z.object({ role: z.enum(OPS_ROLES).optional(), disabled: z.boolean().optional() }) }, async ({ actor, params, body }) => {
   const db = await getDb(), [u] = await db.select().from(s.users).where(eq(s.users.id, params.id!)); if (!u) throw notFound("User"); if (u.id === actor.userId) throw conflict("self_change", "You cannot change your own access");

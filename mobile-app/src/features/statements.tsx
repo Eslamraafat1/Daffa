@@ -10,7 +10,7 @@ import { Print, T } from "@/ui/text";
 import { Field, useTheme, type Copy } from "@/ui/theme";
 import { TearLine } from "@/ui/perf";
 
-const PEEK = 62, CARD = 206;
+const PEEK = 62, CARD = 184;
 /** Statements filed one behind another. Tapping one pulls it out of the stack. */
 export function Statements({ payouts, driver }: { payouts: Payout[]; driver?: boolean }) {
   const { t, lang } = useI18n(), { c, lead } = useTheme(), still = useReducedMotion(), [open, setOpen] = useState(0), mine: Copy = lead;
@@ -24,7 +24,7 @@ export function Statements({ payouts, driver }: { payouts: Payout[]; driver?: bo
               <TearLine hole={c.bg} />
               <View style={{ paddingHorizontal: 16, gap: 8, paddingTop: 4 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><Icon name={p.status === "paid" ? "check" : p.status === "failed" ? "alert" : "clock"} size={18} weight={2.6} /><T weight="bold">{state}</T><View style={{ flex: 1 }} />{p.reference ? <Print size={19}>{p.reference}</Print> : null}</View>
-                {driver ? <T>{t(`أجرك عن ${parcels(p.statement.orderIds.length, lang)}`, `Your pay for ${parcels(p.statement.orderIds.length, lang)}`)}</T> : <View style={{ flexDirection: "row", gap: 22 }}><View><T kind="label">{t("حصّلنا لك", "Collected for you")}</T><T weight="bold">{iso(formatMoney(p.statement.codMinor, p.currency, lang))}</T></View><View><T kind="label">{t("أجور الشحن", "Shipping fees")}</T><T weight="bold">{iso(formatMoney(p.statement.feesMinor, p.currency, lang))}</T></View><View><T kind="label">{t("الطرود", "Parcels")}</T><T weight="bold">{p.statement.orderIds.length}</T></View></View>}
+                {driver ? <T>{t(`أجرك عن ${parcels(p.statement.orderIds.length, lang, "after")}`, `Your pay for ${parcels(p.statement.orderIds.length, lang)}`)}</T> : <View style={{ flexDirection: "row", gap: 22 }}><View><T kind="label">{t("حصّلنا لك", "Collected for you")}</T><T weight="bold">{iso(formatMoney(p.statement.codMinor, p.currency, lang))}</T></View><View><T kind="label">{t("أجور الشحن", "Shipping fees")}</T><T weight="bold">{iso(formatMoney(p.statement.feesMinor, p.currency, lang))}</T></View><View><T kind="label">{t("الطرود", "Parcels")}</T><T weight="bold">{p.statement.orderIds.length}</T></View></View>}
               </View>
             </Field>
           </Tap>

@@ -42,6 +42,6 @@ function WebPin({ map, pin, onPin }: { map: gl.Map; pin: Pin; onPin?: (id: strin
   const [el] = useState(() => document.createElement("div")), mk = useRef<gl.Marker | null>(null), [lng, lat] = pin.at;
   useEffect(() => { mk.current = new gl.Marker({ element: el }).setLngLat([0, 0]).addTo(map); return () => { mk.current?.remove(); }; }, [map, el]);
   useEffect(() => { mk.current?.setLngLat([lng, lat]); }, [lng, lat]);
-  useEffect(() => { const go = () => onPin?.(pin.id); el.addEventListener("click", go); el.style.cursor = onPin ? "pointer" : ""; return () => el.removeEventListener("click", go); }, [el, onPin, pin.id]);
+  useEffect(() => { const go = () => onPin?.(pin.id); el.addEventListener("click", go); return () => el.removeEventListener("click", go); }, [el, onPin, pin.id]);
   return createPortal(<PinView pin={pin} />, el);
 }

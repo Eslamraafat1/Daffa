@@ -45,7 +45,7 @@ export function Box({ label, children, grow = 1, last, end }: { label: string; c
   return <View style={{ flexGrow: grow, flexBasis: 0, paddingHorizontal: 14, paddingVertical: 9, borderEndWidth: last ? 0 : 1, borderColor: c.line, gap: 1, minWidth: 0 }}><T kind="label" end={end}>{label}</T>{children}</View>;
 }
 export function BoxRow({ children, first }: { children: ReactNode; first?: boolean }) { const { c } = useTheme(); return <View style={{ flexDirection: "row", borderTopWidth: first ? 0 : 1, borderColor: c.line }}>{children}</View>; }
-export type Bill = Pick<OrderDTO, "recipientName" | "recipientPhone" | "cityAr" | "cityEn" | "addressLine" | "landmark" | "pickupLabel" | "pickupLine" | "contents" | "weightG" | "codMinor" | "currency" | "service"> & { code?: string; distanceM?: number; notes?: string | null };
+export type Bill = Pick<OrderDTO, "recipientName" | "recipientPhone" | "cityAr" | "cityEn" | "addressLine" | "landmark" | "nationalAddress" | "pickupLabel" | "pickupLine" | "contents" | "weightG" | "codMinor" | "currency" | "service"> & { code?: string; distanceM?: number; notes?: string | null };
 /** The full form, printed in the party's colour along the top edge. */
 export function Waybill({ o, copy, hole, children }: { o: Bill; copy: Copy; hole?: string; children?: ReactNode }) {
   const { c } = useTheme(), { lang, t, pick } = useI18n();
@@ -55,10 +55,10 @@ export function Waybill({ o, copy, hole, children }: { o: Bill; copy: Copy; hole
         <T weight="bold" size={14.5}>{t("بوليصة شحن", "Waybill")}</T><T size={13} weight="mid" style={{ flexShrink: 1 }} numberOfLines={1}>{copy === "pink" ? t("نسخة التاجر", "Merchant copy") : copy === "yellow" ? t("نسخة السائق", "Driver copy") : t("نسخة دفّة", "Daffa copy")}</T>
       </Field>
       {o.code ? <View style={{ paddingHorizontal: 14, paddingTop: 14, gap: 4 }}><Barcode code={o.code} height={52} /><Print size={24} center>{o.code}</Print></View> : null}
-      <BoxRow first={!o.code}><Box label={t("إلى", "To")} last><T kind="head">{o.recipientName}</T><Print size={21}>{o.recipientPhone}</Print><T>{pick({ ar: o.cityAr, en: o.cityEn })}{lang === "ar" ? "، " : ", "}{o.addressLine}</T>{o.landmark ? <T kind="small">{o.landmark}</T> : null}</Box></BoxRow>
+      <BoxRow first={!o.code}><Box label={t("إلى", "To")} last><T kind="head">{o.recipientName}</T><Print size={21}>{o.recipientPhone}</Print><T>{pick({ ar: o.cityAr, en: o.cityEn })}{lang === "ar" ? "، " : ", "}{o.addressLine}</T>{o.landmark ? <T kind="small">{o.landmark}</T> : null}{o.nationalAddress ? <Print size={22}>{o.nationalAddress}</Print> : null}</Box></BoxRow>
       <BoxRow><Box label={t("من", "From")} last><T weight="mid">{o.pickupLabel}</T><T kind="small">{o.pickupLine}</T></Box></BoxRow>
       <BoxRow><Box label={t("المحتوى", "Contents")} grow={1.3}><T weight="mid" numberOfLines={2}>{o.contents}</T></Box><Box label={t("الوزن", "Weight")}><T weight="mid">{iso(kg(o.weightG, lang))}</T></Box><Box label={t("الخدمة", "Service")} last><T weight="mid" numberOfLines={1}>{pick(SERVICE_LABELS[o.service])}</T></Box></BoxRow>
-      <BoxRow><Box label={t("تحصيل عند التسليم", "Collect on delivery")} grow={1.6} last={!o.distanceM}><T kind="title" size={24}>{o.codMinor > 0 ? iso(formatMoney(o.codMinor, o.currency, lang)) : t("لا شيء، مدفوع", "Nothing, prepaid")}</T></Box>{o.distanceM ? <Box label={t("المسافة", "Distance")} last><T weight="mid">{iso(km(o.distanceM, lang))}</T></Box> : null}</BoxRow>
+      <BoxRow><Box label={t("تحصيل عند التسليم", "Collect on delivery")} grow={1.6} last={!o.distanceM}><T kind="title" size={o.codMinor > 0 ? 24 : 18}>{o.codMinor > 0 ? iso(formatMoney(o.codMinor, o.currency, lang)) : t("لا شيء، مدفوع", "Nothing, prepaid")}</T></Box>{o.distanceM ? <Box label={t("المسافة", "Distance")} last><T weight="mid">{iso(km(o.distanceM, lang))}</T></Box> : null}</BoxRow>
       {o.notes ? <BoxRow><Box label={t("ملاحظات", "Notes")} last><T>{o.notes}</T></Box></BoxRow> : null}
       {children ? <><TearLine hole={hole ?? c.bg} />{children}</> : null}
     </Paper>

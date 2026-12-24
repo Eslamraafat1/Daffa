@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { desc, eq } from "drizzle-orm";
 import { api, boot, DEMO, signIn } from "./helpers";
 import { normalizeIban, normalizeNationalAddress, type OrderDTO, type PayoutMethodDTO } from "@/contract";
+import { getAuth } from "@/server/auth";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { nextMorning } from "@/server/util";
@@ -29,6 +30,14 @@ describe("payout destination", () => {
   it("works for a driver with a mobile wallet", async () => {
     expect((await api("PUT", "/me/payout-method", { cookie: driver, body: { kind: "wallet", holderName: "Karim Adel", phone: "123456" } })).status).toBe(422);
     expect((await api<PayoutMethodDTO>("PUT", "/me/payout-method", { cookie: driver, body: { kind: "wallet", holderName: "Karim Adel", phone: "01012345678" } })).data).toMatchObject({ canEdit: true, method: { kind: "wallet", phone: "+201012345678" } });
+  });
+});
+describe("team invitation", () => {
+  it("creates a person who can only get in through the emailed link", async () => {
+    const email = "new.staff@example.com", { data } = await api<{ id: string }>("POST", "/merchant/team", { cookie: eg, body: { name: "Nour", email: "New.Staff@example.com" } }), db = await getDb();
+    expect(await db.select().from(s.sessions).where(eq(s.sessions.userId, data.id))).toHaveLength(0); expect((await api<{ email: string }[]>("GET", "/merchant/team", { cookie: eg })).data.map((x) => x.email)).toContain(email);
+    const [v] = await db.select().from(s.verifications).where(eq(s.verifications.value, data.id)); await (await getAuth()).api.resetPassword({ body: { token: v!.identifier.replace("reset-password:", ""), newPassword: "Staff-pass-2026" } });
+    expect((await api<{ role: string }>("GET", "/me", { cookie: await signIn(email, "Staff-pass-2026") })).data.role).toBe("merchant_staff");
   });
 });
 describe("Saudi national address", () => {

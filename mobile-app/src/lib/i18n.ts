@@ -1,5 +1,6 @@
 import type { Locale } from "@/contract/brand";
 import { currentLang, prefs } from "./prefs";
+export { iso, isArabic } from "./bidi";
 
 /** Both languages sit side by side at the call site, so neither can be missing. */
 export type Say = (ar: string, en: string) => string;
@@ -10,10 +11,6 @@ export function useI18n() {
   return { lang, t, rtl: lang === "ar", dir: lang === "ar" ? -1 : 1, pick: <T,>(x: { ar: T; en: T }) => x[lang] };
 }
 export const say = (ar: string, en: string) => (currentLang() === "ar" ? ar : en);
-
-/** Isolates a code, phone or price so mixed Arabic and Latin text keeps its order. */
-export const iso = (s: string) => `\u2066${s}\u2069`;
-export const isArabic = (s: string) => /[\u0600-\u06FF]/.test(s);
 
 export function when(isoDate: string, lang: Locale, style: "time" | "date" | "both" | "ago" = "both"): string {
   const d = new Date(isoDate), loc = lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
@@ -31,4 +28,5 @@ export const kg = (g: number, lang: Locale) => `${Number((g / 1000).toFixed(2))}
 /** Arabic counts change the noun: one, two, a few, many. */
 export const plural = (n: number, lang: Locale, ar: [one: string, two: string, few: string, many: string], en: [one: string, many: string]) =>
   lang === "en" ? `${n} ${n === 1 ? en[0] : en[1]}` : n === 1 ? ar[0] : n === 2 ? ar[1] : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${ar[2]}` : `${n} ${ar[3]}`;
-export const parcels = (n: number, lang: Locale) => (n === 0 ? (lang === "ar" ? "لا طرود" : "No parcels") : plural(n, lang, ["طرد واحد", "طردان", "طرود", "طردًا"], ["parcel", "parcels"]));
+/** "as" is the noun's place in the Arabic sentence: standing alone, after a verb, or after a preposition. */
+export const parcels = (n: number, lang: Locale, as: "alone" | "object" | "after" = "alone") => (n === 0 ? (lang === "ar" ? "لا طرود" : "No parcels") : plural(n, lang, [as === "object" ? "طردًا واحدًا" : "طرد واحد", as === "alone" ? "طردان" : "طردين", "طرود", "طردًا"], ["parcel", "parcels"]));

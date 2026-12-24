@@ -14,10 +14,11 @@ export type MapLine = { id: string; path: LngLat[]; /** Dashed for a planned leg
 export type MapArea = { id: string; ring: LngLat[]; label?: string; tone?: 1 | 2 | 3 | 4 };
 export type MapProps = {
   label: string; markers?: MapMarker[]; lines?: MapLine[]; areas?: MapArea[]; className?: string;
-  /** Used when there is nothing to fit. */ center?: LngLat; zoom?: number; /** Refit whenever this value changes. Defaults to the set of marker ids. */ fitKey?: string;
+  /** Used when there is nothing to fit. */ center?: LngLat; zoom?: number; /** Room kept free at the bottom, for a page that lays something over the map. */ bottom?: number; /** Refit whenever this value changes. Defaults to the set of marker ids. */ fitKey?: string;
   /** Makes the map a picker: click, tap or drag the pin. */ onPick?: (at: LngLat) => void; pickId?: string; onMarker?: (id: string) => void; onArea?: (id: string) => void;
 };
 const STYLE = { light: "https://tiles.openfreemap.org/styles/positron", dark: "https://tiles.openfreemap.org/styles/dark" };
+const SERVED = ["EG", "SA", "AE", "OM", "BH", "KW", "QA"];
 const SHAPE: Record<MapRole, { fill: string; ink: string; d: string }> = {
   merchant: { fill: "var(--pink)", ink: "#11153A", d: "M6 10l1.500-4h9L18 10v8H6zM6 10h12" }, driver: { fill: "var(--yellow)", ink: "#11153A", d: "M4 8h9v8H4zM13 11h4l3 3v2h-7M8 18a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3zM16.500 18a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3z" },
   recipient: { fill: "var(--ink)", ink: "var(--bg)", d: "M5 12l7-6 7 6M7 11v7h10v-7" }, daffa: { fill: "var(--carbon)", ink: "var(--on-carbon)", d: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 3v4M12 17v4M3 12h4M17 12h4" },
@@ -28,8 +29,13 @@ const ROLE_LINE: Record<MapRole, string> = { merchant: "--pink", driver: "--yell
 const linesGeo = (lines: MapLine[], dashed: boolean) => ({ type: "FeatureCollection" as const, features: lines.filter((x) => !!x.dashed === dashed && x.path.length > 1).map((x) => ({ type: "Feature" as const, properties: { color: css(ROLE_LINE[x.role ?? "daffa"]) }, geometry: { type: "LineString" as const, coordinates: x.path } })) });
 const areasGeo = (areas: MapArea[]) => ({ type: "FeatureCollection" as const, features: areas.filter((a) => a.ring.length > 2).map((a) => ({ type: "Feature" as const, properties: { id: a.id, op: 0.08 + (a.tone ?? 1) * 0.05 }, geometry: { type: "Polygon" as const, coordinates: [[...a.ring, a.ring[0]!]] } })) });
 
+/** Opens on the area to show, so no tiles are fetched for a place nobody looks at. */
+function startView(markers: MapMarker[], center: LngLat, zoom: number) {
+  if (markers.length < 2) return { center: markers[0]?.at ?? center, zoom };
+  const x = markers.map((m) => m.at[0]), y = markers.map((m) => m.at[1]); return { bounds: [[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]] as LngLatBoundsLike, fitBoundsOptions: { padding: 48, maxZoom: 14.5 } };
+}
 /** MapLibre on OpenFreeMap. Until tiles arrive, or if they never do, the same places are drawn to scale on ruled paper. */
-export function MapView({ label, markers = [], lines = [], areas = [], className, center = [31.2357, 30.0444], zoom = 11, fitKey, onPick, pickId, onMarker, onArea }: MapProps) {
+export function MapView({ label, markers = [], lines = [], areas = [], className, center = [31.2357, 30.0444], zoom = 11, bottom = 72, fitKey, onPick, pickId, onMarker, onArea }: MapProps) {
   const { l, t } = useL(), { resolvedTheme } = useTheme(), box = useRef<HTMLDivElement>(null), map = useRef<MapGl | null>(null), gl = useRef<typeof import("maplibre-gl") | null>(null), marks = useRef(new Map<string, { m: Marker; el: HTMLElement; role: MapRole }>());
   const [state, setState] = useState<"loading" | "ready" | "off">("loading"), [styled, setStyled] = useState(0);
   const now = useRef({ markers, lines, areas, onPick, onMarker, onArea, pickId }); useEffect(() => { now.current = { markers, lines, areas, onPick, onMarker, onArea, pickId }; });
@@ -42,14 +48,16 @@ export function MapView({ label, markers = [], lines = [], areas = [], className
         const g = await import("maplibre-gl"); if (dead || !box.current) return; gl.current = g;
         g.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
         const r = await fetch(STYLE[theme], { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error("style"); const style = (await r.json()) as StyleSpecification; if (dead || !box.current) return;
-        style.layers = style.layers.filter((x) => !x.id.includes("shield"));
+        style.layers = style.layers.filter((x) => !x.id.includes("shield") && !(x.type === "fill" && x.paint?.["fill-pattern"])); for (const x of style.layers) if (x.type === "symbol" && JSON.stringify(x.layout?.["icon-image"] ?? "").includes("circle-11")) delete x.layout!["icon-image"];
+        // Country names are printed only for the countries Daffa serves, so the seven stand out.
+        for (const x of style.layers) if (x.type === "symbol" && x.id.includes("country")) x.filter = ["all", x.filter ?? true, ["in", ["get", "iso_a2"], ["literal", SERVED]]] as typeof x.filter;
         // Place names in the page language first; the map library shapes Arabic itself.
         for (const x of style.layers) if (x.type === "symbol" && x.layout?.["text-field"]) x.layout["text-field"] = l === "en" ? ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name:latin"], ["get", "name"]] : ["coalesce", ["get", "name:ar"], ["get", "name"]];
         if (theme === "light") for (const x of style.layers) { if (x.type === "background") x.paint = { ...x.paint, "background-color": css("--bg") }; if (x.id === "water" && x.type === "fill") x.paint = { ...x.paint, "fill-color": "#CBD3EE" }; }
         else for (const x of style.layers) { if (x.type === "background") x.paint = { ...x.paint, "background-color": "#0F1330" }; if (x.id === "water" && x.type === "fill") x.paint = { ...x.paint, "fill-color": "#070919" }; }
-        m = new g.Map({ container: box.current, style, center: now.current.markers[0]?.at ?? center, zoom, attributionControl: { compact: false }, cooperativeGestures: false, dragRotate: false, pitchWithRotate: false, fadeDuration: motionOn() ? 200 : 0,
+        m = new g.Map({ container: box.current, style, ...startView(now.current.markers, center, zoom), attributionControl: false, cooperativeGestures: false, dragRotate: false, pitchWithRotate: false, fadeDuration: motionOn() ? 200 : 0,
           locale: { "NavigationControl.ZoomIn": t({ ar: "تكبير", en: "Zoom in" }), "NavigationControl.ZoomOut": t({ ar: "تصغير", en: "Zoom out" }), "Map.Title": label } });
-        map.current = m; m.touchZoomRotate.disableRotation(); m.addControl(new g.NavigationControl({ showCompass: false }), l === "en" ? "top-right" : "top-left");
+        map.current = m; m.addControl(new g.AttributionControl({ compact: false }), l === "en" ? "top-left" : "top-right"); m.touchZoomRotate.disableRotation(); m.addControl(new g.NavigationControl({ showCompass: false }), l === "en" ? "top-right" : "top-left");
         m.on("click", (e) => { const s = now.current, a = s.onArea && m!.getLayer("p-area") ? m!.queryRenderedFeatures(e.point, { layers: ["p-area"] })[0] : undefined; if (a) s.onArea!(String(a.properties.id)); else s.onPick?.([Number(e.lngLat.lng.toFixed(6)), Number(e.lngLat.lat.toFixed(6))]); });
         timer = setTimeout(() => { if (!dead) setState((s) => (s === "ready" ? s : "off")); }, 12_000);
         m.on("load", () => {
@@ -88,13 +96,13 @@ export function MapView({ label, markers = [], lines = [], areas = [], className
     if (!pts.length) { m.jumpTo({ center, zoom }); return; }
     if (pts.length === 1) { m.easeTo({ center: pts[0], zoom: Math.max(m.getZoom(), 13), duration: motionOn() ? 500 : 0 }); return; }
     const b: LngLatBoundsLike = [[Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1]))], [Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))]];
-    m.fitBounds(b, { padding: { top: 64, bottom: 44, left: 48, right: 48 }, maxZoom: 14.5, duration: motionOn() && styled > 1 ? 500 : 0 });
+    m.fitBounds(b, { padding: { top: 64, bottom, left: 48, right: now.current.markers.some((x) => x.tag) ? Math.min(190, m.getContainer().clientWidth * 0.24) : 48 }, maxZoom: 14.5, duration: motionOn() && styled > 1 ? 500 : 0 });
   }, [key, state, styled, center[0], center[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={cn("relative isolate overflow-hidden bg-sunk", className)}>
       {state !== "ready" && <Paper {...{ markers, lines, areas }} off={state === "off"} onMarker={onMarker} />}
-      <div ref={box} dir="ltr" role="region" aria-label={label} className={cn("absolute! inset-0 size-full", state === "off" && "hidden", onPick && "cursor-crosshair")} />
+      <div ref={box} dir="ltr" role="region" aria-label={label} className={cn("absolute! inset-0 size-full transition-opacity duration-300", state === "loading" && "opacity-0", state === "off" && "hidden", onPick && "cursor-crosshair")} />
       {state === "off" && <p role="status" className="absolute inset-x-0 bottom-0 bg-surface/95 px-4 py-2.5 text-[.93rem]">{onPick ? t({ ar: "خريطة الشوارع غير متاحة الآن. اكتب العنوان بالتفصيل وسنستخدم مركز المدينة.", en: "The street map isn't available right now. Write the address in full and we'll use the city centre." }) : t({ ar: "خريطة الشوارع غير متاحة الآن. هذه المواقع بمقياسها الصحيح من دون شوارع.", en: "The street map isn't available right now. These are the same places, to scale, without the streets." })}</p>}
     </div>
   );
@@ -106,5 +114,5 @@ function Paper({ markers, lines, areas, off, onMarker }: { markers: MapMarker[];
     const k = Math.cos((pts[0]![1] * Math.PI) / 180), xs = pts.map((q) => q[0] * k), ys = pts.map((q) => q[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, span = Math.max(0.01, Math.max(...xs) - Math.min(...xs), (Math.max(...ys) - Math.min(...ys)) * 1.5);
     return (q: LngLat): [number, number] => [50 + ((q[0] * k - cx) / span) * 70, 50 - ((q[1] - cy) / span) * 70 * 1.5];
   }, [markers, lines, areas]);
-  return <div aria-hidden={!off} className={cn("ruled absolute inset-0", !off && "motion:animate-pulse")}>{p && <><svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">{areas.map((a) => <polygon key={a.id} points={a.ring.map((q) => p(q).join()).join(" ")} fill="var(--carbon)" fillOpacity={0.08 + (a.tone ?? 1) * 0.05} stroke="var(--carbon)" vectorEffect="non-scaling-stroke" />)}{lines.map((x) => <polyline key={x.id} points={x.path.map((q) => p(q).join()).join(" ")} fill="none" stroke={`var(${ROLE_LINE[x.role ?? "daffa"]})`} strokeWidth="4" strokeDasharray={x.dashed ? "7 5" : undefined} vectorEffect="non-scaling-stroke" />)}</svg>{markers.map((m) => { const [x, y] = p(m.at), c = "absolute -translate-x-1/2 -translate-y-full leading-none", st = { left: `${x}%`, top: `${y}%`, opacity: m.dim ? 0.45 : 1 }; return onMarker ? <button key={m.id} type="button" aria-label={m.label} title={m.label} onClick={() => onMarker(m.id)} className={c} style={st} dangerouslySetInnerHTML={{ __html: pinSvg(m.role) }} /> : <span key={m.id} role="img" aria-label={m.label} title={m.label} className={c} style={st} dangerouslySetInnerHTML={{ __html: pinSvg(m.role) }} />; })}</>}</div>;
+  return <div aria-hidden={!off} className={cn("ruled absolute inset-0", !off && "motion:animate-pulse")}>{p && <><svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">{areas.map((a) => <polygon key={a.id} points={a.ring.map((q) => p(q).join()).join(" ")} fill="var(--carbon)" fillOpacity={0.08 + (a.tone ?? 1) * 0.05} stroke="var(--carbon)" vectorEffect="non-scaling-stroke" />)}{lines.map((x) => <polyline key={x.id} points={x.path.map((q) => p(q).join()).join(" ")} fill="none" stroke={`var(${ROLE_LINE[x.role ?? "daffa"]})`} strokeWidth="4" strokeDasharray={x.dashed ? "7 5" : undefined} vectorEffect="non-scaling-stroke" />)}</svg>{markers.map((m) => { const [x, y] = p(m.at), c = "absolute -translate-x-1/2 -translate-y-full leading-none", st = { left: `${x}%`, top: `${y}%`, opacity: m.dim ? 0.45 : 1 }; return onMarker && off ? <button key={m.id} type="button" aria-label={m.label} title={m.label} onClick={() => onMarker(m.id)} className={c} style={st} dangerouslySetInnerHTML={{ __html: pinSvg(m.role) }} /> : <span key={m.id} role={off ? "img" : undefined} aria-label={off ? m.label : undefined} title={m.label} className={c} style={st} dangerouslySetInnerHTML={{ __html: pinSvg(m.role) }} />; })}</>}</div>;
 }

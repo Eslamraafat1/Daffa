@@ -1,3 +1,4 @@
+import { NATIONAL_ADDRESS_ERROR } from "@/contract";
 import { ApiFail, NetworkFail } from "./fail";
 import { say } from "./i18n";
 
@@ -41,6 +42,8 @@ const FIELD: Record<string, [ar: string, en: string]> = {
   phone: ["رقم الهاتف غير صحيح.", "The phone number isn't valid."],
   codMinor: ["المبلغ أعلى من الحد المسموح في بلدك.", "The cash amount is above your country's limit."],
   cityId: ["اختر مدينة نغطيها.", "Choose a city we cover."],
+  nationalAddress: [NATIONAL_ADDRESS_ERROR.ar, NATIONAL_ADDRESS_ERROR.en],
+  iban: ["رقم الآيبان غير صحيح. انسخه من تطبيق البنك.", "This IBAN isn't right. Copy it from your bank's app."],
   service: ["هذه الخدمة غير متاحة بهذه المركبة هنا.", "This service isn't available with this vehicle here."],
   orderCode: ["لم نجد شحنة لك بهذا الرمز.", "We couldn't find a parcel of yours with this code."],
 };

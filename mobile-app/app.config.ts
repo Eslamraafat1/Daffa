@@ -37,7 +37,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       NSPrivacyTrackingDomains: [],
       NSPrivacyCollectedDataTypes: [
         ["Name", true], ["EmailAddress", true], ["PhoneNumber", true], ["PhysicalAddress", true], ["PreciseLocation", true], ["PhotosorVideos", true],
-        ["CustomerSupport", true], ["UserID", true], ["DeviceID", true], ["OtherFinancialInfo", true], ["SensitiveInfo", true],
+        ["CustomerSupport", true], ["UserID", true], ["DeviceID", true], ["OtherFinancialInfo", true], ["PaymentInfo", true], ["SensitiveInfo", true],
       ].map(([type, linked]) => ({
         NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${type}`, NSPrivacyCollectedDataTypeLinked: linked as boolean, NSPrivacyCollectedDataTypeTracking: false,
         NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"],

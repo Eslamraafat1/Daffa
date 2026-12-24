@@ -6,7 +6,7 @@ import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Share, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { ACTIVE_DELIVERY, canTransition, FAIL_REASONS, FINAL_STATUSES, formatMoney, type OrderDTO, type OrderStatus } from "@/contract";
+import { ACTIVE_DELIVERY, canTransition, FAIL_REASONS, FINAL_STATUSES, formatMoney, NATIONAL_ADDRESS_ERROR, normalizeNationalAddress, type OrderDTO, type OrderStatus } from "@/contract";
 import { Status, Timeline, Waybill } from "@/features/waybill";
 import { api, fileSource } from "@/lib/api";
 import { trackUrl } from "@/lib/config";
@@ -16,6 +16,7 @@ import { feel } from "@/lib/feel";
 import { iso, useI18n, when } from "@/lib/i18n";
 import { queryClient } from "@/lib/query";
 import { RouteMap } from "@/map/map";
+import { Cell, Form } from "@/ui/form";
 import { Icon } from "@/ui/icon";
 import { Morph } from "@/ui/morph";
 import { Confirm, toast } from "@/ui/overlay";
@@ -35,11 +36,11 @@ export default function OrderPage() {
 }
 type Act = Extract<OrderStatus, "cancelled" | "rescheduled" | "returning" | "confirmed">;
 function Detail({ id }: { id: string }) {
-  const { t, lang, pick } = useI18n(), q = useOrder(id), o = q.order, [act, setAct] = useState<Act | null>(null), [key, setKey] = useState(() => randomUUID()), done = o?.status === "delivered", moving = !!o && ACTIVE_DELIVERY.includes(o.status), over = !!o && FINAL_STATUSES.includes(o.status);
-  const go = useMutation({ mutationFn: (to: Act) => api<OrderDTO>("POST", `/orders/${o!.id}/move`, { body: { to }, key }), onSettled: () => setKey(randomUUID()), onSuccess: (n) => { feel.ok(); setAct(null); queryClient.setQueryData(["order", id], n); for (const k of ["orders", "overview", "wallet"]) void queryClient.invalidateQueries({ queryKey: [k] }); void q.refetch(); toast({ cancelled: t("أُلغيت البوليصة", "Waybill cancelled"), rescheduled: t("سنعيد المحاولة", "We'll try again"), returning: t("الطرد في طريقه إليك", "The parcel is coming back to you"), confirmed: t("أُكّدت البوليصة", "Waybill confirmed") }[n.status as Act] ?? t("تم", "Done")); }, onError: (e) => { setAct(null); toast(errorText(e), true); void q.refetch(); } });
+  const { t, lang, pick } = useI18n(), q = useOrder(id), o = q.order, [act, setAct] = useState<Act | null>(null), [key, setKey] = useState(() => randomUUID()), [national, setNational] = useState(""), missing = o?.status === "draft" && o.country === "SA" && !o.nationalAddress && !normalizeNationalAddress(national), done = o?.status === "delivered", moving = !!o && ACTIVE_DELIVERY.includes(o.status), over = !!o && FINAL_STATUSES.includes(o.status);
+  const go = useMutation({ mutationFn: (to: Act) => api<OrderDTO>("POST", `/orders/${o!.id}/move`, { body: { to, ...(to === "confirmed" && national ? { nationalAddress: national } : {}) }, key }), onSettled: () => setKey(randomUUID()), onSuccess: (n) => { feel.ok(); setAct(null); queryClient.setQueryData(["order", id], n); for (const k of ["orders", "overview", "wallet"]) void queryClient.invalidateQueries({ queryKey: [k] }); void q.refetch(); toast({ cancelled: t("أُلغيت البوليصة", "Waybill cancelled"), rescheduled: t("سنعيد المحاولة", "We'll try again"), returning: t("الطرد في طريقه إليك", "The parcel is coming back to you"), confirmed: t("أُكّدت البوليصة", "Waybill confirmed") }[n.status as Act] ?? t("تم", "Done")); }, onError: (e) => { setAct(null); toast(errorText(e), true); void q.refetch(); } });
   const share = () => { if (o) { const link = trackUrl(o.code, lang); void Share.share({ message: t(`شحنتك من ${o.merchantName}. تابعها هنا: ${link}`, `Your parcel from ${o.merchantName}. Follow it here: ${link}`) }); } };
   const driver = o?.driverPosition, can = (s: Act) => !!o && canTransition(o.status, s);
-  const foot = !o ? null : o.status === "delivery_failed" ? <View style={{ flexDirection: "row", gap: 10 }}><Btn kind="line" icon="returns" label={t("أرجعه إليّ", "Send it back")} onPress={() => setAct("returning")} style={{ flex: 1 }} /><Btn icon="clock" label={t("أعد المحاولة", "Try again")} onPress={() => setAct("rescheduled")} style={{ flex: 1.2 }} /></View> : o.status === "draft" ? <Btn label={t("أكّد البوليصة", "Confirm the waybill")} onPress={() => setAct("confirmed")} /> : over ? null : <Btn icon="share" label={t("أرسل رابط التتبع", "Share the tracking link")} onPress={share} />;
+  const foot = !o ? null : o.status === "delivery_failed" ? <View style={{ flexDirection: "row", gap: 10 }}><Btn kind="line" icon="returns" label={t("أرجعه إليّ", "Send it back")} onPress={() => setAct("returning")} style={{ flex: 1 }} /><Btn icon="clock" label={t("أعد المحاولة", "Try again")} onPress={() => setAct("rescheduled")} style={{ flex: 1.2 }} /></View> : o.status === "draft" ? <Btn label={t("أكّد البوليصة", "Confirm the waybill")} disabled={missing} onPress={() => setAct("confirmed")} /> : over ? null : <Btn icon="share" label={t("أرسل رابط التتبع", "Share the tracking link")} onPress={share} />;
   return (
     <Screen title={o?.recipientName} right={o ? <IconBtn name="copy" label={t("انسخ رمز الشحنة", "Copy the parcel code")} onPress={() => { void Clipboard.setStringAsync(o.code); toast(t("نُسخ الرمز", "Code copied")); }} /> : undefined} pad={false} foot={foot} onRefresh={() => void q.refetch()} refreshing={q.isRefetching && !q.isPending}
       head={o ? <View style={{ gap: 3 }}><Status status={o.status} size={20} /><T>{o.status === "delivery_failed" && o.failReason ? `${pick(FAIL_REASONS[o.failReason])}. ` : ""}{o.driverName ? t(`السائق ${o.driverName}`, `Driver ${o.driverName}`) : t(`كُتبت ${when(o.createdAt, lang)}`, `Written ${when(o.createdAt, lang)}`)}</T></View> : undefined}>
@@ -47,6 +48,7 @@ function Detail({ id }: { id: string }) {
         {!over ? <View style={{ marginTop: 10 }}><RouteMap height={300} route={[o.pickup, ...(driver && moving ? [[driver.lng, driver.lat] as [number, number]] : []), o.dropoff]} pins={[{ id: "from", at: o.pickup, kind: "pickup", name: o.pickupLabel }, { id: "to", at: o.dropoff, kind: "dropoff", name: o.recipientName }, ...(driver && moving ? [{ id: "driver", at: [driver.lng, driver.lat] as [number, number], kind: "driver" as const, name: o.driverName ?? t("السائق", "Driver") }] : [])]} /></View> : null}
         <View style={{ padding: 20, gap: 20 }}>
           {done ? <Delivered o={o} /> : null}
+          {o.status === "draft" && o.country === "SA" && !o.nationalAddress ? <><Form><Cell label={t("العنوان الوطني المختصر للمستلم", "Recipient's short national address")} value={national} onChangeText={(v) => setNational(v.toUpperCase())} ltr print autoCapitalize="characters" autoCorrect={false} maxLength={12} placeholder="RHMA3184" /></Form>{missing ? <T kind="small">{pick(NATIONAL_ADDRESS_ERROR)}</T> : null}</> : null}
           {o.deliveryPin && !over ? <Pin code={o.deliveryPin} /> : null}
           <Morph id={o.id}><Waybill o={o} copy="pink">{<View style={{ paddingHorizontal: 14, paddingBottom: 14, paddingTop: 4, flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}><T kind="small" weight="mid">{t("أجرة الشحن", "Shipping fee")}</T><T weight="bold" size={18}>{iso(formatMoney(o.priceMinor, o.currency, lang))}</T></View>}</Waybill></Morph>
           {o.events?.length ? <Section title={t("رحلة الطرد", "The parcel's journey")}><Timeline events={o.events} /></Section> : null}

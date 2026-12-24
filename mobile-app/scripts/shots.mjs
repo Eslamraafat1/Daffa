@@ -5,7 +5,7 @@
  */
 import { chromium } from "playwright-core"; import sharp from "sharp"; import { mkdirSync } from "node:fs";
 const [, , out = "shot", ...rest] = process.argv, o = Object.fromEntries(rest.map((a) => { const [k, ...v] = a.replace(/^--/, "").split("="); return [k, v.join("=") || "1"]; }));
-const base = o.base ?? "http://localhost:8090", dir = o.dir ?? ".shots", list = (k, d) => (o[k] ?? d).split(","), issues = new Set(), shots = []; mkdirSync(dir, { recursive: true });
+const base = o.base ?? "http://localhost:8790", dir = o.dir ?? ".shots", list = (k, d) => (o[k] ?? d).split(","), issues = new Set(), shots = []; mkdirSync(dir, { recursive: true });
 export const USERS = { driver: "driver@demo.daffa.example", merchant: "merchant@demo.daffa.example", applicant: "applicant@demo.daffa.example" };
 const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
 let cookies;

@@ -26,7 +26,7 @@ function Box({ images, host, dark }: Props & { dark: boolean }) {
     kit.doors[0]!.rotation.y = -open * 2.05; kit.doors[1]!.rotation.y = open * 2.05; kit.shell.position.set(0, off * 3.4, -off * 1.2); kit.shell.rotation.x = -off * 0.35; kit.shell.visible = off < 0.995;
     kit.shell.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m) m.opacity = 1 - seg(off, 0.55, 1); });
     kit.plates.forEach((g, i) => { const d = i - hold, inZ = kit.D / 2 - 0.45 - i * 0.6, past = clamp(-d), ahead = Math.max(0, d); g.position.set(off * (ahead * 0.3 * dir - past * 1.1 * dir), off * (ahead * 0.25 - past * 1.9), inZ * (1 - off) + off * (1.35 - ahead * 0.78 + past * 0.9)); g.rotation.set(off * past * 0.7, 0, off * past * -0.25 * dir); const a = d < 0 ? 1 - seg(past, 0.35, 0.95) : 1; g.visible = a > 0.01; g.children.forEach((c) => { ((c as THREE.Mesh).material as THREE.Material).opacity = a; }); });
-    kit.root.rotation.set(0.24 - off * 0.12, (-0.56 + open * 0.14 + off * 0.17) * dir, 0); kit.root.position.set(low ? 0 : 0.95 * dir, low ? 0.72 : -0.02, 0);
+    kit.root.rotation.set(0.24 - off * 0.12, (-0.56 + open * 0.14 + off * 0.17) * dir, 0); kit.root.position.set(low ? 0 : (0.95 + (1 - off) * 0.62) * dir, low ? 0.72 : -0.02, 0);
     const cam = camera as THREE.PerspectiveCamera; cam.position.set(0, 0.35, low ? 8.4 - off * 0.9 : 6.9 - off * 1.15); cam.lookAt(0, 0, 0);
   });
   return null;

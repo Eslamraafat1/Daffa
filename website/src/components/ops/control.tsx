@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { STATUS_LABELS, type OrderDTO } from "@/contract";
 import { api, useAct, useApi } from "@/lib/api";
 import { cn, type L } from "@/lib/cn";
 import { useLiveEvent } from "@/lib/live";
 import { Link, useRouter } from "@/i18n/routing";
 import { Ago, Btn, Code, DataTable, Empty, fmtDate, Icon, Load, MapView, Mark, Money, PageHead, Panel, parcels, StatusMark, toast, useFilters, useL, VEHICLE_LABELS, type Col, type LngLat, type MapLine, type MapMarker } from "../portal";
-import { City, cleanName, COUNTRIES, CountryTabs, Demo, DISPATCH, failText, orderHref, ORDER_PATHS, Tel, useCan, useOpsMove } from "./common";
+import { City, cleanName, COUNTRIES, CountryTabs, Demo, DISPATCH, failText, orderHref, ORDER_PATHS, Tel, useCan, useOpsMove, Sep } from "./common";
 import type { Alert, Board, BoardDriver, BoardOrder } from "./types";
 
 export function Control() {
@@ -32,7 +32,7 @@ function Room({ b, c, pick }: { b: Board; c: string; pick: (c: string) => void }
     <>
       <ol className="mb-6 grid grid-cols-2 border-y-2 border-ink min-[480px]:grid-cols-4 xl:grid-cols-7">{cells.map((x, i) => <li key={x.k} className={cn("border-line max-xl:border-b xl:border-e xl:last:border-e-0", i % 2 === 0 && "max-[479px]:border-e", i % 4 !== 3 && "min-[480px]:max-xl:border-e", i === 6 && "max-[479px]:col-span-2")}><Link href={x.href} className="flex h-full items-baseline justify-between gap-2 px-3 py-2.5 hover:bg-surface xl:block"><span className={cn("print order-2 text-[2.1rem] leading-none xl:block xl:text-[2.6rem]", x.bad && Number(x.v) > 0 && "text-bad", !x.v && "text-muted")}><bdi dir="ltr">{x.v}</bdi></span><span className="text-[.95rem] leading-snug xl:mt-1 xl:block">{x.k}</span></Link></li>)}</ol>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
-        <div className="min-w-0 space-y-6"><LiveMap b={b} c={c} pick={pick} /><Waiting b={b} /></div>
+        <div className="min-w-0 space-y-6"><LiveMap key={c} b={b} c={c} pick={pick} /><Waiting b={b} /></div>
         <div className="min-w-0 space-y-6"><Decisions alerts={b.alerts} orders={b.orders} drivers={b.drivers} /><Wire b={b} /></div>
       </div>
     </>
@@ -49,7 +49,6 @@ export function pathOf(d: { lat: number | null; lng: number | null }, orders: Or
 function LiveMap({ b, c, pick }: { b: Board; c: string; pick: (c: string) => void }) {
   const { t } = useL(), [moved, setMoved] = useState<Record<string, LngLat>>({}), [sel, setSel] = useState<string | null>(null);
   useLiveEvent((m) => { if (m.type === "driver") setMoved((s) => ({ ...s, [m.driverId]: [m.lng, m.lat] })); });
-  useEffect(() => setSel(null), [c]);
   const drivers = useMemo(() => b.drivers.filter((d) => d.lat !== null && d.lng !== null && (d.online || d.active)).map((d) => ({ ...d, lng: moved[d.id]?.[0] ?? d.lng, lat: moved[d.id]?.[1] ?? d.lat })), [b.drivers, moved]);
   const driver = drivers.find((d) => d.id === sel), order = b.orders.find((o) => o.id === sel), theirs = useMemo(() => (driver ? b.orders.filter((o) => o.driverId === driver.id && o.status !== "delivery_failed") : []), [driver, b.orders]);
   // From far away seven cities are seven piles, so each country is one numbered marker until one is opened.
@@ -64,7 +63,7 @@ function LiveMap({ b, c, pick }: { b: Board; c: string; pick: (c: string) => voi
       <MapView label={t({ ar: "خريطة السائقين والشحنات", en: "Map of drivers and parcels" })} markers={markers} lines={lines} fitKey={`${c}|${driver?.id ?? ""}`} zoom={4} center={[44, 26]} onMarker={(id) => (c ? setSel(id === sel ? null : id) : pick(id))} className="h-[22rem] lg:h-[30rem]" />
       <div className="flex min-h-14 flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
         {driver ? <><span className="flex items-center gap-2 font-semibold"><Icon name={driver.vehicle ? VEHICLE_LABELS[driver.vehicle].icon : "user"} /><Link href={`/ops/drivers/${driver.id}`} className="hover:text-carbon">{cleanName(driver.name)}</Link><Demo on={driver.isDemo} /></span><Tel to={driver.phone} /><span>{t({ ar: "معه", en: "Carrying" })} <span className="print text-[1.25rem]"><bdi dir="ltr">{driver.active}/{driver.maxOrders}</bdi></span></span>{driver.cash.heldMinor > 0 && <span>{t({ ar: "نقد", en: "Cash" })} <Money minor={driver.cash.heldMinor} currency={driver.currency} /></span>}{driver.lastSeenAt && <span className="text-muted">{t({ ar: "آخر موقع", en: "Seen" })} <Ago at={driver.lastSeenAt} /></span>}<Btn kind="quiet" icon="close" className="ms-auto" onClick={() => setSel(null)}>{t({ ar: "كل السائقين", en: "Everyone" })}</Btn></>
-          : order ? <><Link href={orderHref(order)} className="hover:text-carbon"><Code>{order.code}</Code></Link><StatusMark status={order.status} /><span className="min-w-0 truncate">{order.merchantName}، <City o={order} /></span><Btn kind="quiet" icon="close" className="ms-auto" onClick={() => setSel(null)}>{t({ ar: "أغلق", en: "Close" })}</Btn></>
+          : order ? <><Link href={orderHref(order)} className="hover:text-carbon"><Code>{order.code}</Code></Link><StatusMark status={order.status} /><span className="min-w-0 truncate"><bdi>{order.merchantName}</bdi><Sep /><City o={order} /></span><Btn kind="quiet" icon="close" className="ms-auto" onClick={() => setSel(null)}>{t({ ar: "أغلق", en: "Close" })}</Btn></>
           : c ? <Legend /> : <span className="text-muted">{t({ ar: "اختر بلدًا لترى سائقيه وشحناته.", en: "Open a country to see its drivers and parcels." })}</span>}
       </div>
     </section>
@@ -77,11 +76,11 @@ function Decisions({ alerts, orders, drivers }: { alerts: Alert[]; orders: Board
   const { t } = useL(), can = useCan()(DISPATCH), move = useOpsMove((o) => toast(o.status === "returning" ? t({ ar: "ستعود إلى التاجر", en: "It's going back to the merchant" }) : t({ ar: "سيعيد السائق المحاولة", en: "The driver will try again" }))), rank = { failed: 0, silent: 1, cash: 2, waiting: 3, margin: 4 }, list = [...alerts].sort((a, b) => rank[a.kind] - rank[b.kind]), [more, setMore] = useState(false), shown = more ? list : list.slice(0, 6);
   return (
     <Panel flush title={t({ ar: "يحتاج قرارك", en: "Needs a decision" })} side={list.length > 0 && <span className="print text-[1.5rem] leading-none">{list.length}</span>}>
-      {!list.length ? <p className="flex items-center gap-3 px-5 py-6 text-muted"><Icon name="check" className="text-ok" />{t({ ar: "لا شيء عالق. كل شيء يسير وحده.", en: "Nothing is stuck. Everything is moving on its own." })}</p> : <ul>{shown.map((a) => {
+      {!list.length ? <p className="flex items-center gap-3 px-5 py-6 text-muted"><Icon name="check" className="size-5 text-ok" />{t({ ar: "لا شيء عالق. كل شيء يسير وحده.", en: "Nothing is stuck. Everything is moving on its own." })}</p> : <ul>{shown.map((a) => {
         const o = "orderId" in a ? orders.find((x) => x.id === a.orderId) : undefined, d = "driverId" in a ? drivers.find((x) => x.id === a.driverId) : undefined, busy = move.isPending && move.variables?.id === o?.id;
         return <li key={`${a.kind}${o?.id ?? d?.id}`} className="border-b border-line px-5 py-3 last:border-0">
           <div className="flex items-baseline justify-between gap-3"><Mark tone={a.kind === "failed" ? "bad" : "warn"}>{a.kind === "failed" ? t(failText(a.reason)) : a.kind === "waiting" ? t({ ar: "بلا سائق", en: "No driver" }) : a.kind === "margin" ? t({ ar: "هامش أقل من الحد", en: "Margin under the floor" }) : a.kind === "cash" ? t({ ar: "معه نقد كثير", en: "Holding a lot of cash" }) : t({ ar: "انقطع موقعه", en: "Location went silent" })}</Mark>{a.kind === "waiting" && o && <span className="text-[.93rem] text-muted"><Ago at={o.createdAt} /></span>}{(a.kind === "cash" || a.kind === "silent") && d && (a.kind === "cash" ? <Money minor={d.cash.heldMinor} currency={d.currency} className="font-semibold" /> : d.lastSeenAt && <span className="text-[.93rem] text-muted"><Ago at={d.lastSeenAt} /></span>)}</div>
-          {o ? <p className="mt-0.5 flex flex-wrap items-center gap-x-3"><Link href={orderHref(o)} className="hover:text-carbon"><Code>{o.code}</Code></Link><span className="text-[.95rem] text-muted">{o.merchantName}، <City o={o} />{o.driverName && ` · ${cleanName(o.driverName)}`}</span></p> : d && <p className="mt-0.5 flex flex-wrap items-center gap-x-3"><Link href={`/ops/drivers/${d.id}`} className="font-medium hover:text-carbon">{cleanName(d.name)}</Link><Tel to={d.phone} /></p>}
+          {o ? <p className="mt-0.5 flex flex-wrap items-center gap-x-3"><Link href={orderHref(o)} className="hover:text-carbon"><Code>{o.code}</Code></Link><span className="text-[.95rem] text-muted"><bdi>{o.merchantName}</bdi><Sep /><City o={o} />{o.driverName && ` · ${cleanName(o.driverName)}`}</span></p> : d && <p className="mt-0.5 flex flex-wrap items-center gap-x-3"><Link href={`/ops/drivers/${d.id}`} className="font-medium hover:text-carbon">{cleanName(d.name)}</Link><Tel to={d.phone} /></p>}
           {can && o && a.kind === "failed" && <div className="mt-2 flex flex-wrap gap-2"><Btn busy={busy && move.variables?.to === "rescheduled"} onClick={() => move.mutate({ id: o.id, to: "rescheduled" })}>{t({ ar: "أعد المحاولة", en: "Try again" })}</Btn><Btn kind="quiet" busy={busy && move.variables?.to === "returning"} onClick={() => move.mutate({ id: o.id, to: "returning" })}>{t({ ar: "أرجعها للتاجر", en: "Return to merchant" })}</Btn></div>}
           {can && o && a.kind === "waiting" && <Btn kind="quiet" className="-ms-3 mt-1 text-carbon" href={`/ops/dispatch?c=${o.country}&o=${o.id}`}>{t({ ar: "اختر لها سائقًا", en: "Choose a driver" })}</Btn>}
         </li>; })}</ul>}
@@ -93,7 +92,7 @@ function Waiting({ b }: { b: Board }) {
   const { t } = useL(), router = useRouter(), can = useCan()(DISPATCH), rows = useMemo(() => b.orders.filter((o) => ["confirmed", "offering"].includes(o.status)), [b.orders]);
   const offer = useAct<{ offered: string | null }, string>((id) => api("POST", `/ops/orders/${id}/offer`), { refresh: ORDER_PATHS, onDone: (r) => toast(r.offered ? t({ ar: "عُرضت على أفضل سائق، وأمامه 30 ثانية", en: "Offered to the best driver, who has 30 seconds" }) : t({ ar: "لا يوجد سائق مناسب الآن", en: "Nobody suitable right now" }), !r.offered) });
   const cols = useMemo<Col<BoardOrder>[]>(() => [
-    { id: "code", head: { ar: "الشحنة", en: "Order" }, cell: (o) => <div><Link href={orderHref(o)} className="hover:text-carbon"><Code>{o.code}</Code></Link><div className="text-[.9rem] text-muted sm:hidden">{o.merchantName}، <City o={o} /></div></div> },
+    { id: "code", head: { ar: "الشحنة", en: "Order" }, cell: (o) => <div><Link href={orderHref(o)} className="hover:text-carbon"><Code>{o.code}</Code></Link><div className="text-[.9rem] text-muted sm:hidden"><bdi>{o.merchantName}</bdi><Sep /><City o={o} /></div></div> },
     { id: "from", head: { ar: "من", en: "From" }, from: "sm", sort: (o) => o.merchantName, cell: (o) => <div>{o.merchantName}<div className="text-[.9rem] text-muted"><City o={o} /></div></div> },
     { id: "age", head: { ar: "أُنشئت", en: "Created" }, from: "md", sort: (o) => new Date(o.createdAt).getTime(), cell: (o) => <Ago at={o.createdAt} country={o.country} /> },
     { id: "cod", head: { ar: "التحصيل", en: "Collect" }, end: true, from: "sm", cell: (o) => (o.codMinor ? <Money minor={o.codMinor} currency={o.currency} /> : <span className="text-muted">—</span>) },

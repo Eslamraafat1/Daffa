@@ -11,7 +11,7 @@ import { Tap } from "@/ui/press";
 import { Empty, Screen, State } from "@/ui/screen";
 import { T } from "@/ui/text";
 import { Lead, Paper, useTheme } from "@/ui/theme";
-const ICON: Record<string, IconName> = { order: "parcel", offer: "route", payout: "cash", ticket: "chat", document: "doc", driver: "car" };
+const ICON: Record<string, IconName> = { order: "parcel", offer: "route", payout: "cash", payout_method: "shield", ticket: "chat", document: "doc", driver: "car" };
 export default function Inbox() {
   const { data: me } = useMe(); if (me === null) return <Redirect href="/" />;
   return <Lead copy={me?.role === "driver" ? "yellow" : "pink"}><List driver={me?.role === "driver"} home={me ? homeOf(me) : "/setup"} /></Lead>;
@@ -21,7 +21,7 @@ function List({ driver, home }: { driver: boolean; home: ReturnType<typeof homeO
   /* Opening the inbox is reading it. The marks stay on screen until the next visit. */
   useEffect(() => { if (unread && !sent.current) { sent.current = true; void api("POST", "/notifications/read").catch(() => undefined); } }, [unread]);
   useEffect(() => () => { if (sent.current) void queryClient.invalidateQueries({ queryKey: ["inbox"] }); }, []);
-  const open = (n: Notice) => { if (n.kind === "ticket") router.push("/support"); else if (n.kind === "offer") router.push("/driver"); else if (n.orderId) router.push(driver ? `/driver/stop/${n.orderId}` : `/order/${n.orderId}`); else if (n.kind === "payout") router.push(driver ? "/driver/earnings" : "/merchant/wallet"); else router.push(home); };
+  const open = (n: Notice) => { if (n.kind === "ticket") router.push("/support"); else if (n.kind === "offer") router.push("/driver"); else if (n.orderId) router.push(driver ? `/driver/stop/${n.orderId}` : `/order/${n.orderId}`); else if (n.kind === "payout_method") router.push("/payout"); else if (n.kind === "payout") router.push(driver ? "/driver/earnings" : "/merchant/wallet"); else router.push(home); };
   return (
     <Screen title={t("الإشعارات", "Notifications")} onRefresh={() => void q.refetch()} refreshing={q.isRefetching && !q.isPending}>
       <State q={q} empty={q.data?.items.length === 0 ? <Empty title={t("لا جديد", "Nothing new")} body={driver ? t("العروض والتحويلات وأخبار حسابك تظهر هنا.", "Offers, payouts and account news appear here.") : t("كل تغيّر في شحناتك وتحويلاتك يظهر هنا.", "Every change to your parcels and payouts appears here.")} /> : undefined}>

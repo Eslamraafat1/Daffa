@@ -5,7 +5,7 @@ import { SERVICES, VEHICLES, type PricingRuleInput } from "@/contract";
 import { api, useAct, useApi } from "@/lib/api";
 import { cn, type L } from "@/lib/cn";
 import { Ago, Btn, Confirm, Empty, Icon, Load, Money, num, PageHead, Panel, SERVICE_LABELS, toast, useFilters, useL, VEHICLE_LABELS } from "../portal";
-import { bpsPct, COUNTRIES, CountryTabs } from "./common";
+import { bpsPct, COUNTRIES, CountryTabs, Sep } from "./common";
 import type { MarginSum, OpsCountry, Preview, Pricing, Rule } from "./types";
 
 type Kind = "money" | "km" | "kg" | "pct";
@@ -40,7 +40,7 @@ function Matrix({ rules, chosen, pick, country }: { rules: Rule[]; chosen: strin
 }
 function Editor({ rule, country }: { rule: Rule; country: OpsCountry }) {
   const { t, l } = useL(), init = useMemo(() => draftOf(rule, country), [rule, country]), [d, setD] = useState(init), [ask, setAsk] = useState(false);
-  const values = useMemo(() => Object.fromEntries(KEYS.map(({ k, kind }) => [k, read(k, kind, d[k], country)])) as Record<keyof PricingRuleInput, number | null>, [d, country]), bad = KEYS.filter(({ k }) => values[k] === null), changed = KEYS.filter(({ k }) => values[k] !== rule[k]), body = bad.length ? null : (values as PricingRuleInput), sig = JSON.stringify(body);
+  const values = Object.fromEntries(KEYS.map(({ k, kind }) => [k, read(k, kind, d[k], country)])) as Record<keyof PricingRuleInput, number | null>, bad = KEYS.filter(({ k }) => values[k] === null), changed = KEYS.filter(({ k }) => values[k] !== rule[k]), body = bad.length ? null : (values as PricingRuleInput), sig = JSON.stringify(body);
   const [pv, setPv] = useState<Preview | null>(null), [failed, setFailed] = useState(false);
   useEffect(() => { if (sig === "null") return; let dead = false; const h = setTimeout(() => { api<Preview>("POST", `/ops/pricing/${rule.id}/preview`, { body: JSON.parse(sig) as PricingRuleInput }).then((r) => { if (!dead) { setPv(r); setFailed(false); } }, () => !dead && setFailed(true)); }, 350); return () => { dead = true; clearTimeout(h); }; }, [sig, rule.id]);
   const save = useAct<Rule, PricingRuleInput>((b) => api("PUT", `/ops/pricing/${rule.id}`, { body: b }), { refresh: ["/ops/pricing"], onDone: () => { setAsk(false); toast(t({ ar: "حُفظت القاعدة، وتسري على الشحنات الجديدة", en: "Saved. New orders use it from now on." })); } });
@@ -55,7 +55,7 @@ function Editor({ rule, country }: { rule: Rule; country: OpsCountry }) {
           <p className={cn("mt-5 border-t border-line pt-3", under && "font-medium text-warn")}>{under ? t({ ar: `أقل من الحد الأدنى ${bpsPct(pv.minMarginBps)}. ستظهر هذه الشحنات في التنبيهات.`, en: `Under the ${bpsPct(pv.minMarginBps)} floor. These orders will raise alerts.` }) : t({ ar: `الحد الأدنى للهامش ${bpsPct(pv.minMarginBps)}.`, en: `The margin floor is ${bpsPct(pv.minMarginBps)}.` })}{pv.after.belowMinimum > 0 && ` ${t({ ar: `شحنات تحت الحد: ${num(pv.after.belowMinimum)}.`, en: `Orders below it: ${num(pv.after.belowMinimum)}.` })}`}</p></>}
         <div className="mt-5 flex flex-wrap gap-2.5"><Btn type="submit" kind="primary" disabled={!body || !changed.length}>{t({ ar: "احفظ القاعدة", en: "Save the rule" })}</Btn>{changed.length > 0 && <Btn kind="quiet" onClick={() => setD(init)}>{t({ ar: "تراجع عن التعديل", en: "Undo changes" })}</Btn>}</div>
         <p className="mt-3 text-[.92rem] text-muted">{t({ ar: "آخر تعديل", en: "Last changed" })} <Ago at={rule.updatedAt} /></p></Panel></div></div>
-      <Confirm open={ask} onClose={() => setAsk(false)} onYes={() => body && save.mutate(body)} busy={save.isPending} title={t({ ar: "حفظ السعر الجديد؟", en: "Save the new price?" })} yes={t({ ar: "احفظ القاعدة", en: "Save the rule" })} body={<><p className="mb-3">{t(SERVICE_LABELS[rule.service])}، {t(VEHICLE_LABELS[rule.vehicle])}، {t(COUNTRIES[rule.countryCode]!)}</p><ul className="space-y-1.5">{changed.map(({ k, label, kind }) => <li key={k} className="flex flex-wrap justify-between gap-x-4"><span className="text-muted">{t(label)}</span><span>{show(kind, rule[k])} <span className="text-muted">{t({ ar: "يصبح", en: "becomes" })}</span> <b>{show(kind, values[k] ?? 0)}</b></span></li>)}</ul></>} />
+      <Confirm open={ask} onClose={() => setAsk(false)} onYes={() => body && save.mutate(body)} busy={save.isPending} title={t({ ar: "حفظ السعر الجديد؟", en: "Save the new price?" })} yes={t({ ar: "احفظ القاعدة", en: "Save the rule" })} body={<><p className="mb-3">{t(SERVICE_LABELS[rule.service])}<Sep />{t(VEHICLE_LABELS[rule.vehicle])}<Sep />{t(COUNTRIES[rule.countryCode]!)}</p><ul className="space-y-1.5">{changed.map(({ k, label, kind }) => <li key={k} className="flex flex-wrap justify-between gap-x-4"><span className="text-muted">{t(label)}</span><span>{show(kind, rule[k])} <span className="text-muted">{t({ ar: "يصبح", en: "becomes" })}</span> <b>{show(kind, values[k] ?? 0)}</b></span></li>)}</ul></>} />
     </form>
   );
 }

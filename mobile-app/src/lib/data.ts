@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { Currency, Me, OfferDTO, OrderDTO, OrderStatus, Page, PublicTracking } from "@/contract";
+import type { Currency, Me, OfferDTO, OrderDTO, OrderStatus, Page, PayoutMethodDTO, PublicTracking } from "@/contract";
 import type { CountryCode } from "@/contract/brand";
 import { useJobs } from "@/queue";
 import { overlay, overlayRoute, type Local, type RouteData } from "@/queue/outbox";
@@ -58,6 +58,7 @@ export const useAddresses = () => useQuery({ queryKey: ["addresses"], staleTime:
 /** An offer lasts 30 seconds, so an online driver without a live stream polls quickly. */
 export const useHome = () => { const fast = useFallbackPoll(4_000, 15_000); return useQuery({ queryKey: ["home"], queryFn: get<DriverHome>("/driver/home"), refetchInterval: (q) => (q.state.data?.online ? fast : 30_000) }); };
 export function useRoute(enabled = true) { const jobs = useJobs(), q = useQuery({ queryKey: ["route"], enabled, queryFn: get<RouteData>("/driver/route"), refetchInterval: useFallbackPoll(20_000) }); return { ...q, route: useMemo(() => (q.data ? overlayRoute(q.data, jobs) : undefined), [q.data, jobs]) }; }
+export const usePayoutMethod = () => useQuery({ queryKey: ["payout-method"], queryFn: get<PayoutMethodDTO>("/me/payout-method") });
 export const useCash = () => useQuery({ queryKey: ["cash"], queryFn: get<Cash>("/driver/cash") });
 export const useEarnings = () => useQuery({ queryKey: ["earnings"], queryFn: get<Earnings>("/driver/earnings") });
 

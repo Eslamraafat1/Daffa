@@ -1,7 +1,7 @@
 import { Fx } from "./fx";
 import { Link } from "@/i18n/routing";
 import { Icon } from "../ui/icons";
-/* eslint-disable @next/next/no-img-element -- captures are pre-sized WebP and stacked several deep; next/image would only add wrappers */
+ 
 /** Real screens of the built app, captured by mobile-app/scripts/shots.mjs. */
 export const SHOTS = { m: ["merchant-home", "new-order", "waybill", "wallet"], d: ["offer", "route", "proof"] } as const;
 export const ALT: Record<string, [string, string]> = { "merchant-home": ["الشاشة الرئيسية للتاجر", "Merchant home screen"], "new-order": ["شاشة إنشاء طلب", "New order screen"], waybill: ["بوليصة تُمزَّق للتأكيد", "Waybill torn to confirm"], wallet: ["محفظة التحصيل", "COD wallet"], offer: ["عرض طلب للسائق", "Job offer for a driver"], route: ["مسار اليوم", "Today's route"], proof: ["إثبات التسليم", "Proof of delivery"] };
@@ -15,7 +15,7 @@ export function Phones({ l }: { l: string }) {
       <div className="stage-pin still:py-24"><i data-field aria-hidden className="absolute inset-y-0 end-0 w-1/2 origin-right scale-x-0 bg-[#FFD43B] rtl:origin-left still:hidden" />
         <div className="relative mx-auto grid h-full max-w-[1600px] items-center px-[clamp(1.1rem,4vw,4rem)] max-lg:pt-20 lg:grid-cols-[1fr_auto_1fr] still:gap-10">
           <div data-side="m" className={text}><h2 className="display display-3">{ar ? "في جيب التاجر" : "In the merchant's pocket"}</h2><p className="mt-3 text-lg">{ar ? "طلب في أقل من دقيقة، وبوليصة تمزّقها بإصبعك لتؤكّدها." : "An order in under a minute, and a waybill you tear with a finger to confirm."}</p></div>
-          <div className="relative grid place-items-center [perspective:1500px] [transform-style:preserve-3d] max-lg:h-[68svh] max-lg:self-start still:h-auto still:grid-cols-2 still:gap-6"><Phone who="m" l={l} shots={SHOTS.m} className="motion:[grid-area:1/1] max-lg:!h-[min(56svh,34rem)]" /><Phone who="d" l={l} shots={SHOTS.d} className="motion:[grid-area:1/1] max-lg:!h-[min(56svh,34rem)]" /></div>
+          <div className="relative grid place-items-center [perspective:1500px] [transform-style:preserve-3d] max-lg:h-[68svh] max-lg:self-start max-lg:still:h-auto still:h-auto still:w-full still:grid-cols-2 still:gap-6"><Phone who="m" l={l} shots={SHOTS.m} className="motion:[grid-area:1/1] motion:max-lg:!h-[min(56svh,34rem)] still:max-lg:!h-auto still:max-lg:w-full still:max-lg:max-w-60" /><Phone who="d" l={l} shots={SHOTS.d} className="motion:[grid-area:1/1] motion:max-lg:!h-[min(56svh,34rem)] still:max-lg:!h-auto still:max-lg:w-full still:max-lg:max-w-60" /></div>
           <div data-side="d" className={`${text} lg:justify-self-end`}><h2 className="display display-3">{ar ? "وفي يد السائق" : "And in the driver's hand"}</h2><p className="mt-3 text-lg">{ar ? "أجر واضح قبل القبول، ومسار مرتّب، ويعمل حتى لو غابت الشبكة." : "Clear pay before accepting, a sorted route, and it keeps working when the signal drops."}</p><Link href="/app" className="btn mt-5 bg-[#11153A] text-white">{ar ? "شاهد التطبيق" : "See the app"}<Icon name="arrow" flip /></Link></div>
         </div></div>
     </Fx>

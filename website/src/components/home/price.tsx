@@ -33,7 +33,7 @@ export function Price({ countries, cities, first }: { countries: PriceCountry[];
           {" "}<button type="button" aria-pressed={cod} onClick={() => setCod(!cod)} className={cn(blank, "text-start")}>{cod ? (ar ? `ونحصّل ${m(nation.cod)}` : `collecting ${m(nation.cod)}`) : (ar ? "مدفوعة مسبقًا" : "already paid")}</button>{ar ? "." : "."}
         </p>
         <div className="mt-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <p aria-live="polite" aria-label={m(q.priceMinor)} className={cn("font-display text-[clamp(3.4rem,14.5vw,14rem)] font-extrabold leading-[1.05] transition-opacity", state === "wait" && "opacity-60")}><Rolling text={m(q.priceMinor)} /></p>
+          <p aria-live="polite" className={cn("font-display text-[clamp(3.4rem,14.5vw,14rem)] font-extrabold leading-[1.05] transition-opacity", state === "wait" && "opacity-60")}><span className="sr-only">{m(q.priceMinor)}</span><Rolling text={m(q.priceMinor)} /></p>
           <p className="max-w-[17rem] pb-5 text-muted">{state === "bad" ? <span className="font-semibold text-bad">{ar ? "تعذّر تحديث السعر. حرّك أي قيمة للمحاولة مجددًا." : "Couldn't refresh the price. Change any value to try again."}</span> : ar ? "شامل الضريبة. أسعار افتتاحية من محرّك التسعير نفسه الذي يحاسبك." : "Tax included. Opening prices, from the same engine that bills you."}</p>
         </div>
         <div className="mt-6 flex h-[clamp(5.5rem,11vw,9rem)] gap-1.5" role="img" aria-label={parts.map((p) => `${p.t} ${m(p.v)}`).join("، ")}>

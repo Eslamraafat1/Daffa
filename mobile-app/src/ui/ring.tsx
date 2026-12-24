@@ -10,7 +10,7 @@ import { useTheme } from "./theme";
 const AC = Animated.createAnimatedComponent(Circle);
 /** Time left to answer. The ring empties smoothly, the number counts, and the last five seconds are felt in the hand. */
 export function Ring({ endsAt, windowS, size = 148, onEnd }: { endsAt: string; windowS: number; size?: number; onEnd: () => void }) {
-  const { c } = useTheme(), { t } = useI18n(), r = size / 2 - 8, len = 2 * Math.PI * r, end = new Date(endsAt).getTime(), left = () => Math.max(0, Math.ceil((end - Date.now()) / 1000)), [s, setS] = useState(left), p = useSharedValue(Math.min(1, Math.max(0, (end - Date.now()) / (windowS * 1000))));
+  const { c } = useTheme(), { t } = useI18n(), r = size / 2 - 8, len = 2 * Math.PI * r, end = new Date(endsAt).getTime(), [s, setS] = useState(() => Math.max(0, Math.ceil((new Date(endsAt).getTime() - Date.now()) / 1000))), p = useSharedValue(1);
   useEffect(() => {
     const ms = Math.max(0, end - Date.now()); p.set(Math.min(1, ms / (windowS * 1000))); p.set(withTiming(0, { duration: ms, easing: Easing.linear }));
     let prev = -1; const i = setInterval(() => { const n = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (n === prev) return; prev = n; setS(n); if (n > 0 && n <= 5) feel.tear(); if (n === 0) { clearInterval(i); onEnd(); } }, 200);

@@ -1,5 +1,4 @@
 "use client";
-import { useCallback, useMemo } from "react";
 import { ORDER_STATUSES, SERVICES, STATUS_LABELS, type OrderDTO } from "@/contract";
 import { useApi, useApiPages } from "@/lib/api";
 import { useRouter } from "@/i18n/routing";
@@ -10,7 +9,7 @@ import type { DriverRow, MerchantRow } from "./types";
 
 const KEYS = ["status", "country", "service", "driverId", "merchantId", "from", "to", "q"] as const;
 export function Orders() {
-  const { t, l } = useL(), router = useRouter(), [f, setF] = useFilters(KEYS), pages = useApiPages<OrderDTO>("/orders", f), rows = useMemo(() => pages.data?.pages.flatMap((p) => p.items), [pages.data]), onQ = useCallback((q: string) => setF({ q }), [setF]), filtered = KEYS.some((k) => f[k]);
+  const { t, l } = useL(), router = useRouter(), [f, setF] = useFilters(KEYS), pages = useApiPages<OrderDTO>("/orders", f), rows = pages.data?.pages.flatMap((p) => p.items), onQ = (q: string) => setF({ q }), filtered = KEYS.some((k) => f[k]);
   const drivers = useApi<DriverRow[]>("/ops/drivers", { status: "approved", country: f.country }).data, merchants = useApi<MerchantRow[]>("/ops/merchants", { country: f.country }).data;
   const views: View[] = [{ id: "all", label: t({ ar: "الكل", en: "All" }), filters: {} }, { id: "open", label: t({ ar: "المفتوحة", en: "Open" }), filters: { status: "open" } }, { id: "wait", label: t({ ar: "بلا سائق", en: "No driver" }), filters: { status: "confirmed" } }, { id: "out", label: t({ ar: "خرجت للتسليم", en: "Out for delivery" }), filters: { status: "out_for_delivery" } }, { id: "failed", label: t({ ar: "تعذّر تسليمها", en: "Failed" }), filters: { status: "delivery_failed" } }, { id: "done", label: t({ ar: "سُلّمت", en: "Delivered" }), filters: { status: "delivered" } }];
   return (

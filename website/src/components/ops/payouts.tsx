@@ -14,7 +14,7 @@ const State = ({ p }: { p: PayoutRow }) => { const { t } = useL(); return <Mark 
 const partyHref = (party: Party, id: string) => `/ops/${party === "merchant" ? "merchants" : "drivers"}/${id}`;
 
 export function Payouts() {
-  const { t, l } = useL(), [f, setF] = useFilters(["party", "c"] as const), party: Party = f.party === "driver" ? "driver" : "merchant", q = useApi<{ due: Due[]; history: PayoutRow[] }>("/ops/payouts", { party }), [inv, setInv] = useState(false), [paying, setPaying] = useState<PayoutRow | null>(null), [kill, setKill] = useState<PayoutRow | null>(null), [ask, setAsk] = useState<Due | null>(null);
+  const { t } = useL(), [f, setF] = useFilters(["party", "c"] as const), party: Party = f.party === "driver" ? "driver" : "merchant", q = useApi<{ due: Due[]; history: PayoutRow[] }>("/ops/payouts", { party }), [inv, setInv] = useState(false), [paying, setPaying] = useState<PayoutRow | null>(null), [kill, setKill] = useState<PayoutRow | null>(null), [ask, setAsk] = useState<Due | null>(null);
   const cancel = useAct<unknown, string>((id) => api("POST", `/ops/payouts/${id}/cancel`), { refresh: PATHS, onDone: () => { setKill(null); toast(t({ ar: "أُلغي التحويل وعاد المبلغ إلى الرصيد", en: "Payout cancelled; the balance is ready again" })); } });
   const cols = useMemo<Col<PayoutRow>[]>(() => [
     { id: "name", head: party === "merchant" ? { ar: "التاجر", en: "Merchant" } : { ar: "السائق", en: "Driver" }, sort: (p) => p.name, cell: (p) => <div><Link href={partyHref(p.party, p.partyId)} className="font-medium hover:text-carbon">{cleanName(p.name)}</Link><div className="sm:hidden"><State p={p} /></div></div> },

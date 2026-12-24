@@ -13,7 +13,7 @@ for (const l of ["ar", "en"] as const) {
     });
     test(`${l}: contact letter is saved`, async ({ page }) => {
       await page.goto(`/${l}/contact`); await page.locator("main form button").click(); await expect(page.getByRole("alert").first()).toBeVisible();
-      await page.locator('[name="name"]').fill("Sara"); await page.locator('[name="email"]').fill("sara@example.com"); await page.locator('[name="message"]').fill("I would like to ship with you."); await page.locator("main form button").click(); await expect(page.getByRole("heading", { level: 2 }).filter({ hasText: l === "ar" ? "وصلتنا رسالتك" : "We've got your letter" })).toBeVisible();
+      await page.locator('[name="name"]').fill("Sara"); await page.locator('main [name="email"]').fill("sara@example.com"); await page.locator('[name="message"]').fill("I would like to ship with you."); await page.locator("main form button").click(); await expect(page.getByRole("heading", { level: 2 }).filter({ hasText: l === "ar" ? "وصلتنا رسالتك" : "We've got your letter" })).toBeVisible();
     });
     test(`${l}: theme and language switches keep the page`, async ({ page }) => {
       await page.goto(`/${l}/pricing`); const before = await page.locator("html").getAttribute("data-theme"); await page.locator("header [data-theme-switch]").first().click(); await expect(page.locator("html")).not.toHaveAttribute("data-theme", before ?? "light"); await page.reload(); await expect(page.locator("html")).not.toHaveAttribute("data-theme", before ?? "light");
@@ -29,7 +29,7 @@ for (const l of ["ar", "en"] as const) {
     });
     test(`${l}: driver application`, async ({ page }) => {
       const mail = `driver-${l}-${Date.now()}@example.com`; await page.goto(`/${l}/sign-up/driver`); await page.locator('[name="name"]').fill("Karim Adel"); await page.locator('[name="email"]').fill(mail); await page.locator('[name="password"]').fill("a-long-password-26"); await page.locator('form button[type="submit"]').click(); await page.waitForURL(`**/${l}/welcome/driver**`);
-      const r = await page.context().request.post("/api/v1/driver/apply", { headers: { origin: new URL(page.url()).origin }, data: { country: "EG", cityId: "cairo", phone: l === "ar" ? "01155501122" : "01155501133", nationalId: "29001011234567", vehicle: "car", plate: "س ص ع 123", capacityKg: 60, agreed: true } }); expect(r.ok(), await r.text()).toBeTruthy();
+      const r = await page.context().request.post("/api/v1/me/driver", { headers: { origin: new URL(page.url()).origin }, data: { country: "EG", cityId: "cairo", phone: l === "ar" ? "01155501122" : "01155501133", nationalId: "29001011234567", vehicle: "car", plate: "س ص ع 123", capacityKg: 60, agreed: true } }); expect(r.ok(), await r.text()).toBeTruthy();
     });
   });
 }
