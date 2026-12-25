@@ -15,13 +15,13 @@ export const LAYERS: { k: string; t: L; b: L }[] = [
 ];
 export function Container() {
   const l = useLocale(), ar = l === "ar", root = useRef<HTMLElement>(null), [cur, setCur] = useState(-1), src = LAYERS.map((x) => `/captures/ops-${x.k}-${l}.webp`), [props] = useState(() => ({ images: src, host: "container" }));
-  useEffect(() => { let raf = 0; const f = () => { raf = 0; const r = root.current!.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))); setCur(p < 0.16 ? -1 : Math.min(4, Math.round(Math.max(0, (p - 0.24) / 0.72) * 4 - 0.12))); }, on = () => { raf ||= requestAnimationFrame(f); }; f(); addEventListener("scroll", on, { passive: true }); return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); }; }, []);
+  useEffect(() => { let raf = 0; const f = () => { raf = 0; const r = root.current!.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))); setCur(p < (innerWidth < 900 ? 0.115 : 0.06) ? -1 : p < 0.17 ? -0.5 : Math.min(4, Math.round(Math.max(0, (p - 0.24) / 0.72) * 4 - 0.12))); }, on = () => { raf ||= requestAnimationFrame(f); }; f(); addEventListener("scroll", on, { passive: true }); return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); }; }, []);
   return (
     <section ref={root} id="container" aria-labelledby="con-h" className="stage bg-sunk" style={{ "--stage": "520svh" } as CSSProperties}>
       <div className="stage-pin still:py-24">
         <Gate load={load} props={props} className="absolute inset-0 still:hidden" />
         <div className="wrap relative flex h-full flex-col motion:pointer-events-none motion:pb-28 motion:pt-24 md:motion:justify-center md:motion:pb-0">
-          <h2 id="con-h" className={cn("display display-2 max-w-[9ch] motion:transition-[opacity,translate] motion:duration-500 motion:md:absolute", cur >= 0 && "motion:-translate-y-10 motion:opacity-0")}>{ar ? "افتحها، وانظر من يديرها" : "Open it. See who runs it."}</h2>
+          <h2 id="con-h" className={cn("display display-2 max-w-[9ch] motion:transition-[opacity,translate] motion:duration-500 motion:md:absolute", cur > -1 && "motion:-translate-y-10 motion:opacity-0")}>{ar ? "افتحها، وانظر من يديرها" : "Open it. See who runs it."}</h2>
           <ol className="motion:relative motion:mt-auto motion:grid motion:md:mt-0 still:mt-12 still:grid still:gap-x-12 still:gap-y-14 still:md:grid-cols-2">{LAYERS.map((x, i) => <li key={x.k} className={cn("max-w-[25rem] motion:[grid-area:1/1] motion:self-end motion:transition-[opacity,translate,visibility] motion:duration-500 motion:md:self-center still:max-w-none", i !== cur && "motion:invisible motion:opacity-0", i > cur ? "motion:translate-y-12" : i < cur && "motion:-translate-y-12")}>
             <img src={src[i]} alt={ar ? `شاشة ${x.t.ar} في لوحة التشغيل` : `${x.t.en} screen in the operations dashboard`} width={1440} height={900} loading="lazy" className="mb-5 w-full border-2 border-ink motion:hidden" /><h3 className="display display-2 text-carbon">{pick(l, x.t)}</h3><p className="mt-3 text-lg md:text-xl">{pick(l, x.b)}</p></li>)}</ol>
         </div>

@@ -40,7 +40,7 @@ export function Night({ countries }: { countries: NightCountry[] }) {
       </div>
       <div ref={beam} aria-hidden className={cn("pointer-events-none absolute inset-0 z-10 bg-[conic-gradient(from_calc(var(--a)-26deg)_at_var(--cx)_var(--cy),transparent_0deg,#ffe9a81f_9deg,#ffe9a833_26deg,#ffe9a81f_43deg,transparent_52deg)] transition-opacity duration-500", lit && "opacity-0")} />
       <div ref={dark} aria-hidden className={cn("night-dark pointer-events-none absolute inset-0 z-20 bg-[#04050F] transition-opacity duration-700", lit && "opacity-0")} />
-      <div ref={car} aria-hidden className="absolute bottom-10 left-1/2 z-30 -ml-9 w-[4.5rem] still:hidden"><svg viewBox="0 0 72 130"><rect x="4" y="3" width="64" height="124" rx="14" fill="#FFD43B" /><path d="M12 38c14-8 34-8 48 0l-5 18H17zM17 94h38l4 14c-14 6-32 6-46 0z" fill="#11153A" /><path d="M9 8h14v8H9zM49 8h14v8H49z" fill="#FFF7DC" /><path d="M10 116h12v6H10zM50 116h12v6H50z" fill="#FF8B93" /></svg></div>
+      <div ref={car} aria-hidden className="absolute bottom-10 start-[82%] z-30 -ms-9 md:start-1/2 w-[4.5rem] still:hidden"><svg viewBox="0 0 72 130"><rect x="4" y="3" width="64" height="124" rx="14" fill="#FFD43B" /><path d="M12 38c14-8 34-8 48 0l-5 18H17zM17 94h38l4 14c-14 6-32 6-46 0z" fill="#11153A" /><path d="M9 8h14v8H9zM49 8h14v8H49z" fill="#FFF7DC" /><path d="M10 116h12v6H10zM50 116h12v6H50z" fill="#FF8B93" /></svg></div>
       <button type="button" onClick={() => setLit(!lit)} aria-pressed={lit} className="btn absolute bottom-24 start-[clamp(1.1rem,4vw,4rem)] z-30 bg-[#EEF0FF] text-[#11153A] md:bottom-8 still:hidden"><Icon name={lit ? "moon" : "sun"} />{lit ? (ar ? "أطفئ الأنوار" : "Lights off") : (ar ? "أضئ الطريق كله" : "Light the whole road")}</button>
     </section>
   );

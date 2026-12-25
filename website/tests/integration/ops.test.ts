@@ -77,6 +77,13 @@ describe("ledger", () => {
     expect((await reverse(d.data.transactionId)).status).toBe(201); expect((await held())!.heldMinor).toBe(before); expect((await reverse(d.data.transactionId)).status).toBe(409); expect((await ledger("&kind=deposit")).items.find((t) => t.id === d.data.transactionId)!.reversed).toBe(true);
     expect((await api("POST", "/ops/cod/deposit", { cookie: finance, body: dep })).status).toBe(200);
   });
+  it("keeps the masked destination of a payout after the merchant changes account", async () => {
+    const db = await getDb(), set = (iban: string) => db.update(s.merchants).set({ payoutMethod: { kind: "bank", holderName: "Test", bankName: "NBE", iban } }).where(eq(s.merchants.id, mid));
+    const id = "pay_dest_test"; await db.insert(s.payouts).values({ id, party: "merchant", partyId: mid, currency: "EGP", amountMinor: 100, statement: { orderIds: [], codMinor: 100, feesMinor: 0 } });
+    await set("EG380019000500000000263180002"); expect((await api("POST", `/ops/payouts/${id}/paid`, { cookie: finance, body: { reference: "BANK-D" } })).status).toBe(200); await set("EG000000000000000000000009999");
+    const [row] = await db.select().from(s.payouts).where(eq(s.payouts.id, id)); expect(row!.statement.paidTo).toBe("NBE · EG38••••0002");
+    expect((await reverse((await ledger("&kind=payout")).items.find((t) => t.payoutId === id)!.id)).status).toBe(201);
+  });
   it("puts a reversed payout back on the merchant's balance", async () => {
     const o = await deliver(80_000), c = (await held())!.collections.find((x) => x.code === o.code)!; const d = await api<{ transactionId: string }>("POST", "/ops/cod/deposit", { cookie: finance, body: { driverId: did, collectionIds: [c.id], countedMinor: c.amountMinor } });
     const ready = async () => (await api<{ due: { partyId: string; amountMinor: number }[] }>("GET", "/ops/payouts?party=merchant", { cookie: finance })).data.due.find((x) => x.partyId === mid)?.amountMinor ?? 0, was = await ready(); expect(was).toBeGreaterThan(0);

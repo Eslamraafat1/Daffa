@@ -93,7 +93,7 @@ export function useAct<T = { ok: true }, V = void>(run: (v: V) => Promise<T>, o:
 export type City = { id: string; nameAr: string; nameEn: string; lat: number; lng: number };
 export type Country = { code: string; nameAr: string; nameEn: string; currency: Currency; taxBps: number; timezone: string; dialCode: string; codLimitMinor: number; cities: City[] };
 export type Address = { id: string; label: string; contactName: string; phone: string; cityId: string; line: string; lat: number; lng: number; isDefault: boolean; createdAt: string };
-export type Payout = { id: string; currency: Currency; amountMinor: number; status: "pending" | "paid" | "failed"; method: string; reference: string | null; statement: { orderIds: string[]; codMinor: number; feesMinor: number }; paidAt: string | null; createdAt: string };
+export type Payout = { id: string; currency: Currency; amountMinor: number; status: "pending" | "paid" | "failed"; method: string; reference: string | null; statement: { orderIds: string[]; codMinor: number; feesMinor: number; paidTo?: string }; paidAt: string | null; createdAt: string };
 export type LedgerLine = { id: string; amountMinor: number; currency: Currency; at: string; kind: string; memo: string | null; orderId: string | null };
 export type Wallet = { currency: Currency; netMinor: number; withDriversMinor: number; pendingPayoutMinor: number; readyMinor: number; payouts: Payout[]; lines: LedgerLine[] };
 export type Overview = { byStatus: Partial<Record<OrderDTO["status"], number>>; last24h: number; wallet: Pick<Wallet, "currency" | "netMinor" | "readyMinor" | "withDriversMinor"> };

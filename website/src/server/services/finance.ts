@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
-import type { Currency } from "@/contract";
+import type { Currency, PayoutMethod } from "@/contract";
 import { assertBalanced, deliveryEntries, depositEntries, payoutEntries, reversalEntries, type AccountKind, type Entry } from "@/engines/ledger";
 import { getDb } from "../db/client";
 import * as s from "../db/schema";
@@ -92,6 +92,8 @@ export async function createPayout(actor: Actor, party: "merchant" | "driver", p
     return row!;
   });
 }
+/** Kept with the payout, so the history still shows where money went after someone changes their account. The full number is never copied. */
+const paidTo = (m: PayoutMethod | null | undefined) => (m ? [m.bankName, m.kind === "bank" ? `${m.iban.slice(0, 4)}••••${m.iban.slice(-4)}` : `${m.phone.slice(0, 3)}••••${m.phone.slice(-3)}`].filter(Boolean).join(" · ") : undefined);
 export async function markPayoutPaid(actor: Actor, payoutId: string, reference: string) {
   const db = await getDb();
   const row = await db.transaction(async (tx) => {
@@ -100,7 +102,8 @@ export async function markPayoutPaid(actor: Actor, payoutId: string, reference: 
     if (p.status !== "pending") throw conflict("payout_closed", "This payout is already closed");
     await postTransaction(tx, { kind: "payout", currency: p.currency, entries: payoutEntries(p.party, p.partyId, p.amountMinor), key: `payout:${p.id}`, payoutId: p.id, by: actor.userId, memo: reference });
     if (p.statement.orderIds.length) await tx.update(s.codCollections).set({ status: "settled", settledAt: new Date() }).where(and(inArray(s.codCollections.orderId, p.statement.orderIds), eq(s.codCollections.status, "deposited")));
-    const [u] = await tx.update(s.payouts).set({ status: "paid", paidAt: new Date(), reference }).where(eq(s.payouts.id, p.id)).returning();
+    const who = p.party === "merchant" ? s.merchants : s.drivers, [to] = await tx.select({ method: who.payoutMethod }).from(who).where(eq(who.id, p.partyId));
+    const [u] = await tx.update(s.payouts).set({ status: "paid", paidAt: new Date(), reference, statement: { ...p.statement, paidTo: paidTo(to?.method) } }).where(eq(s.payouts.id, p.id)).returning();
     await audit(tx, actor, "payout.paid", "payout", p.id, p, u);
     return u!;
   });

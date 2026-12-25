@@ -8,7 +8,8 @@ for (const l of ["ar", "en"] as const) {
     for (const p of KEY) test(`${l}${p || "/"} is accessible and fits a small phone`, async ({ page }) => {
       const err = watch(page); await page.emulateMedia({ reducedMotion: "reduce" }); await page.setViewportSize({ width: 360, height: 780 }); await page.goto(`/${l}${p}`);
       await expect(page.locator("h1")).toHaveCount(1); expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-      for (const theme of ["light", "dark"]) { await page.emulateMedia({ colorScheme: theme as "light" | "dark" }); await page.waitForTimeout(150); const r = await new AxeBuilder({ page }).exclude(".maplibregl-map").analyze(); expect(r.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => `${theme} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]); }
+      // The footer skips rendering while it is off screen and keeps its old colours until it is drawn, so draw it before measuring.
+      for (const theme of ["light", "dark"]) { await page.emulateMedia({ colorScheme: theme as "light" | "dark" }); await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })); await page.waitForTimeout(300); const r = await new AxeBuilder({ page }).exclude(".maplibregl-map").analyze(); expect(r.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => `${theme} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]); }
       expect(err).toEqual([]);
     });
     test(`${l}: contact letter is saved`, async ({ page }) => {
