@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { useLocale } from "next-intl";
 import type { Quote, QuoteInput } from "@/contract/schemas";
 import { formatMoney } from "@/contract/money";
@@ -27,13 +26,13 @@ export function Receipt({ countries, first }: { countries: RCountry[]; first: Qu
         <label className={cn("block font-semibold", S.k === "return" && "opacity-50")}><span className="flex items-baseline justify-between">{ar ? "تحصيل من المستلم" : "Cash to collect"}<b className="text-xl tabular-nums">{cod && S.k !== "return" ? m(cod) : ar ? "بلا تحصيل" : "None"}</b></span><input type="range" disabled={S.k === "return"} min={0} max={c.max} step={c.cod / 10} value={cod} onChange={(e) => on(setCod)(+e.target.value)} className={rng} /></label>
       </form>
       <div className="lg:sticky lg:top-24"><div aria-hidden className="relative z-10 h-14 rounded-t-[6px] bg-[#11153A] dark:bg-[#1A2047]"><i className={cn("absolute end-5 top-5 size-3 rounded-full", st === "bad" ? "bg-[#FF8B93]" : st === "wait" ? "bg-[#FFD43B]" : "bg-[#5FD6A2]")} /><i className="absolute inset-x-[4%] bottom-0 h-2.5 bg-[#070919]" /></div>
-        <div className="mx-[4%] overflow-hidden"><motion.div key={run} initial={run ? { y: "-88%" } : false} animate={{ y: 0 }} transition={{ duration: 0.75, ease: [0.3, 0.1, 0.3, 1] }} className="perf-b bg-white px-[clamp(1.2rem,3vw,2.2rem)] pb-12 pt-7 text-[#11153A]" aria-live="polite">
+        <div className="mx-[4%] overflow-hidden"><div key={run} className={cn(run > 0 && "motion:animate-[print_.75s_cubic-bezier(.3,.1,.3,1)]", "perf-b bg-white px-[clamp(1.2rem,3vw,2.2rem)] pb-12 pt-7 text-[#11153A]")} aria-live="polite">
           <div className="flex items-baseline justify-between border-b-2 border-dashed border-current/40 pb-3"><b className="font-display text-xl">{ar ? "إيصال تقديري" : "Price slip"}</b><span className="text-sm">{pick(l, S.t)}، {pick(l, V.t)}</span></div>
-          <dl className="py-2 text-lg"><AnimatePresence initial={false}>{q.lines.map((x) => <motion.div key={x.key} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex justify-between gap-6 py-2"><dt>{pick(l, LINE[x.key])}</dt><dd className="font-semibold tabular-nums">{m(x.minor)}</dd></motion.div>)}</AnimatePresence></dl>
+          <dl className="py-2 text-lg">{q.lines.map((x) => <div key={x.key} className="flex justify-between gap-6 py-2"><dt>{pick(l, LINE[x.key])}</dt><dd className="font-semibold tabular-nums">{m(x.minor)}</dd></div>)}</dl>
           <div className="flex items-baseline justify-between border-t-2 border-current pt-4"><b className="font-display text-xl">{ar ? "تدفع" : "You pay"}</b><b className="font-display text-[clamp(2rem,4.4vw,3.4rem)] font-extrabold leading-tight">{m(q.priceMinor)}</b></div>
           {S.k !== "return" && cod > 0 && <p className="mt-2 flex justify-between font-semibold text-[#0B6B46]"><span>{ar ? "يعود إليك من التحصيل" : "Comes back to you"}</span><span className="tabular-nums">{m(cod - q.priceMinor)}</span></p>}
           <p className="mt-5 text-sm">{st === "bad" ? (ar ? "تعذّر الاتصال بمحرّك التسعير. حرّك أي قيمة لنحاول مجددًا." : "Couldn't reach the pricing engine. Change any value to retry.") : (ar ? `منها ${m(q.driverPayoutMinor)} للسائق، و${m(q.marginMinor)} لدفّة.` : `Of this, ${m(q.driverPayoutMinor)} goes to the driver and ${m(q.marginMinor)} to Daffa.`)}</p><Bars seed={`${q.priceMinor}${cc}${sv}`} className="mt-5 h-12 w-full" />
-        </motion.div></div></div>
+        </div></div></div>
     </div>
   );
 }

@@ -22,3 +22,7 @@
 - **React Compiler lint rules are off:** the project doesn't use the compiler, and the 3D scenes change their objects on every frame by design.
 - **On phones the hero's 3D city starts at the first touch or scroll:** the still picture shows the same view, so the page opens fast and nobody spends battery or data on a scene they don't look at.
 - **Lighthouse starts from a page on the same site:** the `Cross-Origin-Opener-Policy` header makes Chrome swap processes when it leaves a blank page, and Lighthouse then can't find the start of the navigation. We kept the security header and changed how we measure.
+- **Messages are compiled at build time** (next-intl `precompile`), so the message parser never reaches the browser. If someone adds placeholders such as `{name}` to `src/messages`, they still work.
+- **The price receipt animates with CSS, not Motion:** it saved about 37 KB of script on the pricing page.
+- **A paid payout keeps a masked copy of its destination,** so the history stays true after an account changes. The full number isn't copied, to avoid a second place where it could leak.
+- **Accessibility tests scroll to the footer first:** it isn't drawn while off screen, and the browser reports its old theme colours until it is.
