@@ -44,7 +44,7 @@ npm run web:build
 npm run web:serve
 ```
 
-يفتح التطبيق في المتصفح على <http://localhost:8090>. لتجربته على هاتف حقيقي تحتاج نسخة معاينة، وخطواتها في القسم 8.
+يفتح التطبيق في المتصفح على <http://localhost:8790>. لتجربته على هاتف حقيقي تحتاج نسخة معاينة، وخطواتها في القسم 8.
 
 ## 3. حسابات التجربة
 
@@ -168,7 +168,7 @@ docker compose exec -T db pg_dump -U daffa -Fc daffa > daffa-$(date +%F).dump
 شغّله يوميًا، واحفظ النسخة خارج الخادم، ومعها وحدة التخزين `uploads` إن لم تستخدم S3. جرّب الاستعادة قبل الإطلاق وكل ثلاثة أشهر:
 
 ```bash
-docker compose exec -T db pg_restore -U daffa -d daffa --clean --if-exists < daffa-2026-12-24.dump
+docker compose exec -T db pg_restore -U daffa -d daffa --clean --if-exists < daffa-YYYY-MM-DD.dump
 ```
 
 مع Postgres المُدار، فعّل النسخ اليومي من لوحة المزوّد.
@@ -204,7 +204,14 @@ npm run contract:check
 
 ## 10. ما لم يُختبر على الخدمة الحقيقية
 
-كُتبت هذه الوصلات بحسب توثيق مزوّديها، ولم تُجرَّب لأنها تحتاج حساباتك: Twilio، وWhatsApp، وResend، وإشعارات Expo، وتخزين S3، وPaymob، وTap، وOSRM، ومولّدات الصور. جرّب كل واحدة في وضع الاختبار قبل الإطلاق. ولم تُجرَّب ملفات Docker ولا Postgres على خادم حقيقي، لأن جهاز البناء لا يحتويهما. ولم يُبنَ التطبيق كنسخة iPhone أو Android، ولم يُشغَّل على هاتف.
+كُتبت هذه الوصلات بحسب توثيق مزوّديها، ولم تُجرَّب لأنها تحتاج حساباتك: Twilio، وWhatsApp، وResend، وإشعارات Expo، وتخزين S3، وPaymob، وTap، وOSRM، ومولّدات الصور. جرّب كل واحدة في وضع الاختبار قبل الإطلاق. ولم تُجرَّب ملفات Docker ولا Postgres على خادم حقيقي، لأن جهاز البناء لا يحتويهما. ولم يُبنَ التطبيق كنسخة iPhone أو Android، ولم يُشغَّل على هاتف. لذلك جرّب على هاتف حقيقي قبل الرفع: الإشعارات، والموقع في الخلفية، والكاميرا ومسح الباركود، وقارئ الشاشة، وتبديل اللغة.
+
+## 11. حدود معروفة
+
+- **سرعة الصفحة على الهاتف:** قسناها بأداة Lighthouse على جهاز بطيء ومشغول. إمكانية الوصول وأفضل الممارسات وتحسين البحث 100 في الصفحات الأربع باللغتين. أما الأداء فلم يثبت فوق هدف 90 في ثلاث جولات: الرئيسية 66 إلى 83، والأسعار 77 إلى 96، والتجّار 80 إلى 100، والمقال 75 إلى 84. السبب مدة انشغال المعالج عند الفتح، فالمحتوى الرئيسي ظهر خلال ثانيتين في كل القياسات عدا واحدًا (3.3 ثانية). أعد القياس على نطاقك الحقيقي: `node scripts/lighthouse.mjs https://example.com ar`.
+- **المناطق:** أُعدّت مناطق التسعير لأول مدينتين في كل دولة. أضف الباقي من صفحة المناطق.
+- **أرقام حسابات التحويل** محفوظة في قاعدة البيانات بلا تشفير إضافي. لا يراها كاملة إلا صاحبها والمالية والمدير. فعّل تشفير القرص عند مزوّد القاعدة، واحمِ النسخ الاحتياطية.
+- **السائقون التجريبيون** يخرجون من الوردية بعد 20 دقيقة بلا إشارة موقع. شغّل `npm run simulate` ليعودوا.
 
 ---
 
@@ -256,7 +263,7 @@ npm run web:build
 npm run web:serve
 ```
 
-The app opens in your browser at <http://localhost:8090>. To try it on a real phone you need a preview build (section 8).
+The app opens in your browser at <http://localhost:8790>. To try it on a real phone you need a preview build (section 8).
 
 ## 3. Demo accounts
 
@@ -378,7 +385,7 @@ docker compose exec -T db pg_dump -U daffa -Fc daffa > daffa-$(date +%F).dump
 Run it daily and keep the copy off the server, along with the `uploads` volume if you don't use S3. Test a restore before launch and every three months:
 
 ```bash
-docker compose exec -T db pg_restore -U daffa -d daffa --clean --if-exists < daffa-2026-12-24.dump
+docker compose exec -T db pg_restore -U daffa -d daffa --clean --if-exists < daffa-YYYY-MM-DD.dump
 ```
 
 With managed Postgres, turn on daily backups in your provider's dashboard.
@@ -414,4 +421,11 @@ The end-to-end tests use Google Chrome on your computer and a separate database.
 
 ## 10. Not tested against the live service
 
-These connections follow each provider's documentation but were never run, because they need your accounts: Twilio, WhatsApp, Resend, Expo notifications, S3 storage, Paymob, Tap, OSRM and the image generators. Try each in test mode before launch. The Docker files and Postgres weren't run on a real server, because the build computer has neither. The app wasn't built for iPhone or Android, or run on a phone.
+These connections follow each provider's documentation but were never run, because they need your accounts: Twilio, WhatsApp, Resend, Expo notifications, S3 storage, Paymob, Tap, OSRM and the image generators. Try each in test mode before launch. The Docker files and Postgres weren't run on a real server, because the build computer has neither. The app wasn't built for iPhone or Android, or run on a phone. Before uploading it, try these on a real phone: notifications, background location, camera and barcode scanning, the screen reader, and switching language.
+
+## 11. Known limits
+
+- **Page speed on phones:** we measured with Lighthouse on a slow, busy computer. Accessibility, best practices and SEO scored 100 on all four pages in both languages. Performance didn't hold the target of 90 across three rounds: home 66 to 83, pricing 77 to 96, merchants 80 to 100, article 75 to 84. The cause is how long the processor is busy while the page opens. The main content appeared within 2 seconds in every run but one (3.3 seconds). Measure again on your real domain: `node scripts/lighthouse.mjs https://example.com en`.
+- **Zones:** pricing zones are set up for the first two cities in each country. Add the rest on the zones page.
+- **Payout account numbers** are stored in the database without extra encryption. Only the owner, finance and admins see them in full. Turn on disk encryption with your database provider and protect your backups.
+- **Demo drivers** go off shift after 20 minutes without a location signal. Run `npm run simulate` to bring them back.
