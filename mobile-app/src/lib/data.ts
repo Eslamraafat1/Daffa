@@ -53,7 +53,8 @@ export function useTracking(code: string) { const poll = useFallbackPoll(10_000,
 export const useOverview = () => useQuery({ queryKey: ["overview"], refetchInterval: useFallbackPoll(20_000), queryFn: get<Overview>("/merchant/overview") });
 export const useWallet = () => useQuery({ queryKey: ["wallet"], queryFn: get<Wallet>("/merchant/wallet") });
 export const useInvoices = () => useQuery({ queryKey: ["invoices"], queryFn: get<Invoice[]>("/merchant/invoices") });
-export const useAddresses = () => useQuery({ queryKey: ["addresses"], staleTime: 60_000, queryFn: get<Address[]>("/addresses") });
+/** An empty list is always checked again: an old one would keep asking a new store for an address it has just saved. */
+export const useAddresses = () => useQuery({ queryKey: ["addresses"], staleTime: (q) => ((q.state.data as Address[] | undefined)?.length ? 60_000 : 0), queryFn: get<Address[]>("/addresses") });
 
 /** An offer lasts 30 seconds, so an online driver without a live stream polls quickly. */
 export const useHome = () => { const fast = useFallbackPoll(4_000, 15_000); return useQuery({ queryKey: ["home"], queryFn: get<DriverHome>("/driver/home"), refetchInterval: (q) => (q.state.data?.online ? fast : 30_000) }); };

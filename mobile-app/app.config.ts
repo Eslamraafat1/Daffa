@@ -57,6 +57,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // Location stays while-in-use: the shift runs in a visible foreground service, so background access is never requested.
     blockedPermissions: ["android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.RECORD_AUDIO", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.READ_MEDIA_IMAGES", "android.permission.READ_MEDIA_VIDEO", "android.permission.SYSTEM_ALERT_WINDOW"],
     intentFilters: [{ action: "VIEW", autoVerify: true, category: ["BROWSABLE", "DEFAULT"], data: ["/ar/track", "/en/track"].map((pathPrefix) => ({ scheme: "https", host: brand.domain, pathPrefix })) }],
+    // A backup restored on another phone would bring back queued deliveries that belong to this one.
+    allowBackup: false,
     predictiveBackGestureEnabled: true,
     ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
   },

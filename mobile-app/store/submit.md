@@ -6,6 +6,8 @@ What is here: the listing text (`listing.json`), questionnaire answers (`answers
 
 They are real captures of this app with the seeded demo data, taken from its **web build** in a browser at the stores' pixel sizes. They were not taken on a phone. System bars are therefore absent, and maps, camera and fonts may differ slightly from a device. Before you submit, install the preview build and compare; if a screen looks different, retake it on the device. Apple requires screenshots to show the app in use.
 
+In the English set the demo driver, store, address and recipients were given English names through the API while the pictures were taken; `shoot.mjs` puts the Arabic names back.
+
 To retake them from the web build: start the website with demo data, run `npm run web:build`, `npm run web:serve`, then `node store/shoot.mjs`.
 
 ## You need

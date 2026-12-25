@@ -7,7 +7,7 @@
 import http from "node:http"; import { createReadStream, existsSync, statSync } from "node:fs"; import path from "node:path";
 const PORT = Number(process.env.PORT ?? 8790), API = new URL(process.env.API_URL ?? "http://localhost:3000"), METRO = new URL("http://localhost:8081"), dist = process.argv.includes("--dist");
 const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".ttf": "font/ttf", ".wasm": "application/wasm" };
-const pass = (req, res, to, headers = {}) => { const up = http.request({ host: to.hostname, port: to.port, path: req.url, method: req.method, headers: { ...req.headers, host: to.host, ...headers } }, (r) => { res.writeHead(r.statusCode ?? 502, r.headers); r.pipe(res); }); up.on("error", () => { res.writeHead(502); res.end(); }); res.on("close", () => up.destroy()); req.pipe(up); };
+const pass = (req, res, to, headers = {}) => { const up = http.request({ host: to.hostname, port: to.port, path: req.url, method: req.method, headers: { ...req.headers, host: to.host, ...headers } }, (r) => { res.writeHead(r.statusCode ?? 502, r.headers); r.on("error", () => res.destroy()); r.pipe(res); }); up.on("error", () => { if (res.headersSent) res.destroy(); else res.writeHead(502).end(); }); res.on("close", () => up.destroy()); req.pipe(up); };
 http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (p.startsWith("/api/")) return pass(req, res, API, req.headers.origin ? { origin: API.origin } : {});

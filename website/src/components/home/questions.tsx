@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { FAQ } from "@/content/home";
 import { Link } from "@/i18n/routing";
 import { pick } from "@/lib/cn";
@@ -6,7 +7,7 @@ const TINT = ["bg-surface", "bg-pink text-on-copy", "bg-surface", "bg-surface", 
 export function Questions({ l }: { l: string }) {
   const ar = l === "ar";
   return (
-    <section id="questions" aria-labelledby="faq-h" className="bg-bg py-[clamp(5rem,10vw,9rem)]">
+    <section id="questions" aria-labelledby="faq-h" style={{ "--tall-s": "2130px", "--tall-l": "1370px" } as CSSProperties} className="skip-off bg-bg py-[clamp(5rem,10vw,9rem)]">
       <div className="wrap">
         <h2 id="faq-h" className="display display-2">{ar ? "بريدك، مفتوح" : "Your post, opened"}</h2>
         <div className="mt-12 columns-1 gap-8 md:columns-2 lg:gap-12">

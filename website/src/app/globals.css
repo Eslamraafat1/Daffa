@@ -73,6 +73,9 @@ bdi, .ltr { direction:ltr; unicode-bidi:isolate; }
   @media (min-width:768px) { .hero-wash { background:linear-gradient(to left,color-mix(in srgb,var(--bg) 97%,transparent) 26%,color-mix(in srgb,var(--bg) 78%,transparent) 44%,transparent 66%); } [dir=ltr] .hero-wash { background:linear-gradient(to right,color-mix(in srgb,var(--bg) 97%,transparent) 26%,color-mix(in srgb,var(--bg) 78%,transparent) 44%,transparent 66%); } }
   /* Scroll stages: tall only when motion is on, set before first paint, so nothing ever shifts. */
   .stage-pin { position:relative; }
+  /* The end of the page is laid out only when it comes near. The heights are close estimates, so the scrollbar stays honest. */
+  .skip-off { content-visibility:auto; contain-intrinsic-size:auto 100vw auto var(--tall-s); } @media (min-width:768px) { .skip-off { contain-intrinsic-size:auto 100vw auto var(--tall-l); } } @media print { .skip-off { content-visibility:visible; } }
+  html[data-motion=on] .stage [data-box] { visibility:hidden; }
   html[data-motion=on] .stage { height:var(--stage,300svh); }
   /* A stage is always exactly one screen tall, so the browser can skip laying out the ones that are off screen without anything moving. */
   html[data-motion=on] .stage-pin { position:sticky; top:0; height:100svh; overflow:clip; content-visibility:auto; contain-intrinsic-size:100vw 100svh; }

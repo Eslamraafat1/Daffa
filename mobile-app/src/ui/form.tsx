@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { createContext, use, useRef, useState, type ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps, type TextStyle } from "react-native";
 import { isArabic, useI18n } from "@/lib/i18n";
 import { feel } from "@/lib/feel";
@@ -8,13 +8,15 @@ import { useTheme } from "./theme";
 
 /** A printed form: boxes share their borders, like the cells of a paper waybill. */
 export function Form({ children }: { children: ReactNode }) { const { c } = useTheme(); return <View style={[st.form, { borderColor: c.line, backgroundColor: c.surface }]}>{children}</View>; }
-export function Cells({ children }: { children: ReactNode }) { return <View style={{ flexDirection: "row" }}>{children}</View>; }
+/** Cells share a row by weight. A cell on its own line keeps its natural height, so an error under it is never cut. */
+export const InRow = createContext(false);
+export function Cells({ children }: { children: ReactNode }) { return <InRow value><View style={{ flexDirection: "row" }}>{children}</View></InRow>; }
 
 type CellProps = Omit<TextInputProps, "style"> & { label: string; error?: string | null; ltr?: boolean; grow?: number; after?: ReactNode; print?: boolean };
 export function Cell({ label, error, ltr, grow = 1, after, print, ...p }: CellProps) {
-  const { c } = useTheme(), { rtl } = useI18n(), [on, setOn] = useState(false), ref = useRef<TextInputInstance>(null), v = p.value ?? "", ar = isArabic(v) || (!v && rtl && !ltr);
+  const row = use(InRow), { c } = useTheme(), { rtl } = useI18n(), [on, setOn] = useState(false), ref = useRef<TextInputInstance>(null), v = p.value ?? "", ar = isArabic(v) || (!v && rtl && !ltr);
   return (
-    <Pressable accessible={false} onPress={() => ref.current?.focus()} style={[st.cell, { flexGrow: grow, flexBasis: 0, borderColor: c.line, backgroundColor: on ? c.sunk : "transparent" }]}>
+    <Pressable accessible={false} onPress={() => ref.current?.focus()} style={[st.cell, row && { flexGrow: grow, flexBasis: 0 }, { borderColor: c.line, backgroundColor: on ? c.sunk : "transparent" }]}>
       <T kind="label" tone={error ? "bad" : on ? "carbon" : "inkMuted"}>{label}</T>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
         <TextInput ref={ref} accessibilityLabel={label} aria-invalid={!!error} placeholderTextColor={`${c.inkMuted}99`} selectionColor={c.carbon} maxFontSizeMultiplier={1.6} {...p}

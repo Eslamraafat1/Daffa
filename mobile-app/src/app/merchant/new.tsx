@@ -24,6 +24,7 @@ import { Icon } from "@/ui/icon";
 import { Btn, Tap } from "@/ui/press";
 import { Empty, goBack, Screen, State } from "@/ui/screen";
 import { Stamp } from "@/ui/stamp";
+import { Amount } from "@/ui/amount";
 import { TearStub } from "@/ui/tear";
 import { Print, T } from "@/ui/text";
 import { Paper, useTheme } from "@/ui/theme";
@@ -59,7 +60,7 @@ function Write({ d, sender, addresses, cityId, city, country, currency, ready, c
   return (
     <Screen title={t("بوليصة جديدة", "New waybill")} close foot={
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-        <View style={{ flex: 1 }} accessibilityLiveRegion="polite"><T kind="label">{t("سعر الشحن شامل الضريبة", "Shipping, tax included")}</T><T kind="title" size={25} style={{ opacity: price.isFetching ? 0.55 : 1 }}>{price.data ? iso(formatMoney(price.data.priceMinor, price.data.currency, lang)) : "—"}</T></View>
+        <View style={{ flex: 1 }} accessibilityLiveRegion="polite"><T kind="label">{t("سعر الشحن شامل الضريبة", "Shipping, tax included")}</T><Amount kind="title" size={25} style={{ opacity: price.isFetching ? 0.55 : 1 }}>{price.data ? iso(formatMoney(price.data.priceMinor, price.data.currency, lang)) : "—"}</Amount></View>
         <Btn label={t("اطبع البوليصة", "Print the waybill")} disabled={!price.data} onPress={next} />
       </View>}>
       <Form>
@@ -99,7 +100,7 @@ function Printed({ d, r, price, cities, back, onMade }: { d: Draft; r: Ready; pr
       {send.error ? <View style={{ borderWidth: 2, borderColor: c.bad, borderRadius: 3, padding: 14, gap: 8, backgroundColor: c.surface }}><T weight="bold" tone="bad" accessibilityLiveRegion="assertive">{errorText(send.error)}</T>{send.error instanceof ApiFail && send.error.status === 422 ? <Btn small kind="line" label={t("عدّل البوليصة", "Edit the waybill")} onPress={back} /> : null}</View> : null}
       <PrintOut><Waybill copy="pink" o={{ recipientName: d.recipientName, recipientPhone: d.recipientPhone, cityAr: city?.nameAr ?? "", cityEn: city?.nameEn ?? "", addressLine: d.addressLine, landmark: d.landmark || null, nationalAddress: normalizeNationalAddress(d.nationalAddress), pickupLabel: r.sender.label, pickupLine: r.sender.line, contents: d.contents, weightG: r.weightG, codMinor: r.codMinor, currency: price.currency, service: d.service, distanceM: price.distanceM, notes: d.notes || null }}>
         <TearStub key={tries} busy={send.isPending} onTear={() => send.mutate()} label={t("اسحب لتقطع البوليصة وتؤكد", "Drag to tear it off and confirm")} tapLabel={t("أو اضغط هنا للتأكيد", "Or press here to confirm")}>
-          <View><View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}><T weight="mid">{t("تدفع للشحن", "You pay for shipping")}</T><T kind="title" size={30}>{iso(formatMoney(price.priceMinor, price.currency, lang))}</T></View>
+          <View><View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}><T weight="mid">{t("تدفع للشحن", "You pay for shipping")}</T><View style={{ flex: 1 }}><Amount kind="title" size={30} end>{iso(formatMoney(price.priceMinor, price.currency, lang))}</Amount></View></View>
             <T kind="small" style={{ marginTop: 2 }}>{price.lines.filter((l) => l.minor > 0).map((l) => `${pick(LINES[l.key])} ${iso(formatMoney(l.minor, price.currency, lang, { symbol: false }))}`).join(lang === "ar" ? "، " : ", ")}</T></View>
         </TearStub>
       </Waybill></PrintOut>

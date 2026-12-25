@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { codeFrom } from "@/lib/code";
 import { lastDays } from "@/lib/days";
 import { iso } from "@/lib/bidi";
+import { fitSize } from "@/lib/fit";
 import { sseParser } from "@/lib/sse";
 import { toPoint, trim, type Point } from "@/location/points";
 import { boundsOf, distance, foldPath, plot, sliceLine, type LngLat } from "@/map/line";
@@ -15,6 +16,10 @@ describe("codeFrom", () => {
 describe("iso", () => {
   it("lays Arabic amounts out from the right, with the sign on the number", () => { expect(iso("366 ج.م")).toBe("\u2067366 ج.م\u2069"); expect(iso("1.5 كجم")).toBe("\u20671.5 كجم\u2069"); expect(iso("\u221212.50 ج.م")).toBe("\u2067\u2066\u221212.50\u2069 ج.م\u2069"); });
   it("keeps codes, phones and Latin prices left to right", () => { for (const s of ["+201001000002", "DF2345ABCDEF", "EGP 366"]) expect(iso(s)).toBe(`\u2066${s}\u2069`); });
+});
+describe("fitSize", () => {
+  it("keeps a short sum large and shrinks a long one", () => { expect(fitSize("EGP 8", 46, 350)).toBe(46); const s = fitSize("EGP 1,248.50", 50, 190); expect(s).toBeLessThan(30); expect(s).toBeGreaterThan(20); });
+  it("leaves room for a larger text setting", () => { expect(fitSize("OMR 12.345", 50, 190, 1.35)).toBeLessThan(fitSize("OMR 12.345", 50, 190)); });
 });
 describe("lastDays", () => {
   it("fills quiet days, oldest first", () => { const d = lastDays([{ day: "2026-03-01", count: 2, earnedMinor: 900 }], 3, new Date("2026-03-02T10:00:00Z")); expect(d.map((x) => [x.day, x.earnedMinor])).toEqual([["2026-02-28", 0], ["2026-03-01", 900], ["2026-03-02", 0]]); });

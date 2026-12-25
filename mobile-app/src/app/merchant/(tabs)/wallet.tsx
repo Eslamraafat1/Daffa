@@ -17,6 +17,7 @@ import { Cell, Form } from "@/ui/form";
 import { Drawer, toast } from "@/ui/overlay";
 import { Btn } from "@/ui/press";
 import { Empty, Screen, Section, State } from "@/ui/screen";
+import { Amount } from "@/ui/amount";
 import { Print, T } from "@/ui/text";
 import { Paper, useTheme } from "@/ui/theme";
 
@@ -24,7 +25,7 @@ export default function WalletScreen() {
   const { t, lang } = useI18n(), { c } = useTheme(), q = useWallet(), bills = useInvoices(), payout = usePayoutMethod(), { data: me } = useMe(), w = q.data, owes = !!w && w.readyMinor < 0, [pay, setPay] = useState(false), sum = (n: number) => iso(formatMoney(n, w!.currency, lang));
   return (
     <Screen tab title={t("محفظتك", "Your wallet")} onRefresh={() => { void q.refetch(); void bills.refetch(); }} refreshing={q.isRefetching && !q.isPending} head={w ? <View style={{ gap: 12 }}>
-      <View><T weight="mid" tone="inkMuted">{owes ? t("مستحق عليك لدفّة", "You owe Daffa") : t("جاهز للتحويل إليك", "Ready to transfer to you")}</T><T kind="hero" size={46}>{sum(Math.abs(w.readyMinor))}</T></View>
+      <View><T weight="mid" tone="inkMuted">{owes ? t("مستحق عليك لدفّة", "You owe Daffa") : t("جاهز للتحويل إليك", "Ready to transfer to you")}</T><Amount size={46}>{sum(Math.abs(w.readyMinor))}</Amount></View>
       <View style={{ flexDirection: "row", gap: 24, borderTopWidth: 1.5, borderColor: c.onCopy, paddingTop: 10 }}><View style={{ flex: 1 }}><T kind="label">{t("مع السائقين الآن", "With drivers now")}</T><T weight="bold" size={18}>{sum(w.withDriversMinor)}</T></View><View style={{ flex: 1 }}><T kind="label">{t("تحويل في الطريق", "Transfer on its way")}</T><T weight="bold" size={18}>{sum(w.pendingPayoutMinor)}</T></View></View>
     </View> : undefined}>
       <State q={q}>{w ? <>

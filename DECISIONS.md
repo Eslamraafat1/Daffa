@@ -20,3 +20,5 @@
 - **Maps print country names only for the seven countries served,** so coverage reads at a glance. City names stay as OpenStreetMap gives them.
 - **Erasing a website message is an admin action** (`DELETE /api/v1/ops/leads/:id`), because the privacy policy promises removal on request. The audit log keeps that it happened, not what was erased.
 - **React Compiler lint rules are off:** the project doesn't use the compiler, and the 3D scenes change their objects on every frame by design.
+- **On phones the hero's 3D city starts at the first touch or scroll:** the still picture shows the same view, so the page opens fast and nobody spends battery or data on a scene they don't look at.
+- **Lighthouse starts from a page on the same site:** the `Cross-Origin-Opener-Policy` header makes Chrome swap processes when it leaves a blank page, and Lighthouse then can't find the start of the navigation. We kept the security header and changed how we measure.

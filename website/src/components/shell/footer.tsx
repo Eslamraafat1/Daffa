@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { brand, isSet } from "@/config/brand";
 import { LEGAL, NAV } from "@/config/nav";
@@ -9,7 +10,7 @@ import { FooterControls, Newsletter } from "./footer-client";
 export async function Footer({ locale: l }: { locale: string }) {
   const t = await getTranslations("news"), col = "space-y-1.5 [&_a]:inline-block [&_a]:py-1 hover:[&_a]:underline [&_a]:underline-offset-4", c = brand.contact, socials = Object.entries(brand.social).filter(([, v]) => isSet(v)) as [string, string][];
   return (
-    <footer className="relative overflow-clip bg-sunk pt-20">
+    <footer style={{ "--tall-s": "1620px", "--tall-l": "1040px" } as CSSProperties} className="skip-off relative overflow-clip bg-sunk pt-20">
       <div className="wrap grid gap-12 pb-14 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div><h2 className="font-display text-2xl font-bold leading-snug">{t("title")}</h2><Newsletter /></div>
         <nav aria-label={l === "ar" ? "الصفحات" : "Pages"}><ul className={col}>{NAV.map((n) => <li key={n.href}><Link href={n.href}>{pick(l, n.label)}</Link></li>)}</ul></nav>

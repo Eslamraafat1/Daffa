@@ -10,6 +10,7 @@ import { Icon, type IconName } from "@/ui/icon";
 import { remember } from "@/ui/morph";
 import { TearLine } from "@/ui/perf";
 import { Tap } from "@/ui/press";
+import { Amount } from "@/ui/amount";
 import { Print, T } from "@/ui/text";
 import { Field, Paper, useTheme, type Colors, type Copy } from "@/ui/theme";
 
@@ -34,7 +35,7 @@ export function OrderStub({ o, href, showStatus = true }: { o: Local<OrderDTO>; 
             {showStatus ? <Status status={o.status} unsynced={o.unsynced} /> : null}
           </View>
           <View style={[st.tear, { borderColor: c.line }]}><View style={[st.hole, { top: -8, backgroundColor: c.bg }]} /><View style={[st.hole, { bottom: -8, backgroundColor: c.bg }]} /></View>
-          <View style={st.end}><Print size={17} numberOfLines={1}>{o.code.slice(-5)}</Print><T size={15} weight="bold" center numberOfLines={1} adjustsFontSizeToFit>{money ? iso(formatMoney(o.codMinor, o.currency, lang)) : t("مدفوع", "Prepaid")}</T><T kind="label" center>{money ? t("تحصيل", "Collect") : ""}</T></View>
+          <View style={st.end}><Print size={17} numberOfLines={1}>{o.code.slice(-5)}</Print><Amount kind="body" size={15} weight="bold" center>{money ? iso(formatMoney(o.codMinor, o.currency, lang)) : t("مدفوع", "Prepaid")}</Amount><T kind="label" center>{money ? t("تحصيل", "Collect") : ""}</T></View>
         </Paper>
       </Tap>
     </View>

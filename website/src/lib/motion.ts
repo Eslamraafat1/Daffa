@@ -13,7 +13,7 @@ export function useScene<T extends HTMLElement>(setup: (k: GsapKit, el: T) => vo
   const ref = useRef<T>(null), fn = useRef(setup);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    let ctx: { revert: () => void } | undefined, extra: void | (() => void), dead = false, near = false;
+    let ctx: { revert: () => void } | undefined, extra: void | (() => void), dead = false, near = false, sleep: (() => void) | undefined;
     const stop = () => { extra?.(); extra = undefined; ctx?.revert(); ctx = undefined; };
     const start = async () => {
       if (!near || ctx || !motionOn()) return;
@@ -21,11 +21,11 @@ export function useScene<T extends HTMLElement>(setup: (k: GsapKit, el: T) => vo
       if (dead || ctx || !motionOn()) return;
       ctx = k.gsap.context(() => { extra = fn.current(k, el); }, el);
     };
-    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { near = true; io.disconnect(); void start(); } }, { rootMargin: opts.margin ?? "900px 0px" });
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { near = true; io.disconnect(); sleep = whenAwake(() => void start()); } }, { rootMargin: opts.margin ?? "900px 0px" });
     io.observe(el);
     const sync = () => (motionOn() ? void start() : stop());
     window.addEventListener("daffa:motion", sync);
-    return () => { dead = true; io.disconnect(); window.removeEventListener("daffa:motion", sync); stop(); };
+    return () => { dead = true; sleep?.(); io.disconnect(); window.removeEventListener("daffa:motion", sync); stop(); };
   }, [opts.margin]);
   return ref;
 }
@@ -36,7 +36,7 @@ export function canWebgl(): boolean {
   if (n.connection?.saveData || /2g/.test(n.connection?.effectiveType ?? "") || (n.deviceMemory ?? 8) < 4 || (n.hardwareConcurrency ?? 8) < 4) return false;
   try { const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); gl?.getExtension("WEBGL_lose_context")?.loseContext(); return !!gl; } catch { return false; }
 }
-/** On a phone the 3D waits for the first touch, scroll or key: the still picture is the same view, and nobody pays battery or data for a scene they never look at. */
+/** On a phone the 3D and the choreography wait for the first touch, scroll or key: the still picture is the same view, and nobody pays battery or data for a scene they never look at. */
 export const whenAwake = (fn: () => void) => {
   if (!matchMedia("(hover:none)").matches || scrollY > 8) { fn(); return () => {}; }
   const ev = ["pointerdown", "touchstart", "scroll", "keydown"], off = () => ev.forEach((e) => removeEventListener(e, go)), go = () => { off(); fn(); };

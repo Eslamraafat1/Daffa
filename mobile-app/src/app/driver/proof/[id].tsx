@@ -19,6 +19,7 @@ import { Btn } from "@/ui/press";
 import { Screen } from "@/ui/screen";
 import { SignaturePad } from "@/ui/signature";
 import { Stamp } from "@/ui/stamp";
+import { Amount } from "@/ui/amount";
 import { T } from "@/ui/text";
 import { Field, Paper, useTheme } from "@/ui/theme";
 
@@ -38,7 +39,7 @@ export default function Proof() {
     const e = jobById(r.id)?.error; await discardJob(r.id); feel.no(); setCode(""); setError(errorText(new ApiFail(422, e?.code ?? "invalid", "", e?.fields)));
   }
   return (
-    <Screen scroll title={t("سلّم الطرد", "Hand over the parcel")} head={<View><T kind="title">{o.recipientName}</T>{cod ? <View style={{ marginTop: 4 }}><T weight="mid" tone="inkMuted">{t("خذ منه أولًا", "Take first")}</T><T kind="hero" size={44}>{iso(formatMoney(o.codMinor, o.currency, lang))}</T></View> : <T weight="mid">{t("مدفوع مسبقًا، لا تحصّل شيئًا", "Prepaid, collect nothing")}</T>}</View>}
+    <Screen scroll title={t("سلّم الطرد", "Hand over the parcel")} head={<View><T kind="title">{o.recipientName}</T>{cod ? <View style={{ marginTop: 4 }}><T weight="mid" tone="inkMuted">{t("خذ منه أولًا", "Take first")}</T><Amount size={44}>{iso(formatMoney(o.codMinor, o.currency, lang))}</Amount></View> : <T weight="mid">{t("مدفوع مسبقًا، لا تحصّل شيئًا", "Prepaid, collect nothing")}</T>}</View>}
       foot={<>{error ? <T tone="bad" weight="bold" accessibilityLiveRegion="assertive">{error}</T> : null}<Btn icon="check" label={t("اختم التسليم", "Stamp it delivered")} busy={busy} disabled={!ready} onPress={() => void submit()} /></>}>
       {cod ? <Paper style={{ paddingHorizontal: 14, borderWidth: 2, borderColor: cash ? c.ok : c.ink }}><Tick checked={cash} onChange={setCash} label={t(`قبضت ${iso(formatMoney(o.codMinor, o.currency, lang))} كاملة`, `I have the full ${formatMoney(o.codMinor, o.currency, lang)}`)} /></Paper> : null}
       <Edges value={way} onChange={(v) => { setWay(v); setError(null); }} options={[{ value: "code", label: t("رمز", "Code") }, { value: "photo", label: t("صورة", "Photo") }, { value: "signature", label: t("توقيع", "Signature") }]} />
@@ -58,7 +59,7 @@ function Delivered({ pay, queued }: { pay: string | null; queued: boolean }) {
     <Field copy="yellow" style={{ flex: 1, paddingTop: at.top + 20, paddingBottom: at.bottom + 18, paddingHorizontal: 24 }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", gap: 34 }}>
         <Stamp text={t("تم التسليم", "Delivered")} size={46} delay={220} onHit={feel.ok} />
-        {pay ? <View><T center weight="mid" tone="inkMuted">{t("أُضيف إلى أرباحك", "Added to your earnings")}</T><T kind="hero" size={44} center>{pay}</T></View> : null}
+        {pay ? <View><T center weight="mid" tone="inkMuted">{t("أُضيف إلى أرباحك", "Added to your earnings")}</T><Amount size={44} center>{pay}</Amount></View> : null}
         {queued ? <T center weight="mid">{t("محفوظ على هاتفك. نرسله بالترتيب حين تعود الإشارة.", "Saved on your phone. It will be sent in order when the signal is back.")}</T> : null}
       </ScrollView>
       <View style={{ gap: 8 }}>{next ? <Btn label={t(`المحطة التالية: ${next.kind === "pickup" ? next.order.pickupLabel : next.order.recipientName}`, `Next stop: ${next.kind === "pickup" ? next.order.pickupLabel : next.order.recipientName}`)} onPress={() => router.dismissTo(`/driver/stop/${next.order.id}`)} /> : null}<Btn kind={next ? "bare" : "main"} label={t("ارجع إلى المسار", "Back to the route")} onPress={() => router.dismissTo("/driver/route")} /></View>

@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { formatMoney, type Currency } from "@/contract/money";
@@ -24,7 +25,7 @@ export function Night({ countries }: { countries: NightCountry[] }) {
   }, []);
   const week = c.pay * per * days, m = (v: number) => formatMoney(Math.round(v / 100) * 100, c.cur, ar ? "ar" : "en"), range = "h-11 w-full cursor-pointer accent-[#FFD95A]";
   return (
-    <section ref={root} id="drivers" aria-labelledby="night-h" className="on-carbon relative isolate overflow-clip bg-[#0B0E24] pb-56 pt-[clamp(6rem,10vw,9rem)] text-[#EEF0FF] md:min-h-[100svh]">
+    <section ref={root} id="drivers" aria-labelledby="night-h" style={{ "--tall-s": "1390px", "--tall-l": "1000px" } as CSSProperties} className="skip-off on-carbon relative isolate overflow-clip bg-[#0B0E24] pb-56 pt-[clamp(6rem,10vw,9rem)] text-[#EEF0FF] md:min-h-[100svh]">
       <div className="wrap grid gap-x-16 gap-y-12 lg:grid-cols-[1.15fr_1fr]">
         <div><h2 id="night-h" className="display display-1 text-[#FFD95A]">{ar ? "الليل شغل أيضًا." : "Nights pay too."}</h2><p className="mt-6 max-w-[30rem] text-xl text-[#D4D8F5]">{ar ? "افتح التطبيق متى شئت، واقبل ما يناسب طريقك، وأغلقه متى تعبت. ربح كل طلب ظاهر قبل أن تقول نعم." : "Go online when it suits you, take what fits your route, stop when you're tired. Every order shows its pay before you say yes."}</p>
           <ul className="mt-8 max-w-[32rem] border-t-2 border-dashed border-current/30 text-lg font-semibold">{(ar ? NEED.ar : NEED.en).map((x) => <li key={x} className="flex items-center gap-3 border-b-2 border-dashed border-current/30 py-3"><Icon name="check" className="size-5 text-[#FFD95A]" />{x}</li>)}</ul></div>

@@ -12,6 +12,7 @@ import { Icon } from "@/ui/icon";
 import { Btn, IconBtn, Tap } from "@/ui/press";
 import { Empty, Screen, Section, State } from "@/ui/screen";
 import { SlideOnline } from "@/ui/slide";
+import { Amount } from "@/ui/amount";
 import { Print, T } from "@/ui/text";
 import { Paper } from "@/ui/theme";
 
@@ -22,7 +23,7 @@ export default function DriverHomeScreen() {
     <Screen tab onRefresh={() => void home.refetch()} refreshing={home.isRefetching && !home.isPending} head={
       <View style={{ gap: 14 }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><T kind="head" numberOfLines={1} style={{ flex: 1 }}>{me?.name}</T><IconBtn name="bell" label={t("الإشعارات", "Notifications")} badge={!!inbox.data?.unread} onPress={() => router.push("/inbox")} /></View>
-        <View accessible><T weight="mid" tone="inkMuted">{t("ربحت في آخر 24 ساعة", "Earned in the last 24 hours")}</T><T kind="hero" size={46}>{h ? iso(formatMoney(h.last24h.earnedMinor, h.currency, lang)) : "—"}</T><T weight="mid">{!h ? "" : h.last24h.delivered ? t(`سلّمت ${parcels(h.last24h.delivered, lang, "object")}`, `${parcels(h.last24h.delivered, lang)} delivered`) : t("لم تسلّم شيئًا بعد", "Nothing delivered yet")}</T></View>
+        <View accessible><T weight="mid" tone="inkMuted">{t("ربحت في آخر 24 ساعة", "Earned in the last 24 hours")}</T><Amount size={46}>{h ? iso(formatMoney(h.last24h.earnedMinor, h.currency, lang)) : "—"}</Amount><T weight="mid">{!h ? "" : h.last24h.delivered ? t(`سلّمت ${parcels(h.last24h.delivered, lang, "object")}`, `${parcels(h.last24h.delivered, lang)} delivered`) : t("لم تسلّم شيئًا بعد", "Nothing delivered yet")}</T></View>
         {h ? <SlideOnline on={shift.online} busy={shift.busy} onChange={(on) => void shift.change(on)} /> : null}
       </View>}>
       {shift.sheets}

@@ -16,6 +16,7 @@ import { Confirm, toast } from "@/ui/overlay";
 import { Btn } from "@/ui/press";
 import { Screen, State } from "@/ui/screen";
 import { Stamp } from "@/ui/stamp";
+import { Amount } from "@/ui/amount";
 import { T } from "@/ui/text";
 import { ApiFail } from "@/lib/fail";
 
@@ -35,7 +36,7 @@ export default function Stop() {
     : o.status === "out_for_delivery" ? <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10 }}><Btn kind="line" label={t("تعذّر", "Can't deliver")} onPress={() => router.push(`/driver/fail/${o.id}`)} style={{ flex: 1 }} /><Btn icon="signature" label={t("سلّم الطرد", "Hand over")} onPress={() => router.push(`/driver/proof/${o.id}`)} style={{ flex: 1.4 }} /></View>
     : o.status === "returning" ? <Btn icon="returns" label={t("أعدت الطرد للتاجر", "Returned to the merchant")} busy={busy} onPress={() => setHandBack(true)} /> : null;
   return (
-    <Screen title={o ? (pickup ? o.pickupLabel : o.recipientName) : ""} foot={foot} onRefresh={() => void q.refetch()} head={o ? <View style={{ gap: 2 }}><Status status={o.status} unsynced={o.unsynced} size={16} />{!pickup && o.codMinor > 0 && o.status !== "delivered" ? <View style={{ marginTop: 6 }}><T weight="mid" tone="inkMuted">{t("حصّل من المستلم", "Collect from the recipient")}</T><T kind="hero" size={42}>{iso(formatMoney(o.codMinor, o.currency, lang))}</T></View> : null}</View> : undefined}>
+    <Screen title={o ? (pickup ? o.pickupLabel : o.recipientName) : ""} foot={foot} onRefresh={() => void q.refetch()} head={o ? <View style={{ gap: 2 }}><Status status={o.status} unsynced={o.unsynced} size={16} />{!pickup && o.codMinor > 0 && o.status !== "delivered" ? <View style={{ marginTop: 6 }}><T weight="mid" tone="inkMuted">{t("حصّل من المستلم", "Collect from the recipient")}</T><Amount size={42}>{iso(formatMoney(o.codMinor, o.currency, lang))}</Amount></View> : null}</View> : undefined}>
       <State q={{ ...q, data: o }}>{o ? <>
         {o.status === "delivered" ? <View style={{ paddingVertical: 18 }}><Stamp text={t("تم التسليم", "Delivered")} size={32} delay={200} /></View> : null}
         {["delivered", "returned", "cancelled", "delivery_failed"].includes(o.status) ? null : <Contact phone={pickup ? o.pickupPhone : o.recipientPhone} at={pickup ? o.pickup : o.dropoff} name={pickup ? o.pickupLabel : o.recipientName} text={pickup ? t(`مرحبًا، معك سائق دفّة لاستلام الشحنة ${o.code}.`, `Hello, this is your Daffa driver, here to collect parcel ${o.code}.`) : t(`مرحبًا ${o.recipientName}، معك سائق دفّة ومعي شحنتك ${o.code}.`, `Hello ${o.recipientName}, this is your Daffa driver with parcel ${o.code}.`)} />}
