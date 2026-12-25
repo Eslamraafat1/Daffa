@@ -1,6 +1,7 @@
 import "server-only";
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { eq, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
 
@@ -38,9 +39,14 @@ function catchUp() {
   latest ??= readFileSync(journal, "utf8"); if (g.__daffaMigrated?.journal !== latest) g.__daffaMigrated = { journal: latest, done: migrateDb().catch((e) => { g.__daffaMigrated = undefined; throw e; }) };
   return g.__daffaMigrated.done;
 }
+/** Payout destinations saved before the column was encrypted are encrypted in place. Safe to run again. */
+async function sealOld(db: DB) {
+  for (const t of [schema.merchants, schema.drivers]) for (const r of await db.select({ id: t.id, method: t.payoutMethod }).from(t).where(sql`jsonb_typeof(${t.payoutMethod}) = 'object'`)) await db.update(t).set({ payoutMethod: r.method }).where(eq(t.id, r.id));
+}
 export async function migrateDb() {
   const h = await dbHandle();
   const migrationsFolder = path.join(process.cwd(), "drizzle");
   if (h.kind === "postgres") await (await import("drizzle-orm/node-postgres/migrator")).migrate(h.db as never, { migrationsFolder });
   else await (await import("drizzle-orm/pglite/migrator")).migrate(h.db as never, { migrationsFolder });
+  await sealOld(h.db);
 }

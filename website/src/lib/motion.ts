@@ -29,12 +29,15 @@ export function useScene<T extends HTMLElement>(setup: (k: GsapKit, el: T) => vo
   }, [opts.margin]);
   return ref;
 }
+let gl2: boolean | undefined;
+/** Starting a WebGL context blocks the page for a tenth of a second or more, so it is tried once, and never while the page is opening. */
+function hasGl(): boolean { try { const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); gl?.getExtension("WEBGL_lose_context")?.loseContext(); return !!gl; } catch { return false; } }
 /** Weak device, data saver or no WebGL: use the poster. */
 export function canWebgl(): boolean {
   if (!motionOn()) return false;
   const n = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
   if (n.connection?.saveData || /2g/.test(n.connection?.effectiveType ?? "") || (n.deviceMemory ?? 8) < 4 || (n.hardwareConcurrency ?? 8) < 4) return false;
-  try { const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); gl?.getExtension("WEBGL_lose_context")?.loseContext(); return !!gl; } catch { return false; }
+  return (gl2 ??= hasGl());
 }
 /** On a phone the 3D and the choreography wait for the first touch, scroll or key: the still picture is the same view, and nobody pays battery or data for a scene they never look at. */
 export const whenAwake = (fn: () => void) => {

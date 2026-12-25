@@ -11,14 +11,7 @@ export const pin4 = () => String(randomInt(0, 10_000)).padStart(4, "0");
 export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 export const hmac = (key: string, data: string, alg: "sha256" | "sha512" = "sha256") => createHmac(alg, key).update(data).digest("hex");
 export function safeEqual(a: string, b: string) { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); }
-/** The local-driver escape hatch only works on localhost, so it can never weaken a real deployment. */
-export const isProd = () => process.env.NODE_ENV === "production" && !(process.env.DAFFA_ALLOW_LOCAL_DRIVERS === "true" && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(brand.url));
-export function appSecret(): string {
-  const s = process.env.BETTER_AUTH_SECRET;
-  if (s) return s;
-  if (isProd()) throw new Error("BETTER_AUTH_SECRET is required in production");
-  return "local-development-secret-not-for-production-use";
-}
+export { appSecret, isProd } from "./secret";
 export class AppError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly fields?: Record<string, string>) { super(message); }
 }

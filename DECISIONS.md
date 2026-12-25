@@ -26,3 +26,6 @@
 - **The price receipt animates with CSS, not Motion:** it saved about 37 KB of script on the pricing page.
 - **A paid payout keeps a masked copy of its destination,** so the history stays true after an account changes. The full number isn't copied, to avoid a second place where it could leak.
 - **Accessibility tests scroll to the footer first:** it isn't drawn while off screen, and the browser reports its old theme colours until it is.
+- **WebGL support is checked once, after the page has opened:** each 3D scene used to test it during start-up, and one test blocked the page for up to half a second on a slowed-down processor.
+- **Long articles lay out their paragraphs as the reader reaches them, on phones only:** wide screens have an article menu that jumps to exact positions, so they lay everything out at once.
+- **Payout destinations are encrypted (AES-256-GCM) in the same column:** no database migration is needed. Accounts saved earlier are encrypted the next time `npm run setup` runs. The sign-in secret always stays a valid reading key, so `DATA_ENCRYPTION_KEY` can be added later.

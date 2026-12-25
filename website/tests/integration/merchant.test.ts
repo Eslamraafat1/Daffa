@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { api, boot, DEMO, signIn } from "./helpers";
 import { normalizeIban, normalizeNationalAddress, type OrderDTO, type PayoutMethodDTO } from "@/contract";
 import { getAuth } from "@/server/auth";
-import { getDb } from "@/server/db/client";
+import { getDb, migrateDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { nextMorning } from "@/server/util";
 import { tick } from "@/server/services/dispatch";
@@ -26,6 +26,10 @@ describe("payout destination", () => {
     expect(await see("/me/payout-method", eg)).toContain(IBAN); expect(await see(`/ops/payout-method?party=merchant&partyId=${id}`, finance)).toContain(IBAN); expect(await see(`/ops/merchants/${id}`, finance)).toContain(IBAN);
     for (const [path, cookie] of [["/me/payout-method", staff], ["/merchant/profile", staff], [`/ops/payout-method?party=merchant&partyId=${id}`, dispatcher], [`/ops/merchants/${id}`, dispatcher]] as const) { const x = await see(path, cookie); expect(x.length).toBeGreaterThan(20); expect(x).not.toContain(IBAN); }
     const [log] = await (await getDb()).select().from(s.auditLogs).where(eq(s.auditLogs.action, "payout_method.update")).orderBy(desc(s.auditLogs.createdAt)).limit(1); expect(log!.entityId).toBe(id); expect(JSON.stringify(log!.after)).not.toContain(IBAN);
+    // In the database itself the account is unreadable, and one saved before encryption is encrypted by the next setup.
+    const db = await getDb(), raw = async () => JSON.stringify(await db.execute(sql`select payout_method from merchants where id = ${id}`)); expect(await raw()).toContain("enc:v1:"); expect(await raw()).not.toContain("26318");
+    await db.execute(sql`update merchants set payout_method = ${JSON.stringify({ kind: "bank", holderName: "Mona Ali", bankName: "NBE", iban: IBAN })}::jsonb where id = ${id}`); expect(await raw()).toContain(IBAN); expect(await see("/me/payout-method", eg)).toContain(IBAN);
+    await migrateDb(); expect(await raw()).not.toContain("26318"); expect(await see("/me/payout-method", eg)).toContain(IBAN);
   });
   it("works for a driver with a mobile wallet", async () => {
     expect((await api("PUT", "/me/payout-method", { cookie: driver, body: { kind: "wallet", holderName: "Karim Adel", phone: "123456" } })).status).toBe(422);
