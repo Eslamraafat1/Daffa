@@ -1,6 +1,7 @@
 import { actorFrom } from "@/server/api";
 import { subscribe, type LiveEvent } from "@/server/bus";
 import { isOps } from "@/server/services/core";
+import { wake } from "@/server/wake";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
       const send = (s: string) => { try { c.enqueue(enc.encode(s)); } catch { end(); } };
       send("retry: 3000\n\n: open\n\n");
       stop = await subscribe((e) => { const v = filter(e); if (v) send(`data: ${JSON.stringify(v)}\n\n`); });
-      beat = setInterval(() => send(": beat\n\n"), 20_000);
+      beat = setInterval(() => { send(": beat\n\n"); if (a) void wake(); }, 20_000);
       req.signal.addEventListener("abort", () => { end(); try { c.close(); } catch { /* already closed */ } });
     },
     cancel: end,

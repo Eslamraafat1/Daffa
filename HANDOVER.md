@@ -150,7 +150,7 @@ docker compose up -d --build
 3. من جهازك، جهّز القاعدة مرة واحدة: `npm run setup -- --no-demo` و`DATABASE_URL` يشير إليها.
 4. انشر.
 
-**قيود يجب أن تعرفها:** خطة Vercel المجانية تشغّل الجدولة مرة واحدة يوميًا، فيشغّلها GitHub كل 5 دقائق من ملف `.github/workflows/heartbeat.yml` بلا أي سر محفوظ هناك: يقبل الموقع تشغيلات المستودع المكتوب في `CRON_GITHUB_REPO` وحده. إذا تغيّر النطاق، فأضف في إعدادات GitHub (Secrets and variables ثم Actions) المتغيّر `SITE_URL` بالعنوان الجديد. قد يتأخر GitHub عن موعده، ويوقف الجدولة بعد 60 يومًا بلا نشاط في المستودع، وتعيدها من صفحة Actions. وفي الخطة المدفوعة اجعلها كل دقيقة: `* * * * *` في `website/vercel.json`. والعرض الذي ينتهي ينتظر الموعد التالي قبل أن ينتقل إلى سائق آخر، فللتشغيل الفعلي استخدم الخطة المدفوعة أو خادمًا خاصًا. واتصال التحديث الحي يُقطع عند حدّ المدة في خطتك ثم يعود وحده.
+**قيود يجب أن تعرفها:** خطة Vercel المجانية تشغّل الجدولة مرة واحدة يوميًا، فيشغّلها GitHub كل 5 دقائق من ملف `.github/workflows/heartbeat.yml` بلا أي سر محفوظ هناك: يقبل الموقع تشغيلات المستودع المكتوب في `CRON_GITHUB_REPO` وحده. إذا تغيّر النطاق، فأضف في إعدادات GitHub (Secrets and variables ثم Actions) المتغيّر `SITE_URL` بالعنوان الجديد. قد يتأخر GitHub عن موعده، ويوقف الجدولة بعد 60 يومًا بلا نشاط في المستودع، وتعيدها من صفحة Actions. وفي الخطة المدفوعة اجعلها كل دقيقة: `* * * * *` في `website/vercel.json`. وما دام أحد يستخدم الموقع أو التطبيق، ينتقل العرض المنتهي إلى سائق آخر خلال نحو 20 ثانية. وإلا فينتظر الموعد التالي، فللتشغيل الفعلي استخدم الخطة المدفوعة أو خادمًا خاصًا. واتصال التحديث الحي يُقطع عند حدّ المدة في خطتك ثم يعود وحده.
 
 ### أول مدير
 
@@ -372,7 +372,7 @@ To update, copy the new files over and run the last command again.
 3. Prepare the database once from your computer: `npm run setup -- --no-demo`, with `DATABASE_URL` pointing to it.
 4. Deploy.
 
-**Limits to know about:** Vercel's free plan runs scheduled jobs once a day, so GitHub runs them every 5 minutes from `.github/workflows/heartbeat.yml`, with no secret stored there: the site accepts only runs of the repository named in `CRON_GITHUB_REPO`. If the domain changes, open GitHub's settings (Secrets and variables, then Actions) and add the variable `SITE_URL` with the new address. GitHub can run late, and pauses the schedule after 60 days without activity in the repository; turn it back on from the Actions page. On a paid plan, set every minute: `* * * * *` in `website/vercel.json`. An expired offer waits for the next run before moving to another driver, so for real operations use a paid plan or your own server. The live connection is cut at your plan's time limit, then reconnects by itself.
+**Limits to know about:** Vercel's free plan runs scheduled jobs once a day, so GitHub runs them every 5 minutes from `.github/workflows/heartbeat.yml`, with no secret stored there: the site accepts only runs of the repository named in `CRON_GITHUB_REPO`. If the domain changes, open GitHub's settings (Secrets and variables, then Actions) and add the variable `SITE_URL` with the new address. GitHub can run late, and pauses the schedule after 60 days without activity in the repository; turn it back on from the Actions page. On a paid plan, set every minute: `* * * * *` in `website/vercel.json`. While anybody is using the site or the app, an expired offer moves to another driver within about 20 seconds. Otherwise it waits for the next run, so for real operations use a paid plan or your own server. The live connection is cut at your plan's time limit, then reconnects by itself.
 
 ### The first admin
 
