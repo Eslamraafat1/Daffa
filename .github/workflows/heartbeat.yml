@@ -1,16 +1,18 @@
 # For Vercel's free plan, where a job can run only once a day. It wakes dispatch every 5 minutes, which is GitHub's shortest interval.
-# To turn it on: Settings > Secrets and variables > Actions. Add the variable SITE_URL and the secret CRON_SECRET (the same value as in Vercel).
+# No secret is needed: GitHub signs a token for each run, and the site accepts it only from the repository named in its CRON_GITHUB_REPO variable.
 name: Heartbeat
 on:
   schedule: [{ cron: "*/5 * * * *" }]
   workflow_dispatch:
-permissions: {}
+permissions: { id-token: write }
+concurrency: { group: heartbeat }
 jobs:
   tick:
-    if: vars.SITE_URL != ''
+    if: github.repository == 'Eslamraafat1/Daffa'
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
+    env: { SITE_URL: "${{ vars.SITE_URL || 'https://daffa-mu.vercel.app' }}" }
     steps:
-      - run: >-
-          curl --fail --silent --show-error --max-time 60 -X POST -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/v1/cron/tick"
-        env: { SITE_URL: "${{ vars.SITE_URL }}", CRON_SECRET: "${{ secrets.CRON_SECRET }}" }
+      - run: |
+          token=$(curl --fail --silent --show-error -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$SITE_URL" | jq -r .value)
+          curl --fail --silent --show-error --retry 2 --max-time 60 -X POST -H "Authorization: Bearer $token" "$SITE_URL/api/v1/cron/tick"

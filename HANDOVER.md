@@ -116,7 +116,7 @@ npm run brand -- http://localhost:3000
 | `EXPO_PUSH_ENABLED` `EXPO_ACCESS_TOKEN` | إشعارات التطبيق | حساب Expo، والقيمة الأولى `true` |
 | `OSRM_URL` | مسافة الطريق الحقيقية | خادم OSRM. إن تُرك فارغًا نحسب الخط المستقيم × 1.35 |
 | `APPLE_TEAM_ID` `ANDROID_CERT_SHA256` | فتح روابط التتبّع داخل التطبيق | حساب Apple، وPlay Console من App integrity. وقت البناء |
-| `DAFFA_HEARTBEAT` `CRON_SECRET` | لـVercel فقط | القيمة `off`، وقيمة عشوائية |
+| `DAFFA_HEARTBEAT` `CRON_SECRET` `CRON_GITHUB_REPO` | لـVercel فقط | القيمة `off`، وقيمة عشوائية، واسم المستودع `owner/name` |
 | `OPENAI_API_KEY` أو `GEMINI_API_KEY` أو `FAL_KEY` أو `REPLICATE_API_TOKEN` | اختياري: توليد صور جديدة بالأمر `npm run images` | مزوّد الصور |
 
 في الإنتاج يرفض النظام أن يطبع رمز دخول بدل إرساله. لذلك لا يعمل الدخول بالهاتف قبل ضبط Twilio.
@@ -150,7 +150,7 @@ docker compose up -d --build
 3. من جهازك، جهّز القاعدة مرة واحدة: `npm run setup -- --no-demo` و`DATABASE_URL` يشير إليها.
 4. انشر.
 
-**قيود يجب أن تعرفها:** خطة Vercel المجانية تشغّل الجدولة مرة واحدة يوميًا، وهذا هو الضبط الحالي. لتشغيلها كل 5 دقائق مجانًا، أضف في إعدادات GitHub (Secrets and variables ثم Actions) المتغيّر `SITE_URL` والسر `CRON_SECRET` بالقيمة نفسها. وفي الخطة المدفوعة اجعلها كل دقيقة: `* * * * *` في `website/vercel.json`. والعرض الذي ينتهي ينتظر الموعد التالي قبل أن ينتقل إلى سائق آخر، فللتشغيل الفعلي استخدم الخطة المدفوعة أو خادمًا خاصًا. واتصال التحديث الحي يُقطع عند حدّ المدة في خطتك ثم يعود وحده.
+**قيود يجب أن تعرفها:** خطة Vercel المجانية تشغّل الجدولة مرة واحدة يوميًا، فيشغّلها GitHub كل 5 دقائق من ملف `.github/workflows/heartbeat.yml` بلا أي سر محفوظ هناك: يقبل الموقع تشغيلات المستودع المكتوب في `CRON_GITHUB_REPO` وحده. إذا تغيّر النطاق، فأضف في إعدادات GitHub (Secrets and variables ثم Actions) المتغيّر `SITE_URL` بالعنوان الجديد. قد يتأخر GitHub عن موعده، ويوقف الجدولة بعد 60 يومًا بلا نشاط في المستودع، وتعيدها من صفحة Actions. وفي الخطة المدفوعة اجعلها كل دقيقة: `* * * * *` في `website/vercel.json`. والعرض الذي ينتهي ينتظر الموعد التالي قبل أن ينتقل إلى سائق آخر، فللتشغيل الفعلي استخدم الخطة المدفوعة أو خادمًا خاصًا. واتصال التحديث الحي يُقطع عند حدّ المدة في خطتك ثم يعود وحده.
 
 ### أول مدير
 
@@ -338,7 +338,7 @@ They're all in `website/.env.example`. Copy it to `.env.local` on your computer,
 | `EXPO_PUSH_ENABLED` `EXPO_ACCESS_TOKEN` | App notifications | Your Expo account. Set the first to `true` |
 | `OSRM_URL` | Real road distances | An OSRM server. If empty, we use straight-line distance × 1.35 |
 | `APPLE_TEAM_ID` `ANDROID_CERT_SHA256` | Opens tracking links in the app | Your Apple account, and App integrity in Play Console. Needed at build time |
-| `DAFFA_HEARTBEAT` `CRON_SECRET` | Vercel only | `off`, and a random value |
+| `DAFFA_HEARTBEAT` `CRON_SECRET` `CRON_GITHUB_REPO` | Vercel only | `off`, a random value, and the repository as `owner/name` |
 | `OPENAI_API_KEY`, `GEMINI_API_KEY`, `FAL_KEY` or `REPLICATE_API_TOKEN` | Optional: new images with `npm run images` | The image provider |
 
 In production the system refuses to print a sign-in code instead of sending it, so phone sign-in won't work until Twilio is set up.
@@ -372,7 +372,7 @@ To update, copy the new files over and run the last command again.
 3. Prepare the database once from your computer: `npm run setup -- --no-demo`, with `DATABASE_URL` pointing to it.
 4. Deploy.
 
-**Limits to know about:** Vercel's free plan runs scheduled jobs once a day, which is the current setting. To run them about every 5 minutes for free, open GitHub's settings (Secrets and variables, then Actions) and add the variable `SITE_URL` and the secret `CRON_SECRET` with the same value. On a paid plan, set every minute: `* * * * *` in `website/vercel.json`. An expired offer waits for the next run before moving to another driver, so for real operations use a paid plan or your own server. The live connection is cut at your plan's time limit, then reconnects by itself.
+**Limits to know about:** Vercel's free plan runs scheduled jobs once a day, so GitHub runs them every 5 minutes from `.github/workflows/heartbeat.yml`, with no secret stored there: the site accepts only runs of the repository named in `CRON_GITHUB_REPO`. If the domain changes, open GitHub's settings (Secrets and variables, then Actions) and add the variable `SITE_URL` with the new address. GitHub can run late, and pauses the schedule after 60 days without activity in the repository; turn it back on from the Actions page. On a paid plan, set every minute: `* * * * *` in `website/vercel.json`. An expired offer waits for the next run before moving to another driver, so for real operations use a paid plan or your own server. The live connection is cut at your plan's time limit, then reconnects by itself.
 
 ### The first admin
 

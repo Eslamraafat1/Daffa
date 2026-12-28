@@ -8,7 +8,8 @@ import { priceOrder } from "@/engines/pricing";
 import { getAuth } from "../auth";
 import { getDb } from "../db/client";
 import * as s from "../db/schema";
-import { AppError, conflict, forbidden, invalid, isProd, notFound, safeEqual, uid } from "../util";
+import { conflict, forbidden, invalid, isProd, notFound, uid } from "../util";
+import { allowCron } from "../cron";
 import { adapterStatus, email } from "../adapters";
 import { audit, notifyUsers, type Actor } from "../services/core";
 import { balance, createPayout, depositCash, generateInvoices, heldByDrivers, markPayoutPaid, merchantWallet, payoutsDue, reverseTransaction } from "../services/finance";
@@ -165,6 +166,6 @@ route({ method: "POST", path: "/ops/simulation", tag: "Ops", summary: "The simul
   if (isProd()) throw forbidden("Simulation is not allowed in production"); const db = await getDb(), was = await simulating(), value = new Date(Date.now() + body.seconds * 1000).toISOString();
   await db.insert(s.settings).values({ key: "simulatedUntil", value }).onConflictDoUpdate({ target: s.settings.key, set: { value, updatedAt: new Date() } }); if (was !== body.seconds > 0) await audit(db, actor, body.seconds ? "simulation.start" : "simulation.stop", "setting", "simulatedUntil"); return { until: value };
 });
-route({ method: "POST", path: "/cron/tick", tag: "System", summary: "Heartbeat for serverless hosts, needs CRON_SECRET", access: "public" }, async ({ req }) => { const k = process.env.CRON_SECRET; if (!k || !safeEqual(req.headers.get("authorization") ?? "", `Bearer ${k}`)) throw new AppError(401, "unauthenticated", "Bad cron secret"); return tick(); });
-route({ method: "GET", path: "/cron/tick", tag: "System", summary: "Same as POST, for Vercel Cron", access: "public" }, async ({ req }) => { const k = process.env.CRON_SECRET; if (!k || !safeEqual(req.headers.get("authorization") ?? "", `Bearer ${k}`)) throw new AppError(401, "unauthenticated", "Bad cron secret"); return tick(); });
+route({ method: "POST", path: "/cron/tick", tag: "System", summary: "Heartbeat for serverless hosts, needs CRON_SECRET or a run of our GitHub schedule", access: "public" }, async ({ req }) => { await allowCron(req); return tick(); });
+route({ method: "GET", path: "/cron/tick", tag: "System", summary: "Same as POST, for Vercel Cron", access: "public" }, async ({ req }) => { await allowCron(req); return tick(); });
 export type { Actor };
