@@ -16,7 +16,8 @@ describe("webhooks", () => {
     await new Promise<void>((ok) => store.listen(0, "127.0.0.1", ok)); url = `http://127.0.0.1:${(store.address() as AddressInfo).port}/hook`;
   });
   afterAll(() => { store.close(); });
-  const send = async () => { got.length = 0; expect((await api("POST", "/merchant/webhooks/test", { cookie })).status).toBe(200); await deliverWebhooks(); expect(got).toHaveLength(1); return got[0]!; };
+  // The database clock is finer than ours, so a call queued this very millisecond may be due only in the next one.
+  const send = async () => { got.length = 0; expect((await api("POST", "/merchant/webhooks/test", { cookie })).status).toBe(200); for (let i = 0; i < 50 && !got.length; i++) { await deliverWebhooks(); if (!got.length) await new Promise((ok) => setTimeout(ok, 10)); } expect(got).toHaveLength(1); return got[0]!; };
   const signedWith = (secret: string, { headers, body }: { headers: IncomingHttpHeaders; body: string }) => { const p = Object.fromEntries(String(headers["x-daffa-signature"]).split(",").map((x) => x.split("="))) as { t: string; v1: string }; return p.v1 === createHmac("sha256", secret).update(`${p.t}.${body}`).digest("hex"); };
   it("signs every call with the secret shown once, and stores that secret encrypted", async () => {
     const { status, data } = await api<{ id: string; secret: string }>("POST", "/merchant/webhooks", { cookie, body: { url, events: ["order.updated"] } }); expect(status).toBe(201); expect(data.secret).toMatch(/^whsec_/);
