@@ -11,3 +11,4 @@ dist/
 /website/playwright-report/
 *.tsbuildinfo
 .DS_Store
+.vercel
