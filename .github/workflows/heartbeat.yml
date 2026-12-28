@@ -11,5 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: curl --fail --silent --show-error --max-time 60 -X POST -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/v1/cron/tick"
+      - run: >-
+          curl --fail --silent --show-error --max-time 60 -X POST -H "Authorization: Bearer $CRON_SECRET" "$SITE_URL/api/v1/cron/tick"
         env: { SITE_URL: "${{ vars.SITE_URL }}", CRON_SECRET: "${{ secrets.CRON_SECRET }}" }

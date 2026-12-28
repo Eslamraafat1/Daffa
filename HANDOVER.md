@@ -143,6 +143,8 @@ docker compose up -d --build
 
 ### Vercel مع Postgres مُدار
 
+**الموقع منشور فعلًا على https://daffa-mu.vercel.app** بقاعدة Neon وتخزين ملفات خاص، وكل رفع إلى فرع `main` ينشره من جديد. الخطوات التالية لمن يريد نشره على حساب آخر. لتغيير النطاق: أضفه في Vercel، ثم غيّر `NEXT_PUBLIC_SITE_URL` وأعد النشر.
+
 1. أنشئ مشروعًا مجلده الجذر `website`، وقاعدة Postgres.
 2. أدخل المتغيّرات، ومنها `DAFFA_HEARTBEAT=off` و`CRON_SECRET`، وتخزين S3 لأن ملفات Vercel مؤقتة.
 3. من جهازك، جهّز القاعدة مرة واحدة: `npm run setup -- --no-demo` و`DATABASE_URL` يشير إليها.
@@ -362,6 +364,8 @@ Fill in at least `NEXT_PUBLIC_SITE_URL`, `SITE_DOMAIN`, `BETTER_AUTH_SECRET` and
 To update, copy the new files over and run the last command again.
 
 ### Vercel with managed Postgres
+
+**The site is already live at https://daffa-mu.vercel.app** with a Neon database and private file storage, and every push to `main` publishes it again. The steps below are for setting it up on another account. To change the domain, add it in Vercel, then change `NEXT_PUBLIC_SITE_URL` and deploy again.
 
 1. Create a project with `website` as its root folder, and a Postgres database.
 2. Enter the variables, including `DAFFA_HEARTBEAT=off` and `CRON_SECRET`. You also need S3 storage, because Vercel's own files are temporary.
