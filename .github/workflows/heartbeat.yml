@@ -2,7 +2,7 @@
 # No secret is needed: GitHub signs a token for each run, and the site accepts it only from the repository named in its CRON_GITHUB_REPO variable.
 name: Heartbeat
 on:
-  schedule: [{ cron: "*/5 * * * *" }]
+  schedule: [{ cron: "2-57/5 * * * *" }] # every 5 minutes, away from the round minutes when GitHub is busiest
   workflow_dispatch:
   push: { branches: [main], paths: [.github/workflows/heartbeat.yml] } # proves the whole path works whenever this file changes
 permissions: { id-token: write }
