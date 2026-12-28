@@ -6,7 +6,7 @@ import { Link } from "@/i18n/routing";
 import { cn, pick } from "@/lib/cn";
 import { Gate } from "../three/gate";
 import { Icon } from "../ui/icons";
-const load = () => import("../three/index-scene"), src = (k: string) => `/_next/image?url=${encodeURIComponent(`/images/${k}.webp`)}&w=828&q=60`;
+const load = () => import("../three/index-scene"), src = (k: string) => `/images/sized/${k}-828.webp`;
 /** A typographic index. With a mouse or keyboard the image chases the pointer; on touch the row nearest the centre opens. */
 export function Services({ pictures }: { pictures: ReactNode[] }) {
   const l = useLocale(), ar = l === "ar", list = useRef<HTMLUListElement>(null), [open, setOpen] = useState(-1), [fine, setFine] = useState(false), [props] = useState(() => ({ images: SERVICES_INDEX.map((s) => src(s.slug)), host: "services" }));

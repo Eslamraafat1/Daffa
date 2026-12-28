@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import WIDTHS from "./src/config/image-widths.json";
 
 const dev = process.env.NODE_ENV !== "production";
 const tiles = "https://tiles.openfreemap.org";
@@ -18,13 +19,14 @@ const config: NextConfig = {
   output: process.env.BUILD_STANDALONE === "true" ? "standalone" : undefined,
   serverExternalPackages: ["@electric-sql/pglite", "pg", "bwip-js"],
   outputFileTracingIncludes: { "/**": ["./drizzle/**/*"] },
-  images: { formats: ["image/avif", "image/webp"], deviceSizes: [390, 640, 828, 1080, 1440, 1920], qualities: [60, 75], minimumCacheTTL: 60 * 60 * 24 * 30 },
+  images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts", deviceSizes: WIDTHS.slice(1), imageSizes: WIDTHS.slice(0, 1) },
   async headers() {
     return [
       { source: "/:path*", headers: [
         { key: "Content-Security-Policy", value: csp }, { key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }, { key: "X-Frame-Options", value: "DENY" },
         { key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=(), payment=(), usb=()" }, { key: "Cross-Origin-Opener-Policy", value: "same-origin" }, { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
       ] },
+      { source: "/images/sized/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },

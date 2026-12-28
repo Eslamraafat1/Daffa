@@ -63,11 +63,12 @@
     "world-atlas": "^2.0.2"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "npm run -s images:sizes && next dev",
+    "build": "npm run -s images:sizes && next build",
     "start": "next start",
     "setup": "tsx --conditions=react-server scripts/setup.ts",
     "simulate": "tsx scripts/simulate.ts",
+    "images:sizes": "node scripts/image-sizes.mjs",
     "images": "tsx scripts/generate-images.ts",
     "db:generate": "drizzle-kit generate",
     "typecheck": "tsc --noEmit",
