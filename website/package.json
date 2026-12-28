@@ -84,5 +84,10 @@
     "capture:ui": "tsx scripts/capture-ui.ts",
     "admin": "tsx --conditions=react-server scripts/admin.ts",
     "lighthouse": "node scripts/lighthouse.mjs"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.2"
+    }
   }
 }
