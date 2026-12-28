@@ -39,8 +39,9 @@ function catchUp() {
   latest ??= readFileSync(journal, "utf8"); if (g.__daffaMigrated?.journal !== latest) g.__daffaMigrated = { journal: latest, done: migrateDb().catch((e) => { g.__daffaMigrated = undefined; throw e; }) };
   return g.__daffaMigrated.done;
 }
-/** Payout destinations saved before the column was encrypted are encrypted in place. Safe to run again. */
+/** Payout destinations and webhook secrets saved before their columns were encrypted are encrypted in place. Safe to run again. */
 async function sealOld(db: DB) {
+  const w = schema.webhooks; for (const r of await db.select({ id: w.id, secret: w.secret }).from(w).where(sql`${w.secret} not like 'enc:v1:%'`)) await db.update(w).set({ secret: r.secret }).where(eq(w.id, r.id));
   for (const t of [schema.merchants, schema.drivers]) for (const r of await db.select({ id: t.id, method: t.payoutMethod }).from(t).where(sql`jsonb_typeof(${t.payoutMethod}) = 'object'`)) await db.update(t).set({ payoutMethod: r.method }).where(eq(t.id, r.id));
 }
 export async function migrateDb() {

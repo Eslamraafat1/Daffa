@@ -22,3 +22,7 @@ export const sealed = <T>(name: string) => customType<{ data: T; driverData: unk
   dataType: () => "jsonb", toDriver: (v) => JSON.stringify(seal(v)),
   fromDriver: (v) => { const x = typeof v === "string" && !v.startsWith(MARK) ? (JSON.parse(v) as unknown) : v; return (typeof x === "string" ? unseal<T>(x) : x) as T; },
 })(name);
+/** The same for a text column. A value that can no longer be read comes back empty, and signing with it fails instead of using a guess. */
+export const sealedText = (name: string) => customType<{ data: string; driverData: string }>({
+  dataType: () => "text", toDriver: (v) => seal(v), fromDriver: (v) => (v.startsWith(MARK) ? unseal<string>(v) : v) as string,
+})(name);

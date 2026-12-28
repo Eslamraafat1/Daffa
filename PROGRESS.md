@@ -55,7 +55,7 @@ Shell: `. /d/daffa-tools/env.sh` first (C: is full; caches live on D:). One heav
 
 ## 9 SEO, GEO, speed, a11y, security
 - [x] metadata, hreflang, sitemap, robots, JSON-LD, OG, llms.txt, markdown
-- [ ] Lighthouse gates: accessibility, best practices, SEO, CLS, LCP and script size pass; pricing and merchants pass on performance; home and article don't hold 90, or 200 ms of blocking time, on this computer (numbers in HANDOVER.md, section 11)
+- [ ] Lighthouse gates: accessibility, best practices, SEO, CLS, LCP and script size pass; performance reaches 90 in 14 of 16 runs, blocking time stays under 200 ms in 9 of 16 (numbers in HANDOVER.md, section 11)
 - [x] scroll about 60 fps on desktop (median 16.7 ms, also at 4x slowdown) - [x] axe - [x] links - [x] 360px overflow - [x] headers/CSP
 
 ## 10 Finish

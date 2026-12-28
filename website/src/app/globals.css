@@ -75,8 +75,6 @@ bdi, .ltr { direction:ltr; unicode-bidi:isolate; }
   .stage-pin { position:relative; }
   /* The end of the page is laid out only when it comes near. The heights are close estimates, so the scrollbar stays honest. */
   .skip-off { content-visibility:auto; contain-intrinsic-size:auto 100vw auto var(--tall-s); } @media (min-width:768px) { .skip-off { contain-intrinsic-size:auto 100vw auto var(--tall-l); } } @media print { .skip-off { content-visibility:visible; } }
-  /* Long articles on a phone: paragraphs below the first screens are laid out as the reader reaches them. Wide screens keep everything, because the article menu there jumps to exact positions. */
-  @media screen and (max-width:767px) { #article .prose-d > :nth-child(n+6) { content-visibility:auto; contain-intrinsic-size:auto 100vw auto 9rem; } }
   html[data-motion=on] .stage [data-box] { visibility:hidden; }
   html[data-motion=on] .stage { height:var(--stage,300svh); }
   /* A stage is always exactly one screen tall, so the browser can skip laying out the ones that are off screen without anything moving. */

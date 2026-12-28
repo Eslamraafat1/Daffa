@@ -104,7 +104,7 @@ npm run brand -- http://localhost:3000
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | عنوان الموقع. مطلوب وقت البناء | نطاقك، مثل `https://example.com` |
 | `BETTER_AUTH_SECRET` | حماية تسجيل الدخول. مطلوب | قيمة عشوائية طويلة: `openssl rand -base64 32` |
-| `DATA_ENCRYPTION_KEY` | تشفير حسابات التحويل. اختياري: من دونه يُستخدم `BETTER_AUTH_SECRET`. إذا أضفته فلا تغيّره بعدها | قيمة عشوائية أخرى: `openssl rand -base64 32` |
+| `DATA_ENCRYPTION_KEY` | تشفير حسابات التحويل وأسرار webhooks. اختياري: من دونه يُستخدم `BETTER_AUTH_SECRET`. إذا أضفته فلا تغيّره بعدها | قيمة عشوائية أخرى: `openssl rand -base64 32` |
 | `DATABASE_URL` | قاعدة Postgres. مطلوب في الإنتاج | Neon أو Supabase أو خادمك |
 | `DATABASE_URL_DIRECT` | عنوان مباشر للتحديث الحي | عند مزوّد القاعدة، إذا كان الأول عبر Pooler |
 | `TWILIO_ACCOUNT_SID` `TWILIO_AUTH_TOKEN` `TWILIO_FROM` | رموز الدخول والرسائل | [twilio.com](https://www.twilio.com) |
@@ -209,9 +209,9 @@ npm run contract:check
 
 ## 11. حدود معروفة
 
-- **سرعة الصفحة على الهاتف:** قسناها بأداة Lighthouse على جهاز بطيء ومشغول. إمكانية الوصول وأفضل الممارسات وتحسين البحث 100 في الصفحات الأربع باللغتين، والمحتوى الرئيسي ظهر خلال ثانيتين في كل القياسات. هدف الأداء 90: الأسعار 98 والتجّار 99 (قياس واحد لكل لغة)، أما الرئيسية (72 إلى 98) والمقال (79 إلى 100) فلا يثبتان فوقه على هذا الجهاز. السبب مدة انشغال المعالج عند الفتح، وتتغيّر كثيرًا بحسب انشغال الجهاز. أعد القياس على نطاقك الحقيقي: `node scripts/lighthouse.mjs https://example.com ar`.
+- **سرعة الصفحة على الهاتف:** قسنا النسخة النهائية 16 مرة بأداة Lighthouse. إمكانية الوصول وأفضل الممارسات وتحسين البحث 100 في كل القياسات، والمحتوى الرئيسي ظهر خلال ثانيتين فيها كلها. تجاوز الأداء هدف 90 في 14 قياسًا من 16: الرئيسية 87 إلى 99، والأسعار 99، والتجّار 96 إلى 100، والمقال 82 إلى 100. وبقي زمن انشغال المعالج تحت 200 مللي ثانية في 9 قياسات من 16، وهو يزيد كلما انشغل الجهاز ببرامج أخرى. أعد القياس على نطاقك الحقيقي: `node scripts/lighthouse.mjs https://example.com ar`.
 - **المناطق:** أُعدّت مناطق التسعير لأول مدينتين في كل دولة. أضف الباقي من صفحة المناطق.
-- **أرقام حسابات التحويل** مشفّرة في قاعدة البيانات، ولا يراها كاملة إلا صاحبها والمالية والمدير. احفظ نسخة آمنة من `DATA_ENCRYPTION_KEY` و`BETTER_AUTH_SECRET`: من دونهما لا يمكن قراءتها، ويدخلها أصحابها من جديد. باقي البيانات، مثل الأسماء والعناوين، غير مشفّرة داخل القاعدة، ففعّل تشفير القرص عند مزوّدها.
+- **أرقام حسابات التحويل** مشفّرة في قاعدة البيانات، ولا يراها كاملة إلا صاحبها والمالية والمدير. احفظ نسخة آمنة من `DATA_ENCRYPTION_KEY` و`BETTER_AUTH_SECRET`: من دونهما لا يمكن قراءتها، ويدخلها أصحابها من جديد. ينطبق هذا أيضًا على أسرار توقيع webhooks: يحذف المتجر الـwebhook ويضيفه من جديد. باقي البيانات، مثل الأسماء والعناوين، غير مشفّرة داخل القاعدة، ففعّل تشفير القرص عند مزوّدها.
 - **السائقون التجريبيون** يخرجون من الوردية بعد 20 دقيقة بلا إشارة موقع. شغّل `npm run simulate` ليعودوا.
 
 ---
@@ -324,7 +324,7 @@ They're all in `website/.env.example`. Copy it to `.env.local` on your computer,
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | The site's address. Needed at build time | Your domain, such as `https://example.com` |
 | `BETTER_AUTH_SECRET` | Protects sign-in. Required | A long random value: `openssl rand -base64 32` |
-| `DATA_ENCRYPTION_KEY` | Encrypts payout accounts. Optional: without it, `BETTER_AUTH_SECRET` is used. Once set, don't change it | Another random value: `openssl rand -base64 32` |
+| `DATA_ENCRYPTION_KEY` | Encrypts payout accounts and webhook secrets. Optional: without it, `BETTER_AUTH_SECRET` is used. Once set, don't change it | Another random value: `openssl rand -base64 32` |
 | `DATABASE_URL` | Postgres. Required in production | Neon, Supabase or your own server |
 | `DATABASE_URL_DIRECT` | Direct address for live updates | Your database provider, if the first goes through a pooler |
 | `TWILIO_ACCOUNT_SID` `TWILIO_AUTH_TOKEN` `TWILIO_FROM` | Sign-in codes and texts | [twilio.com](https://www.twilio.com) |
@@ -427,7 +427,7 @@ These connections follow each provider's documentation but were never run, becau
 
 ## 11. Known limits
 
-- **Page speed on phones:** we measured with Lighthouse on a slow, busy computer. Accessibility, best practices and SEO scored 100 on all four pages in both languages, and the main content appeared within 2 seconds in every run. Against the performance target of 90, pricing scored 98 and merchants 99 (one run per language), but home (72 to 98) and the article (79 to 100) don't hold it on this computer. The cause is how long the processor is busy while the page opens, which varies a lot with what else the computer is doing. Measure again on your real domain: `node scripts/lighthouse.mjs https://example.com en`.
+- **Page speed on phones:** we measured the final version 16 times with Lighthouse. Accessibility, best practices and SEO scored 100 every time, and the main content always appeared within 2 seconds. Performance passed the target of 90 in 14 of the 16 runs: home 87 to 99, pricing 99, merchants 96 to 100, article 82 to 100. Blocking time stayed under 200 ms in 9 of the 16 runs, and grows when the computer is busy with other programs. Measure again on your real domain: `node scripts/lighthouse.mjs https://example.com en`.
 - **Zones:** pricing zones are set up for the first two cities in each country. Add the rest on the zones page.
-- **Payout account numbers** are encrypted in the database, and only the owner, finance and admins see them in full. Keep a safe copy of `DATA_ENCRYPTION_KEY` and `BETTER_AUTH_SECRET`: without them the accounts can't be read and their owners must enter them again. Other data, such as names and addresses, isn't encrypted inside the database, so turn on disk encryption with your database provider.
+- **Payout account numbers** are encrypted in the database, and only the owner, finance and admins see them in full. Keep a safe copy of `DATA_ENCRYPTION_KEY` and `BETTER_AUTH_SECRET`: without them the accounts can't be read and their owners must enter them again. The same goes for webhook signing secrets: the store removes the webhook and adds it again. Other data, such as names and addresses, isn't encrypted inside the database, so turn on disk encryption with your database provider.
 - **Demo drivers** go off shift after 20 minutes without a location signal. Run `npm run simulate` to bring them back.
