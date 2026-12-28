@@ -4,6 +4,7 @@ name: Heartbeat
 on:
   schedule: [{ cron: "*/5 * * * *" }]
   workflow_dispatch:
+  push: { branches: [main], paths: [.github/workflows/heartbeat.yml] } # proves the whole path works whenever this file changes
 permissions: { id-token: write }
 concurrency: { group: heartbeat }
 jobs:
