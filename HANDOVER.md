@@ -148,7 +148,7 @@ docker compose up -d --build
 3. من جهازك، جهّز القاعدة مرة واحدة: `npm run setup -- --no-demo` و`DATABASE_URL` يشير إليها.
 4. انشر.
 
-**قيود يجب أن تعرفها:** الجدولة كل دقيقة تحتاج خطة Vercel مدفوعة. والعرض الذي ينتهي قد ينتظر حتى دقيقة قبل أن ينتقل إلى السائق التالي. واتصال التحديث الحي يُقطع عند حدّ المدة في خطتك ثم يعود وحده.
+**قيود يجب أن تعرفها:** خطة Vercel المجانية تشغّل الجدولة مرة واحدة يوميًا، وهذا هو الضبط الحالي. لتشغيلها كل 5 دقائق مجانًا، أضف في إعدادات GitHub (Secrets and variables ثم Actions) المتغيّر `SITE_URL` والسر `CRON_SECRET` بالقيمة نفسها. وفي الخطة المدفوعة اجعلها كل دقيقة: `* * * * *` في `website/vercel.json`. والعرض الذي ينتهي ينتظر الموعد التالي قبل أن ينتقل إلى سائق آخر، فللتشغيل الفعلي استخدم الخطة المدفوعة أو خادمًا خاصًا. واتصال التحديث الحي يُقطع عند حدّ المدة في خطتك ثم يعود وحده.
 
 ### أول مدير
 
@@ -368,7 +368,7 @@ To update, copy the new files over and run the last command again.
 3. Prepare the database once from your computer: `npm run setup -- --no-demo`, with `DATABASE_URL` pointing to it.
 4. Deploy.
 
-**Limits to know about:** running a job every minute needs a paid Vercel plan. An expired offer can wait up to a minute before moving to the next driver. The live connection is cut at your plan's time limit, then reconnects by itself.
+**Limits to know about:** Vercel's free plan runs scheduled jobs once a day, which is the current setting. To run them about every 5 minutes for free, open GitHub's settings (Secrets and variables, then Actions) and add the variable `SITE_URL` and the secret `CRON_SECRET` with the same value. On a paid plan, set every minute: `* * * * *` in `website/vercel.json`. An expired offer waits for the next run before moving to another driver, so for real operations use a paid plan or your own server. The live connection is cut at your plan's time limit, then reconnects by itself.
 
 ### The first admin
 
