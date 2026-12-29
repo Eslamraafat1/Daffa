@@ -22,7 +22,7 @@ export async function Footer({ locale: l }: { locale: string }) {
         </div>
       </div>
       <Belt word={l === "ar" ? brand.name.ar : brand.name.en} arabic={l === "ar"} hint={l === "ar" ? "ادفعها" : "Nudge it"} />
-      <div className="bg-ink text-bg"><div className="wrap flex flex-wrap items-center gap-x-6 gap-y-2 py-4 text-sm"><p>© {new Date().getUTCFullYear()} {isSet(brand.legal.entity) ? brand.legal.entity : pick(l, brand.name)}</p><FooterControls /></div></div>
+      <div className="bg-ink text-bg"><div className="wrap flex flex-wrap items-center gap-x-6 gap-y-2 py-4 text-sm"><p>© {new Date().getUTCFullYear()} {isSet(brand.legal.entity) ? brand.legal.entity : pick(l, brand.name)}</p><FooterControls /><a href="https://new-portfolio-ashy-xi.vercel.app" rel="author" target="_blank" className="hover:underline"><bdi dir="ltr">Built by Eslam Raafat</bdi></a></div></div>
     </footer>
   );
 }

@@ -27,3 +27,7 @@ npm run dev        # http://localhost:3000
 Full guide (Arabic and English): [HANDOVER.md](HANDOVER.md)
 
 > Demo build: it runs with no outside accounts, and payment is a stand-in page.
+
+---
+
+Built by [Eslam Raafat](https://new-portfolio-ashy-xi.vercel.app), freelance frontend developer in Egypt.
