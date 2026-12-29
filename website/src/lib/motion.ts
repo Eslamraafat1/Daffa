@@ -31,7 +31,9 @@ export function useScene<T extends HTMLElement>(setup: (k: GsapKit, el: T) => vo
 }
 let gl2: boolean | undefined;
 /** Starting a WebGL context blocks the page for a tenth of a second or more, so it is tried once, and never while the page is opening. */
-function hasGl(): boolean { try { const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); gl?.getExtension("WEBGL_lose_context")?.loseContext(); return !!gl; } catch { return false; } }
+function hasGl(): boolean { try { const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); const info = gl?.getExtension("WEBGL_debug_renderer_info"), name = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ""; gl?.getExtension("WEBGL_lose_context")?.loseContext(); return !!gl && !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name); } catch { return false; } }
+/** A scene that crawls hands its place back to the picture, for the rest of the visit. */
+export function give3dUp() { gl2 = false; dispatchEvent(new Event("daffa:3d")); }
 /** Weak device, data saver or no WebGL: use the poster. */
 export function canWebgl(): boolean {
   if (!motionOn()) return false;

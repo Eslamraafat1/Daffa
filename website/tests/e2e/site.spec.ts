@@ -34,3 +34,9 @@ for (const l of ["ar", "en"] as const) {
     });
   });
 }
+
+test("the phone field keeps its text and focus while the page settles", async ({ page }) => {
+  let go = () => {}; const wait = new Promise<void>((r) => { go = r; }); await page.route("**/api/v1/countries", async (r) => { await wait; await r.continue(); });
+  const asked = page.waitForRequest("**/api/v1/countries"); await page.goto("/en/sign-up"); await asked; const phone = page.locator('[name="phone"]'); await phone.focus(); await phone.evaluate((e) => { (e as HTMLElement & { same?: boolean }).same = true; }); await page.keyboard.type("0105"); go(); await expect(page.getByText("+20", { exact: true }).first()).toBeVisible(); await page.keyboard.type("5501133");
+  await expect(phone).toHaveValue("01055501133"); await phone.fill(""); await page.keyboard.type("+201055501133"); await expect(phone).toHaveValue("+201055501133"); expect(await phone.evaluate((e) => (e as HTMLElement & { same?: boolean }).same)).toBe(true);
+});
