@@ -1,0 +1,60 @@
+/* Scroll films. The page works as picture + list first; html[data-motion=on] turns the same markup into a pinned scene. */
+.film { --ink:#11153A; --ink-muted:#3F4468; --carbon:#2536D9; --line:#11153A2E; background:var(--g); color:var(--ink); }
+.film-still { width:100%; aspect-ratio:16/9; object-fit:cover; } [dir=rtl] .film-still { transform:scaleX(-1); }
+.film-title { font-weight:600; font-size:1.1rem; } .film-copy { padding-block:3rem 4.5rem; } .film-beats { display:grid; gap:2.25rem 3rem; margin-top:1.75rem; } @media (min-width:768px) { .film-beats { grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); } }
+.film-beats li { border-top:2px solid var(--ink); padding-top:1rem; } .film-h { font-size:clamp(1.4rem,2.2vw,2rem); } .film-b { margin-top:.6rem; font-size:1.125rem; line-height:1.7; color:var(--ink-muted); } .film-big { font-family:var(--f-display); font-weight:800; font-size:clamp(1.6rem,3vw,2.6rem); color:var(--carbon); font-variant-numeric:tabular-nums; }
+.film-road { display:none; }
+.meet-copy { display:grid; grid-template-columns:1fr 1fr; gap:2rem; padding-block:2.5rem; } .meet-name { font-weight:700; border-bottom:2px solid var(--ink); padding-bottom:.4rem; } .meet-list li { padding-block:1.2rem; } .meet-list h3 { font-size:clamp(1.25rem,2.4vw,2.2rem); } .meet-list li p { margin-top:.4rem; font-size:clamp(1rem,1.3vw,1.2rem); }
+.meet-joint { background:#fff; color:#11153A; padding:clamp(1.3rem,3vw,2.2rem); max-width:44rem; margin:0 auto 3rem; } .meet-joint h3 { color:#2536D9; } .meet-joint p { margin-top:.6rem; font-size:1.1rem; }
+
+html[data-motion=on] .film-pin { height:100svh; }
+html[data-motion=on] .film .film-still { position:absolute; inset:0; height:100%; aspect-ratio:auto; }
+html[data-motion=on] .film-copy { position:absolute; inset:0; max-width:none; padding-block:0; pointer-events:none; background:linear-gradient(to top,var(--g) 26%,color-mix(in srgb,var(--g) 88%,transparent) 38%,transparent 52%); }
+html[data-motion=on] .film-title { position:absolute; top:6.2rem; }
+html[data-motion=on] .film-beats { display:block; margin:0; } html[data-motion=on] .film-beats li { position:absolute; inset-inline:clamp(1.1rem,4vw,4rem); bottom:3.6rem; min-height:27svh; border:0; padding:0; }
+html[data-motion=on] .film [data-beat] { transition:opacity .4s,transform .7s var(--ease-sheet),visibility 0s .4s; } html[data-motion=on] .film [data-at=now] { transition-delay:.12s,.12s,0s; }
+html[data-motion=on] .film [data-at=next] { opacity:0; visibility:hidden; transform:translateY(56px); } html[data-motion=on] .film [data-at=past] { opacity:0; visibility:hidden; transform:translateY(-56px); }
+html[data-motion=on] .film-h { font-size:clamp(1.7rem,4.5vw,4.4rem); } html[data-motion=on] .film-b { font-size:clamp(1.05rem,1.5vw,1.4rem); max-width:30rem; } html[data-motion=on] .film-big { font-size:clamp(2rem,4.4vw,4.2rem); line-height:1.25; }
+/* The road at the foot of the scene shows how far the story has gone. */
+html[data-motion=on] .film-road { display:block; position:absolute; inset-inline:0; bottom:0; height:14px; background:#11153A; } .film-road::before { content:""; position:absolute; inset:6px 0; background:repeating-linear-gradient(90deg,#ffffff66 0 22px,transparent 22px 44px); }
+.film-road i { position:absolute; bottom:4px; inset-inline-start:calc(var(--p,0)*(100% - 46px)); width:46px; height:22px; background:#FFD43B; border-radius:5px 5px 2px 2px; box-shadow:inset 0 -5px #E9B800; } .film-road i::before,.film-road i::after { content:""; position:absolute; bottom:-6px; width:12px; height:12px; border-radius:50%; background:#11153A; border:3px solid #fff; } .film-road i::before { left:4px; } .film-road i::after { right:4px; }
+@media (min-width:900px) {
+  html[data-motion=on] .film-copy { background:linear-gradient(to right,var(--g) 14%,color-mix(in srgb,var(--g) 82%,transparent) 32%,transparent 52%); } html[data-motion=on] [dir=rtl] .film-copy, html[data-motion=on][dir=rtl] .film-copy { background:linear-gradient(to left,var(--g) 14%,color-mix(in srgb,var(--g) 82%,transparent) 32%,transparent 52%); }
+  html[data-motion=on] .film-beats li { inset-inline:clamp(1.1rem,4vw,4rem) auto; width:min(40vw,36rem); bottom:auto; top:50%; min-height:0; translate:0 -50%; }
+}
+html[data-motion=on] .meet-copy { position:absolute; inset:0; padding-block:0; pointer-events:none; max-width:none; } html[data-motion=on] .meet-side { position:relative; } html[data-motion=on] .meet-name { position:absolute; top:5.6rem; border:0; font-size:1.15rem; }
+html[data-motion=on] .meet-list li { position:absolute; bottom:4.4rem; padding:0; inset-inline:0; } html[data-motion=on] .meet-list h3 { font-size:clamp(1.3rem,3.3vw,3.2rem); } html[data-motion=on] .meet-list li p { max-width:26rem; } html[data-motion=on] .meet-end { text-align:end; } html[data-motion=on] .meet-end li p { margin-inline-start:auto; } html[data-motion=on] .meet-end .meet-name { inset-inline-end:0; }
+html[data-motion=on] .meet .meet-copy { background:linear-gradient(to top,#0000 0,#0000 0); } html[data-motion=on] .meet-joint { position:absolute; inset-inline:0; bottom:3rem; margin:0 auto; width:min(92vw,44rem); box-shadow:-9px 9px 0 #2536D9; }
+
+/* Sheets that move with the scroll, in browsers that can do it without a script. Nothing is ever hidden: only turned or shifted. */
+@supports (animation-timeline:view()) {
+  html[data-motion=on] .unfold { transform-origin:50% 0; animation:unfold linear both; animation-timeline:view(); animation-range:entry 0% cover 34%; } @keyframes unfold { from { transform:perspective(1400px) rotateX(-46deg) translateY(30px); } }
+  html[data-motion=on] .flap > tr, html[data-motion=on] .flap > li, html[data-motion=on] .flap > div { transform-origin:50% 0; animation:flap linear both; animation-timeline:view(); animation-range:entry 0% entry 130%; } @keyframes flap { from { transform:perspective(900px) rotateX(-78deg); } }
+  html[data-motion=on] .drive { animation:drive linear both; animation-timeline:view(); animation-range:entry 20% exit 60%; } @keyframes drive { from { inset-inline-start:-16rem; } to { inset-inline-start:72%; } }
+  html[data-motion=on] .press { animation:press linear both; animation-timeline:view(); animation-range:entry 10% cover 40%; } @keyframes press { from { transform:rotate(-5deg) scale(1.12); } }
+}
+
+/* Closing road. */
+.road-end { position:relative; height:clamp(5.2rem,9vw,8rem); overflow:clip; } .road-end::after { content:""; position:absolute; inset-inline:0; bottom:0; height:clamp(1.9rem,3vw,2.7rem); background:repeating-linear-gradient(90deg,#fff 0 34px,transparent 34px 68px) 0 50%/auto 4px repeat-x,#11153A; } .road-end .drive { position:absolute; z-index:1; bottom:clamp(.7rem,1.2vw,1rem); inset-inline-start:58%; width:clamp(8.5rem,16vw,14rem); } [dir=rtl] .road-end svg { transform:scaleX(-1); }
+
+/* Departures board. */
+.board { background:#0B0E24; color:#EEF0FF; --ink:#EEF0FF; --ink-muted:#B9BEE4; --line:#2C3360; } .board-row { position:relative; background:linear-gradient(#1A2047 49%,#0B0E24 49% 51%,#141936 51%); } .board-row b { color:#FFD43B; } .board-row.off b { color:#FF9DBB; } .board-row:hover { background:linear-gradient(#2536D9 49%,#11153A 49% 51%,#2130C4 51%); }
+
+/* Six services, one pile of sheets. */
+.pile > a { color:#11153A; --ink:#11153A; --ink-muted:#3E3F55; --line:#11153A40; --carbon:#1B28A8; }
+@media (min-width:768px) and (min-height:640px) { html[data-motion=on] .pile > a { position:sticky; top:72px; height:calc(100svh - 72px); } }
+
+/* Seven countries side by side; the one you point at opens. */
+.strips { display:flex; flex-direction:column; } .strips > li { position:relative; overflow:hidden; min-height:9.5rem; } .strips img { transition:transform .9s var(--ease-sheet); } .strips .more { max-width:20rem; }
+@media (min-width:900px) { .strips { flex-direction:row; height:min(82svh,46rem); } .strips > li { flex:1 1 0; min-width:0; transition:flex-grow .7s var(--ease-sheet); } .strips > li + li { border-inline-start:2px solid #11153A; } .strips .more { opacity:0; transform:translateY(16px); transition:opacity .3s,transform .5s; width:20rem; }
+  .strips:not(:hover):not(:focus-within) > li:first-child, .strips > li:hover, .strips:not(:hover) > li:focus-within { flex-grow:4.2; } .strips:not(:hover):not(:focus-within) > li:first-child .more, .strips > li:hover .more, .strips:not(:hover) > li:focus-within .more { opacity:1; transform:none; transition-delay:.18s; } }
+@media print { .film-pin { height:auto !important; position:static !important; } }
+@keyframes type { 0%,4% { opacity:0; } 6%,88% { opacity:1; } 96%,100% { opacity:0; } }
+@keyframes sign { 0%,6% { stroke-dasharray:1; stroke-dashoffset:1; } 48%,90% { stroke-dasharray:1; stroke-dashoffset:0; } 100% { stroke-dasharray:1; stroke-dashoffset:-1; } }
+@keyframes frame { 0%,10% { transform:scale(1.25); } 34%,100% { transform:none; } } @keyframes flash { 0%,40% { opacity:0; } 42% { opacity:.95; } 52%,100% { opacity:0; } }
+.film-foot { margin-top:1.75rem; font-weight:600; } html[data-motion=on] .film-foot { position:absolute; inset-inline:clamp(1.1rem,4vw,4rem); top:8.2rem; margin:0; font-size:.95rem; max-width:24rem; } @media (min-width:900px) { html[data-motion=on] .film-foot { top:auto; bottom:2.6rem; font-size:1.05rem; } }
+html[data-motion=on] .film-title { font-family:var(--f-display); font-weight:700; font-size:clamp(1.15rem,1.7vw,1.55rem); } @media (min-width:900px) { html[data-motion=on] .film-b { max-width:25rem; } }
+html[data-motion=on] .meet-name { background:#11153A; color:#fff; padding:.35rem 1rem; font-family:var(--f-display); font-size:clamp(1.05rem,1.7vw,1.5rem); } html[data-motion=on] .meet-side:first-child .meet-name { background:#fff; color:#11153A; } html[data-motion=on] .meet-list li { bottom:2.6rem; }
+@media (max-width:899px) { html[data-motion=on] .film-title { top:5.4rem; background:var(--g); padding:.35rem .9rem; } html[data-motion=on] .film-foot { top:auto; bottom:1.7rem; font-size:.875rem; line-height:1.45; max-width:none; } html[data-motion=on] .film-copy:has(.film-foot) .film-beats li { bottom:6.4rem; min-height:22svh; } }
+@media (min-width:900px) { html[data-motion=on] .film[data-film=side] .film-still { inset-inline:17% auto; } } @media (max-width:899px) { html[data-motion=on] .film .film-still { height:72%; } }
+.strips h2 { font-size:1.7rem; } @media (min-width:900px) { .strips h2 { font-size:clamp(1.05rem,1.42vw,1.6rem); } .strips:not(:hover):not(:focus-within) > li:first-child h2, .strips > li:hover h2, .strips:not(:hover) > li:focus-within h2 { font-size:clamp(2.2rem,3.6vw,3.8rem); white-space:nowrap; } }

@@ -42,6 +42,10 @@ Shell: `. /d/daffa-tools/env.sh` first (C: is full; caches live on D:). One heav
 - [x] platform - [x] track - [x] about - [x] blog 8x2 - [x] help - [x] contact - [x] app
 - [x] privacy, terms, shipping-policy, delete-account - [x] 404, error, offline
 
+### Inner pages, second design round
+- [x] a 3D scroll film of its own on about, six services, pricing, merchants, drivers, how-it-works and seven countries; a living scene on track, platform and contact
+- [x] "Why this driver" on the platform page runs the real ranking engine - [x] waybill answers, road banners, flap tables, file cards
+
 ## 7 Portals
 - [x] auth screens
 - [x] merchant: overview, new, bulk, orders, detail, waybill, addresses, wallet, invoices, returns, analytics, team, api, support, settings

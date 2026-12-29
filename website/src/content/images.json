@@ -135,6 +135,22 @@
   "ar": "شارع مصري وخلفه الأهرامات ومسجد",
   "en": "An Egyptian street with pyramids and a mosque behind"
  },
+ "first-order": {
+  "src": "/images/first-order.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADQAQCdASoQAAwAA4BaJQBOgCHLhDroAAD+85pbt0Vuj+K7iFLYFZ1T4ajwD1/fDoJNj7YSakr1wUU3VZG4qN0f8iVz0JR+np8iINmCCASBHoirz3WgNtpAAAA=",
+  "ar": "متجر وردي عليه علامة موقع، وطرد بملصق، وشاحنة تنتظر",
+  "en": "A pink shop under a location pin, a labelled parcel and a waiting van"
+ },
+ "first-shift": {
+  "src": "/images/first-shift.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAQAgCdASoQAAwAA4BaJbACdAYv/adludLAAP71HjP9nY1/Xz9BZQmcXCX1y6hrDwhxgVCarbNufe9WT/8U5jY3nH7mMOfPTGj6kBdvzHl53FkTWTDc94J0tcniPC1Fa6qQAA==",
+  "ar": "سيارة صفراء تمر أمام هاتف كبير على الطريق",
+  "en": "A yellow car passing a giant phone beside the road"
+ },
  "hero": {
   "src": "/images/hero.webp",
   "w": 1920,
@@ -191,6 +207,14 @@
   "ar": "طرد وحيد في الصحراء خلفه أثر طريق متعرّج",
   "en": "A lone parcel in the desert at the end of a wandering trail"
  },
+ "meet": {
+  "src": "/images/meet.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoQAAwAA4BaJbACdAED9gt7IwAAAP71HZf3Y5krws40FSPOhHH/nSzGRdsqQ9TEQSIoBZkMSYUCi8GWiAmFczYQtNMx8SiuUVInKAAA",
+  "ar": "متجر في جهة وسيارة في الجهة الأخرى، وباب أزرق بينهما",
+  "en": "A shop on one side, a car on the other, and a blue door between them"
+ },
  "merchants": {
   "src": "/images/merchants.webp",
   "w": 1600,
@@ -230,6 +254,14 @@
   "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAwAA4BaJagCdAYtLi/1z56AAP72E80QbcojWztLEmWgFsKa4Z1hL8gnZMiTajMejtE98l8viRQp3yxiRN3is0mIqyuC6Zk9AkQ89vXjgAAA",
   "ar": "طبقات النظام مفصولة فوق بعضها",
   "en": "The layers of the system, separated and stacked"
+ },
+ "price-tower": {
+  "src": "/images/price-tower.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAABQAgCdASoQAAwAA4BaJYgCdH8AGOMfx+7VsgAA/vYTzojJqbPgaMjUzcbFecvZj+b0REn2lnzbeFO+O4cfCOU3Fb9i9RlDDNdY9PPhs3FQZd8T1eG7CRWmSydTsAAA",
+  "ar": "برج من ستة طوابق ملوّنة فوقه طرد، وسط مدينة ورقية",
+  "en": "A tower of six coloured floors with a parcel on top, in a paper city"
  },
  "qatar": {
   "src": "/images/qatar.webp",

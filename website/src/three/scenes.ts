@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { cardMaterial, INK, make, rand, type Theme } from "./kit";
 import { City, lightRig } from "./city";
+import { SETS } from "./sets";
 
 /** Every site image is a small paper world built here. No text, no logos, nobody in particular. */
-type Ctx = { scene: THREE.Scene; cam: THREE.PerspectiveCamera; theme: Theme; r: () => number; add: (g: THREE.BufferGeometry, x?: number, z?: number, ry?: number, s?: number, y?: number) => THREE.Mesh; road: (pts: [number, number][], w?: number, dashed?: boolean) => void; look: (from: [number, number, number], at: [number, number, number], fov?: number) => void; line: (pts: [number, number, number][], color?: string, r?: number) => void; ground: (color?: string, size?: number) => void };
-type Build = (c: Ctx) => void;
+export type Ctx = { scene: THREE.Scene; cam: THREE.PerspectiveCamera; theme: Theme; r: () => number; add: (g: THREE.BufferGeometry, x?: number, z?: number, ry?: number, s?: number, y?: number) => THREE.Mesh; road: (pts: [number, number][], w?: number, dashed?: boolean) => void; look: (from: [number, number, number], at: [number, number, number], fov?: number) => void; line: (pts: [number, number, number][], color?: string, r?: number) => void; ground: (color?: string, size?: number) => void };
+export type Build = (c: Ctx) => void;
 const C = INK;
 const paint = (m: THREE.Mesh, color: string, rough = 0.9) => { m.material = new THREE.MeshStandardMaterial({ color, roughness: rough, side: THREE.DoubleSide }); return m; };
 const coin = (r = 0.42, h = 0.13) => new THREE.CylinderGeometry(r, r, h, 40);
@@ -18,6 +19,7 @@ const country = (extra: Build, o: { walls?: string[]; glass?: boolean } = {}): B
 const desk: Build = (c) => { c.ground("#E3E7F5"); };
 
 export const SCENES: Record<string, Build> = {
+  ...SETS,
   hero: () => undefined, // handled by render(): it is the live city itself
   "same-day": (c) => { c.ground(); c.road([[-9, 3.5], [-2, 3.5], [1, 0.5], [9, 0.5]], 1.3, true); street(c, -2.4, 7, -5); street(c, 6.2, 3, -5.2); c.add(make.car(), -1.7, 3.35, 0.02, 1.15); c.add(make.parcel(0.5), -1.8, 3.35, 0.2, 1, 0.9); c.add(make.bike(), 4.2, 0.45, 0, 1.2); c.line([[-1, 0.06, 3.35], [0.2, 0.06, 2.4], [1.3, 0.06, 0.9], [3.4, 0.06, 0.45]]); c.look([7, 7, 11], [0, 0.5, 0.8], 32); },
   "next-day": (c) => { c.ground("#D8DDF0"); street(c, -3, 8, -6, ["#DDE2F5", C.card]); c.add(make.shop(C.carbon), -2.1, 0.2, 0.25, 1.7); for (let i = 0; i < 9; i++) c.add(make.parcel(0.55, i % 3 ? C.kraft : C.card, [C.pink, C.carbon, C.yellow][i % 3]), 0.5 + (i % 3) * 0.7, 0.5 + Math.floor(i / 3) * 0.7, 0); c.add(make.van(), 3.9, 1.3, Math.PI / 2.4, 1.5); c.look([6.5, 5.6, 9.4], [0.7, 0.6, 0.1], 32); },
@@ -53,15 +55,19 @@ export const SCENES: Record<string, Build> = {
   "blog-api": (c) => { c.ground("#D8DDF0"); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { c.add(new THREE.BoxGeometry(1.2, 0.5, 1), -2.4 + i * 1.6, -1.6 + j * 1.6, 0, 1, 0.25); (c.scene.children.at(-1) as THREE.Mesh).material = new THREE.MeshStandardMaterial({ color: [C.card, C.carbon, C.pink, C.yellow][(i + j) % 4], roughness: 0.92 }); if ((i * j) % 2 === 0) c.add(make.parcel(0.5), -2.4 + i * 1.6, -1.6 + j * 1.6, 0.4, 1, 0.5); } for (let j = 0; j < 3; j++) c.line([[-4.6, 0.06, -0.8 + j * 1.6 - 0.8], [4.6, 0.06, -0.8 + j * 1.6 - 0.8]], C.carbon, 0.07); c.look([4.4, 6, 7.6], [0, 0.4, 0], 32); },
 };
 
-export function render(renderer: THREE.WebGLRenderer, name: string, theme: Theme, w: number, h: number) {
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, w / h, 0.1, 120), night = theme === "dark" || name === "night" || name === "blog-ramadan", bg = new THREE.Color(night ? "#0B0E24" : "#F3F5FA"), mat = cardMaterial(), plain = new THREE.MeshStandardMaterial({ color: C.carbon, roughness: 0.9 }), r = rand([...name].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) >>> 0);
-  scene.background = bg; scene.fog = new THREE.Fog(bg, 17, 44); const sun = lightRig(scene, night ? "dark" : "light", 12, 4096); sun.position.set(-9, 7.5, 6.5); sun.shadow.radius = 7;
+/** Builds one world with its light and camera. The image renderer photographs it; the live pages keep it running. */
+export function compose(name: string, theme: Theme, aspect: number, shadow = 4096) {
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(33, aspect, 0.1, 120), night = theme === "dark" || name === "night" || name === "blog-ramadan", bg = new THREE.Color(night ? "#0B0E24" : "#F3F5FA"), mat = cardMaterial(), plain = new THREE.MeshStandardMaterial({ color: C.carbon, roughness: 0.9 }), r = rand([...name].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) >>> 0);
+  scene.background = bg; scene.fog = new THREE.Fog(bg, 17, 44); const sun = lightRig(scene, night ? "dark" : "light", 12, shadow); sun.position.set(-9, 7.5, 6.5); sun.shadow.radius = 7;
   const c: Ctx = { scene, cam, theme, r,
     add: (g, x = 0, z = 0, ry = 0, s = 1, y = 0) => { const m = new THREE.Mesh(g, g.getAttribute("color") ? mat : plain); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; scene.add(m); return m; },
     ground: (color = "#E4E8F6", size = 46) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: night ? "#161C44" : color, roughness: 1 })); m.receiveShadow = true; scene.add(m); bg.set(night ? "#0B0E24" : color).lerp(new THREE.Color(night ? "#0B0E24" : "#FFFFFF"), night ? 0 : 0.35); scene.background = bg; scene.fog = new THREE.Fog(bg, 16, 34); },
     road: (pts, wd = 1.4, dashed) => { for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i]!, pts[i + 1]!], len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = -Math.atan2(b[1] - a[1], b[0] - a[0]), m = new THREE.Mesh(new THREE.PlaneGeometry(len + wd * 0.5, wd).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: night ? "#2C3360" : C.road, roughness: 1 })); m.position.set((a[0] + b[0]) / 2, 0.012, (a[1] + b[1]) / 2); m.rotation.y = ang; m.receiveShadow = true; scene.add(m); if (dashed) for (let k = 0.4; k < len; k += 0.8) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.05).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: night ? "#8E9BFF" : C.card })); d.position.set(a[0] + ((b[0] - a[0]) * k) / len, 0.02, a[1] + ((b[1] - a[1]) * k) / len); d.rotation.y = ang; scene.add(d); } } },
     line: (pts, color = night ? "#8E9BFF" : C.carbon, rad = 0.055) => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, "catmullrom", 0.35), 160, rad, 10), new THREE.MeshStandardMaterial({ color, roughness: 0.7, emissive: night ? color : "#000", emissiveIntensity: night ? 0.7 : 0 })); m.castShadow = true; scene.add(m); },
     look: (from, at, fov = 33) => { cam.position.set(...from); cam.lookAt(...at); cam.fov = fov; } };
-  if (name === "hero") { const city = new City(theme, 280); city.order = 1; for (let i = 0; i < 40; i++) city.update(i * 0.3, 0.05); scene.add(city.group); bg.set(theme === "dark" ? "#0B0E24" : "#F3F5FA"); const tall = h > w; scene.fog = new THREE.Fog(bg, tall ? 30 : 24, tall ? 60 : 46); const k = tall ? 1.35 : 1; cam.position.set(13 * k, 14 * k, 15 * k); cam.lookAt(tall ? 0 : 4.6, tall ? 4.6 : -0.6, tall ? 0 : -4.6); cam.fov = 34; } else (SCENES[name] ?? SCENES.lost!)(c);
-  cam.aspect = w / h; if (h > w && name !== "hero") cam.fov *= 1.5; cam.updateProjectionMatrix(); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.03; renderer.setSize(w, h, false); renderer.render(scene, cam);
+  if (name === "hero") { const city = new City(theme, 280); city.order = 1; for (let i = 0; i < 40; i++) city.update(i * 0.3, 0.05); scene.add(city.group); bg.set(theme === "dark" ? "#0B0E24" : "#F3F5FA"); const tall = aspect < 1; scene.fog = new THREE.Fog(bg, tall ? 30 : 24, tall ? 60 : 46); const k = tall ? 1.35 : 1; cam.position.set(13 * k, 14 * k, 15 * k); cam.lookAt(tall ? 0 : 4.6, tall ? 4.6 : -0.6, tall ? 0 : -4.6); cam.fov = 34; } else (SCENES[name] ?? SCENES.lost!)(c);
+  if (aspect < 1 && name !== "hero") cam.fov *= 1.5; cam.updateProjectionMatrix(); return { scene, cam, sun, ctx: c, night };
+}
+export function render(renderer: THREE.WebGLRenderer, name: string, theme: Theme, w: number, h: number) {
+  const { scene, cam } = compose(name, theme, w / h); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.03; renderer.setSize(w, h, false); renderer.render(scene, cam);
 }
