@@ -26,3 +26,8 @@ select.field option { background:var(--surface); color:var(--ink); }
 .maplibregl-map { font:inherit !important; } .maplibregl-ctrl-group { border-radius:3px !important; background:var(--surface) !important; box-shadow:0 0 0 1px var(--line) !important; } .maplibregl-ctrl-group button + button { border-color:var(--line) !important; } [data-theme=dark] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter:invert(1); }
 .maplibregl-ctrl-attrib { background:color-mix(in srgb,var(--surface) 86%,transparent) !important; color:var(--ink) !important; font-size:11px; direction:ltr; } .maplibregl-ctrl-attrib a { color:inherit !important; }
 @media print { .shell-main { padding:0 !important; } }
+
+/* The merchant's day as a road: a vehicle stands only where real parcels are. */
+.day-road { position:relative; height:5.4rem; border-bottom:1.5rem solid #11153A; } .day-road::after { content:""; position:absolute; inset-inline:0; bottom:-.85rem; height:3px; background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 44px); }
+.day-road > span { position:relative; } .day-road i { position:absolute; bottom:-.55rem; inset-inline-start:0; z-index:1; } .day-road i.go { width:6.2rem; } [dir=rtl] .day-road i.go svg { transform:scaleX(-1); }
+html[data-motion=on] .day-road i.go { animation:day-go 5.5s ease-in-out infinite alternate; } html[data-motion=on] .day-road > span:nth-child(odd) i.go { animation-duration:7s; } @keyframes day-go { to { inset-inline-start:34%; } } html[data-motion=on] .day-road::after { animation:day-dash 1.6s linear infinite; } @keyframes day-dash { to { background-position-x:-44px; } }

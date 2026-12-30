@@ -58,3 +58,6 @@ html[data-motion=on] .meet-name { background:#11153A; color:#fff; padding:.35rem
 @media (max-width:899px) { html[data-motion=on] .film-title { top:5.4rem; background:var(--g); padding:.35rem .9rem; } html[data-motion=on] .film-foot { top:auto; bottom:1.7rem; font-size:.875rem; line-height:1.45; max-width:none; } html[data-motion=on] .film-copy:has(.film-foot) .film-beats li { bottom:6.4rem; min-height:22svh; } }
 @media (min-width:900px) { html[data-motion=on] .film[data-film=side] .film-still { inset-inline:17% auto; } } @media (max-width:899px) { html[data-motion=on] .film .film-still { height:72%; } }
 .strips h2 { font-size:1.7rem; } @media (min-width:900px) { .strips h2 { font-size:clamp(1.05rem,1.42vw,1.6rem); } .strips:not(:hover):not(:focus-within) > li:first-child h2, .strips > li:hover h2, .strips:not(:hover) > li:focus-within h2 { font-size:clamp(2.2rem,3.6vw,3.8rem); white-space:nowrap; } }
+
+/* A value that just changed in the request. */
+html[data-motion=on] .api-val { display:inline-block; animation:api-val .45s var(--ease-sheet); } @keyframes api-val { from { background:#FFD43B; color:#11153A; transform:translateY(-.35em); } }

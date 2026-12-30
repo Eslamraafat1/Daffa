@@ -24,8 +24,37 @@ const toggle = (c: Ctx, name: string, at: [number, number, number], s = 1) => { 
 export const TOWER = [60, 42, 15, 12, 10, 19], TOWER_TONE = [C.carbon, C.yellow, C.pink, C.kraft, C.card, C.night];
 export const towerHeights = (v: number[]) => { const sum = v.reduce((a, b) => a + b, 0) || 1; return v.map((x) => 0.24 + (x / sum) * 3.1); };
 export const PLOT = 9.5;
+/** A question mark on a 5 by 7 grid, one parcel to a square. */
+const MARK = [".###.", "#...#", "....#", "..##.", "..#..", ".....", "..#.."];
+export const SCREENS = ["new-order", "waybill", "wallet", "offer", "route", "proof"];
 
 export const SETS: Record<string, Build> = {
+  /* A phone as tall as a building. Until the real screens load it shows a card version of them. */
+  "app-film": (c) => {
+    c.ground("#F9D3DF", 70); c.road([[-16, 2.7], [16, 2.7]], 1.7, true);
+    for (let i = 0; i < 13; i++) { const x = -12 + i * 2; c.add(make.block(1.3 + c.r() * 0.3, 0.9 + c.r() * 1.9, 1.2, [C.card, C.sand, "#EEF1FA"][i % 3], [C.carbon, C.pink, C.yellow][i % 3]), x, -4.6 - (i % 2)); if (i % 4 === 1) c.add(make.palm(), x + 1, -2.9, i, 1.3); }
+    const g = prop(c, "phone", [0, 2.45, 0], [[slab(2.12, 4.34, 0.28, 0.3), C.night], [slab(1.9, 4.08, 0.05, 0.02), C.card, [0, 0, 0.13]]]); g.rotation.y = -0.3; g.children[1]!.name = "glass";
+    const ui = new THREE.Group(); ui.name = "ui"; g.add(ui); for (const [w, h, y, color] of [[1.9, 1.1, 1.49, C.carbon], [1.56, 0.62, 0.45, C.pink], [1.56, 0.62, -0.32, "#DDE2F5"], [1.56, 0.62, -1.09, C.yellow], [1.56, 0.4, -1.72, C.night]] as const) { const m = tint(new THREE.Mesh(slab(w, h, 0.05, 0.02)), color); m.position.set(0, y, 0.17); ui.add(m); }
+    pin(c, "pinA", -2.1, 0, 0.9, 0.8, C.pink); pin(c, "pinB", 2.2, 0, 0.7, 0.95); prop(c, "slip", [1.75, 2.6, 0.9], [[slab(1.25, 1.7, 0.06, 0.02), C.card], [slab(0.9, 0.15, 0.05), C.carbon, [0, 0.55, 0.05]], [slab(0.9, 0.08, 0.05), C.road, [0, 0.25, 0.05]], [slab(0.9, 0.08, 0.05), C.road, [0, 0.05, 0.05]], [slab(0.9, 0.4, 0.05, 0.01), C.night, [0, -0.45, 0.04]]]);
+    for (let i = 0; i < 12; i++) tint(c.add(new THREE.CylinderGeometry(0.36, 0.36, 0.13, 36), 1.55 + (i % 3) * 0.78, 1.1 - (i % 3) * 0.3, 0, 1, 0.07 + Math.floor(i / 3) * 0.14), i % 2 ? C.yellow : "#F2BF1C", `coin${i}`, 0.55);
+    named(c.add(make.parcel(0.95), -2, 1.2, 0.35), "parcel"); named(c.add(make.car(C.yellow), 5.4, 2.7, Math.PI, 1.5), "car"); stamp(c, "stamp", [1.9, 2.4, 1]); for (let i = 0; i < 4; i++) tint(c.add(slab(0.3, 0.4 + i * 0.36, 0.3, 0.05), -2.9 + i * 0.44, 1.5, 0, 1, (0.4 + i * 0.36) / 2), i < 1 ? C.yellow : "#5A639B", `bar${i}`);
+    for (const n of ["stamp", "slip", "bar0", "bar1", "bar2", "bar3"]) c.scene.getObjectByName(n)!.visible = false; c.look([2.6, 3.9, 10.2], [0, 2.2, 0], 34);
+  },
+  /* A question, built out of parcels, with a van driving round it looking for the answer. */
+  ask: (c) => {
+    c.ground("#AEB9FF", 60); const ring = tint(c.add(new THREE.RingGeometry(3.7, 5.1, 80).rotateX(-Math.PI / 2), 0, 0, 0, 1, 0.012), C.road, "ring"); ring.castShadow = false;
+    MARK.forEach((row, y) => [...row].forEach((k, x) => { if (k !== "#") return; const m = c.add(make.parcel(0.74, [C.kraft, C.card, C.yellow, C.pink][(x + y * 2) % 4], [C.carbon, C.pink, C.carbon, C.night][(x + y * 2) % 4]), (x - 2) * 0.76, 0, 0, 1, (6 - y) * 0.76); m.scale.y = 1 / 0.72; m.name = `q${y}-${x}`; }));
+    named(c.add(make.van(), -4.4, 0, Math.PI / 2, 1.25), "van"); named(c.add(make.car(C.yellow), 4.4, 0, -Math.PI / 2, 1.2), "car"); for (const [x, z, s] of [[-7, -3, 1.6], [6.9, -3.4, 1.7], [7.4, 2.4, 1.3], [-7.4, 2.6, 1.3]] as const) c.add(make.palm(), x, z, x, s); c.look([3.2, 5.4, 14.6], [0, 2.75, 0], 33);
+  },
+  /* A shop on one side, Daffa's helm on the other, and a wire that parcels travel along. */
+  wire: (c) => {
+    c.ground("#C9D1FB", 60); c.add(make.shop(C.pink), -5, -0.3, 0.3, 2.4); c.add(make.parcel(0.8), -3.2, 1.6, 0.4); c.add(make.parcel(0.55, C.card, C.pink), -2.5, 2, 0.9);
+    for (let i = 0; i < 5; i++) { tint(c.add(slab(2.6, 0.62, 2, 0.08), 5, -0.4, -0.25, 1, 0.36 + i * 0.7), i % 2 ? C.night : C.carbon, `rack${i}`); for (let k = 0; k < 4; k++) tint(c.add(new THREE.SphereGeometry(0.09, 16, 12), 4.05 + k * 0.32, 0.62 + k * 0.08, 0, 1, 0.36 + i * 0.7), [C.yellow, C.pink, C.card, C.yellow][(i + k) % 4]!, `lamp${i}-${k}`); }
+    const top = prop(c, "helm", [5, 4.75, -0.4], [[new THREE.TorusGeometry(0.72, 0.13, 16, 54), C.yellow], [new THREE.CylinderGeometry(0.2, 0.2, 0.26, 28).rotateX(Math.PI / 2), C.yellow]]); for (let i = 0; i < 8; i++) { const m = tint(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.05, 12).translate(0, 0.52, 0).rotateZ((i / 8) * Math.PI * 2)), C.night); m.castShadow = true; top.add(m); }
+    c.line([[-4.6, 2.6, 0.4], [-2.4, 3.9, 0.9], [0.4, 2.5, 1.3], [2.6, 3.4, 0.9], [4.2, 2.6, 0.5]], C.carbon, 0.07); for (let i = 0; i < 3; i++) named(c.add(make.parcel(0.6, [C.kraft, C.yellow, C.pink][i], C.carbon), -3 + i * 2.6, 0.9, 0.2, 1, 3.5), `load${i}`);
+    prop(c, "reply", [0.4, 1.6, 2], [[slab(1.2, 0.05, 1.5, 0.02), C.card], [slab(0.8, 0.05, 0.14, 0.02), C.carbon, [0, 0.03, -0.45]], [slab(0.8, 0.05, 0.07, 0.02), C.road, [0, 0.03, -0.15]], [slab(0.8, 0.05, 0.3, 0.02), C.night, [0, 0.03, 0.4]]]); for (let i = 0; i < 9; i++) c.add(make.block(1.2, 0.9 + c.r() * 1.8, 1.1, [C.card, "#EEF1FA"][i % 2], [C.carbon, C.pink, C.yellow][i % 3]), -8 + i * 2, -5.4 - (i % 2)); c.add(make.palm(), -7.4, 0.9, 0, 1.4); c.add(make.palm(), 7.6, 1.1, 1, 1.4);
+    c.look([1.4, 5, 19.5], [0, 2.75, 0], 32);
+  },
   "price-tower": (c) => {
     c.ground("#DDE2F5"); for (let i = 0; i < 9; i++) { const x = -7.2 + i * 1.8; if (Math.abs(x) > 1) c.add(make.block(1.2, 1 + c.r() * 1.9, 1.1, [C.card, "#EEF1FA", C.sand][i % 3], [C.pink, C.carbon, C.yellow][i % 3]), x, -2.8 - (i % 2) * 0.7); }
     c.road([[-14, 2.8], [14, 2.8]], 2, true); tint(c.add(slab(3.1, 0.14, 3.1), 0, 0, 0, 1, 0.07), "#B9C1E4"); let y = 0.14;

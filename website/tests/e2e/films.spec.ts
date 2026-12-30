@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 /** The scroll films tell their story step by step, and lose nothing when motion is off. */
-for (const [path, steps] of [["/about", 4], ["/pricing", 6], ["/how-it-works", 5], ["/services/same-day", 4], ["/coverage/egypt", 3]] as const) test(`film on ${path}`, async ({ page }) => {
+for (const [path, steps] of [["/about", 4], ["/pricing", 6], ["/how-it-works", 5], ["/services/same-day", 4], ["/coverage/egypt", 3], ["/app", 6]] as const) test(`film on ${path}`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" }); await page.goto(`/ar${path}`); const film = page.locator("[data-film]").first();
   const to = (q: number) => film.evaluate((f, q) => { const r = f.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * q, behavior: "instant" }); }, q);
   for (let i = 0; i < steps; i++) { await to((i + 0.5) / steps); await expect(film.locator(`[data-beat="${i}"]`).first()).toHaveAttribute("data-at", "now"); await expect(film.locator('[data-at="now"]').first()).toBeVisible(); }

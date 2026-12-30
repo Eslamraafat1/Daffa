@@ -40,3 +40,9 @@ test("the phone field keeps its text and focus while the page settles", async ({
   const asked = page.waitForRequest("**/api/v1/countries"); await page.goto("/en/sign-up"); await asked; const phone = page.locator('[name="phone"]'); await phone.focus(); await phone.evaluate((e) => { (e as HTMLElement & { same?: boolean }).same = true; }); await page.keyboard.type("0105"); go(); await expect(page.getByText("+20", { exact: true }).first()).toBeVisible(); await page.keyboard.type("5501133");
   await expect(phone).toHaveValue("01055501133"); await phone.fill(""); await page.keyboard.type("+201055501133"); await expect(phone).toHaveValue("+201055501133"); expect(await phone.evaluate((e) => (e as HTMLElement & { same?: boolean }).same)).toBe(true);
 });
+
+test("the API page sends a real request and shows the answer", async ({ page }) => {
+  await page.goto("/en/api-docs"); await page.getByRole("radio", { name: "Van" }).check({ force: true }); await expect(page.getByLabel("Request", { exact: true })).toContainText('"van"');
+  const back = page.waitForResponse((r) => r.url().endsWith("/api/v1/quote")); await page.getByRole("button", { name: "Send it for real" }).click(); const j = (await (await back).json()) as { priceMinor: number };
+  await expect(page.getByLabel("Response", { exact: true })).toContainText(String(j.priceMinor)); await expect(page.getByText("200", { exact: true })).toBeVisible();
+});

@@ -15,6 +15,22 @@
   "ar": "هاتفان بلون وردي وأصفر بجانب سيارة وطرود",
   "en": "A pink phone and a yellow phone beside a car and parcels"
  },
+ "app-film": {
+  "src": "/images/app-film.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAQCdASoQAAwAA4BaJbACdADpycAWSQAA/vTZV+YwchhKHEfGurt+Nl74vgGjsGGv/kKdn9mOKRA16p44WWQMb9Q1f4kbRbtsHA+IJwkl2yHKv1Eotux0DXT2QtkVEQTrggMDJJwAAA==",
+  "ar": "هاتف بطول العمارات وسط مدينة ورقية وردية، وحوله طرد وعملات",
+  "en": "A phone as tall as the buildings in a pink paper city, with a parcel and coins around it"
+ },
+ "ask": {
+  "src": "/images/ask.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAwAA4BaJaAC7AYuuzX64AD+79eUZ8GrScvD+WQBH55rlG5JYwIJnX+GBJu1bO8AhmsxaPj6QMebI2q9XbW+gQAAAA==",
+  "ar": "علامة استفهام مبنية من طرود ملوّنة وشاحنة تدور حولها",
+  "en": "A question mark built from coloured parcels, with a van circling it"
+ },
  "bahrain": {
   "src": "/images/bahrain.webp",
   "w": 1600,
@@ -203,7 +219,7 @@
   "src": "/images/lost.webp",
   "w": 1600,
   "h": 1200,
-  "blur": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADQAQCdASoQAAwAA4BaJQBOgCHQQAR8AAD+8ExhB0oagBc7slpOv52YdmxpbWLk1K61IPo3eDupnIAA",
+  "blur": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAwAA4BaJZACdAEOgjtDYAAA/vBMYQdKGoAXO7JaTr+dxu+SC8x/xpw7dyLgavAATxcte5vkt+9ZO8QAAA==",
   "ar": "طرد وحيد في الصحراء خلفه أثر طريق متعرّج",
   "en": "A lone parcel in the desert at the end of a wandering trail"
  },
@@ -318,5 +334,13 @@
   "blur": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAQCdASoQAAwAA4BaJZQAAumm7HO6e7gA/u49S2SNFozdr3jikZku56lCO7AWgLSlLKkZCENm897q4kuDMYQAgSjznxNg/RRtskCutelPx7deu5ut22OAAAA=",
   "ar": "أبراج زجاجية وبرج هواء تقليدي",
   "en": "Glass towers and a traditional wind tower"
+ },
+ "wire": {
+  "src": "/images/wire.webp",
+  "w": 1600,
+  "h": 1200,
+  "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACwAQCdASoQAAwAA4BaJQAAXOL4cUUAAP7zcg7HuaSXwAcLrUi31HYn3kYfV6UG0woMh+MXNM5jDIGzV1Yksxp/zxvNiQAA",
+  "ar": "متجر وخادم أزرق بينهما سلك تسافر عليه الطرود",
+  "en": "A shop and a blue server joined by a wire that parcels travel along"
  }
 }

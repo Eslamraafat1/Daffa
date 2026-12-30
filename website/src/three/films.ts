@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { compose, type Ctx } from "./scenes";
-import { PLOT, TOWER, towerHeights } from "./sets";
+import { PLOT, SCREENS, TOWER, towerHeights } from "./sets";
+import { signal } from "./signal";
 import { INK as C } from "./kit";
 
 /** What happens in each world as the page scrolls. `p` is the scroll (0 to 1), `b` the step it is on (0 to n), `t` seconds, `px`/`py` the pointer (-1 to 1), `spin` how far the visitor dragged. */
@@ -8,7 +9,7 @@ export type Frame = { p: number; b: number; t: number; dt: number; px: number; p
 type V = [number, number, number];
 export type Shot = [from: V, at: V, fov?: number];
 type Kit = { scene: THREE.Scene; c: Ctx; sun: THREE.DirectionalLight; get: (n: string) => THREE.Object3D; narrow: boolean; near: (x: number, z: number, y?: number) => THREE.Object3D; sky: (c: THREE.ColorRepresentation) => void; data?: number[] };
-type Film = { shots: Shot[]; run?: (k: Kit) => (f: Frame) => void; chase?: (f: Frame) => V };
+type Film = { shots: Shot[]; /** The page around the words takes the colour of the sky. */ paper?: boolean; run?: (k: Kit) => (f: Frame) => void; chase?: (f: Frame) => V };
 
 const { clamp, lerp, smoothstep: seg } = THREE.MathUtils, on = (x: number) => clamp(x, 0, 1), back = (x: number) => { const u = on(x) - 1; return 1 + 2.4 * u * u * u + 1.4 * u * u; };
 const curve = (pts: [number, number][], tension = 0.35) => new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "catmullrom", tension);
@@ -25,7 +26,61 @@ const country: Film = { shots: COUNTRY_SHOTS, run: (k) => {
   return ({ p, t }) => { ride(van, there, 0.62 + p * 0.38, t); ride(car, other, (0.38 + p * 0.5 + t * 0.012) % 1, t); boats.forEach((o) => { o.rotation.z = Math.sin(t * 1.3) * 0.05; }); };
 } };
 
+/** The phone's glass: one real screen slides over the last. Drawn flat, so the text stays sharp. */
+function glass(lang: string, flip: boolean) {
+  const load = new THREE.TextureLoader(), blank = new THREE.Texture(), maps = SCREENS.map((s) => { const t = load.load(`/captures/app-${s}-${lang}.webp`, () => { t.userData.ready = true; }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
+  const m = new THREE.ShaderMaterial({ transparent: true, uniforms: { a: { value: blank }, b: { value: blank }, k: { value: 1 }, flip: { value: flip ? 1 : 0 } }, vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+    fragmentShader: "varying vec2 v; uniform sampler2D a, b; uniform float k, flip; void main() { vec2 q = abs(v - .5) * vec2(1.9, 4.11) - vec2(.95, 2.055) + .2; if (length(max(q, 0.)) > .2) discard; vec2 u = vec2(mix(v.x, 1. - v.x, flip), v.y); float e = 1. - k * 1.06; vec4 c = u.y > e + .06 * (1. - k) || k >= 1. ? texture2D(b, u) : texture2D(a, vec2(u.x, min(1., u.y + k * .12))); if (k > 0. && k < 1. && abs(u.y - e) < .008) c = vec4(.02, .037, .69, 1.); gl_FragColor = vec4(c.rgb, 1.); #include <colorspace_fragment>\n }".replace("#include", "\n#include") });
+  return { m, maps };
+}
+
 export const FILMS: Record<string, Film> = {
+  /* Three screens for the shop, three for the driver, and what each one sets in motion around the phone. */
+  "app-film": {
+    shots: [[[2.8, 3.6, 9.6], [0, 2.3, 0], 34], [[-2.2, 3.1, 9], [0.3, 2.5, 0], 34], [[3.6, 3.4, 9.8], [0.4, 2.4, 0], 34], [[-3.4, 2.6, 9.6], [0.2, 2.1, 0.4], 35], [[2.4, 6.2, 9.4], [0, 1.9, 0.2], 35], [[-1.6, 2.9, 9.9], [0, 2.45, 0], 34]], paper: true,
+    run: ({ get, sky, data, sun, scene }) => {
+      const g = get("phone"), ui = get("ui"), pane = get("glass") as THREE.Mesh, slip = get("slip"), parcel = get("parcel"), car = get("car"), st = get("stamp"), pins = [get("pinA"), get("pinB")], coins = Array.from({ length: 12 }, (_, i) => get(`coin${i}`)), cy = coins.map((o) => o.position.y), bars = [0, 1, 2, 3].map((i) => get(`bar${i}`) as THREE.Mesh), way = curve([[14, 2.7], [-14, 2.7]]), ground = scene.children.find((o) => (o as THREE.Mesh).geometry?.type === "PlaneGeometry") as THREE.Mesh, land = ground.material as THREE.MeshStandardMaterial, s0 = sun.intensity;
+      const real = typeof document === "undefined" ? null : glass(data?.[0] ? "en" : "ar", !!data?.[1]), screen = real && new THREE.Mesh(new THREE.PlaneGeometry(1.9, 4.11), real.m); if (screen) { screen.position.z = 0.165; screen.visible = false; g.add(screen); }
+      const day = col("#FBE3EA", "#FFF0BC"), floor = col("#F9D3DF", "#FFE68C"), dusk = new THREE.Color("#1A2047"), tone = new THREE.Color(), lit = new THREE.Color(C.yellow), off = new THREE.Color("#5A639B"), mark = pane.position.z;
+      return ({ b, t, spin }) => {
+        const i = clamp(Math.floor(b + 0.12), 0, 5), k = i ? seg(b + 0.12 - i, 0, 0.26) : 1, drv = seg(b, 2.75, 3.15), night = seg(b, 4.7, 5.1), show = (n: number) => seg(b, n - 0.18, n + 0.12) * (1 - seg(b, n + 0.82, n + 1.02));
+        if (real && screen && real.maps[i]!.userData.ready && real.maps[Math.max(0, i - 1)]!.userData.ready) { screen.visible = true; ui.visible = false; pane.position.z = mark - 0.02; real.m.uniforms.a!.value = real.maps[Math.max(0, i - 1)]!; real.m.uniforms.b!.value = real.maps[i]!; real.m.uniforms.k!.value = k; }
+        tone.copy(day(drv)).lerp(dusk, night); sky(tone); land.color.copy(floor(drv)).lerp(dusk, night); sun.intensity = s0 * (1 - night * 0.62);
+        g.rotation.y = Math.sin(b * 1.35 - 0.4) * 0.36 + spin; g.position.y = 2.45 + Math.sin(t * 0.9) * 0.05; g.rotation.z = Math.sin(t * 0.7) * 0.012;
+        const map = Math.max(1 - seg(b, 0.8, 1), show(4)); pins.forEach((o, n) => { grow(o, on(map * 1.4 - n * 0.3)); o.position.y = Math.abs(Math.sin(t * 2.2 + n)) * 0.09; });
+        const tear = seg(b, 1.25, 1.7), sl = seg(b, 0.85, 1.1) * (1 - seg(b, 1.85, 2.02)); slip.visible = sl > 0.01; slip.position.set(1.75 + tear * 0.3, 3.3 - tear * 1.6 + (1 - sl) * 2.4, 0.9 + tear * 0.6); slip.rotation.set(-tear * 0.5, -0.25, Math.sin(tear * Math.PI) * 0.35);
+        parcel.visible = b < 2.9 || b > 4.85; hop(parcel, [-2, 0, 1.2], [-2, 0, 1.2], (t * 0.45) % 1, b > 0.9 && b < 2 ? 0.35 : 0.06);
+        coins.forEach((o, n) => { const q = seg(b, 1.88 + n * 0.035, 2.08 + n * 0.035) * (1 - seg(b, 2.8, 2.98)); o.visible = q > 0.01; o.position.y = cy[n]! + (1 - q) * 5; o.rotation.x = (1 - q) * 6; });
+        car.visible = b > 2.6; ride(car, way, seg(b, 2.6, 4.9) * 0.86, t); grow(st, show(5)); st.position.y = 1.15 + Math.abs(Math.cos(clamp((b - 5) * 5, 0, 3.4))) * 1.2;
+        bars.forEach((o, n) => { grow(o, seg(b, 4.75 + n * 0.05, 4.95 + n * 0.05)); (o.material as THREE.MeshStandardMaterial).color.copy(n <= Math.floor((t * 0.8) % 5) - 1 ? lit : off); });
+      };
+    },
+  },
+  /* The question answers back: each key pressed sends a ripple through it. */
+  ask: {
+    shots: [],
+    run: ({ scene, get }) => {
+      const q = scene.children.filter((o) => /^q\d/.test(o.name)), home = q.map((o) => o.position.clone()), van = get("van"), car = get("car"); let seen = signal.ask, wave = 9;
+      const round = (o: THREE.Object3D, a: number, r: number) => { o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.rotation.y = -a - Math.PI / 2; };
+      return ({ t, dt }) => { if (signal.ask !== seen) { seen = signal.ask; if (wave > 0.35) wave = 0; } wave += dt; round(van, t * 0.42, 4.4); round(car, t * 0.42 + Math.PI, 4.4);
+        q.forEach((o, i) => { const h = home[i]!, w = wave - h.y * 0.09 - Math.abs(h.x) * 0.05, j = w > 0 && w < 0.5 ? Math.sin((w / 0.5) * Math.PI) : 0, turn = (t * 0.16 + i * 0.37) % 6; o.position.set(h.x, h.y + Math.sin(t * 1.1 + h.y) * 0.015, h.z + j * 0.75); o.rotation.y = turn < 1 ? seg(turn, 0, 1) * Math.PI * 2 : 0; }); };
+    },
+  },
+  /* Parcels stream along the wire. A real request from the page sends one ahead at full speed, and the answer flies home. */
+  wire: {
+    shots: [],
+    run: ({ scene, get }) => {
+      const way = new THREE.CatmullRomCurve3([[-4.6, 2.6, 0.4], [-2.4, 3.9, 0.9], [0.4, 2.5, 1.3], [2.6, 3.4, 0.9], [4.2, 2.6, 0.5]].map(([x, y, z]) => new THREE.Vector3(x, y, z)), false, "catmullrom", 0.35), loads = [0, 1, 2].map((i) => get(`load${i}`)), reply = get("reply"), helm = get("helm"), lamps = scene.children.filter((o) => o.name.startsWith("lamp")) as THREE.Mesh[], P = new THREE.Vector3(); let seen = signal.wire, back = signal.reply, out = 9, home = 9, turn = 0;
+      return ({ t, dt, spin }) => {
+        if (signal.wire !== seen) { seen = signal.wire; out = 0; } if (signal.reply !== back) { back = signal.reply; home = -Math.max(0, 0.75 - out); } out += dt; home += dt;
+        loads.forEach((o, i) => { const u = i === 0 && out < 0.8 ? seg(out, 0, 0.8) : (t * 0.07 + i / 3) % 1; way.getPointAt(on(u), P); o.position.set(P.x, P.y - 0.5, P.z); o.rotation.y = t * 0.6 + i; o.visible = i !== 0 || out < 0.8 || out > 2.6; });
+        const busy = out > 0.6 && home < 0.3 ? 1 : 0; turn += dt * (0.35 + busy * 7); helm.rotation.z = turn + spin; lamps.forEach((m, i) => { m.scale.setScalar(1 + 0.55 * Math.max(0, Math.sin(t * (busy ? 16 : 2.4) + i * 1.9))); });
+        const q = on(home / 1.1); reply.visible = home > 0 && home < 7; hop(reply, [4.2, 2.6, 0.9], [-1, 0.45, 3.1], q, 1.9); reply.rotation.set(0.2 + (1 - q) * 2.2, (1 - q) * 3, 0);
+      };
+    },
+  },
+  /* Round and round, and the parcel is right there. */
+  lost: { shots: [], run: ({ near }) => { const car = near(2.7, 0.6), parcel = near(0, 0.6); return ({ t }) => { const a = t * 0.55, r = 2.7 + Math.sin(t * 0.23) * 0.25; car.position.set(Math.cos(a) * r, Math.abs(Math.sin(t * 9)) * 0.012, 0.6 + Math.sin(a) * r); car.rotation.y = -a - Math.PI / 2; parcel.position.y = Math.max(0, Math.sin(t * 3.2)) * (Math.sin(t * 0.8) > 0.2 ? 0.3 : 0); parcel.rotation.y = 0.5 + Math.sin(t * 0.8) * 0.4; }; } },
   /* The cars exist, the drivers exist, the orders never stop. Then the helm turns, and every vehicle falls into line. */
   "about-helm": {
     shots: [[[2.6, 1.5, 7.2], [1.6, 0.6, 1.4], 38], [[-5.8, 2.6, 7], [-0.6, 0.6, 0.6], 38], [[4.6, 8.6, 9.6], [0, 0.4, 0.4], 36], [[1.2, 5, 11.6], [0, 1.5, 0], 34]],
@@ -168,5 +223,5 @@ export function start(name: string, film: boolean, aspect: number, shadow: numbe
     else { pos.copy(from); look.copy(aim); side.copy(pos).sub(look).applyAxisAngle(up, (x.p - 0.5) * -0.2); pos.copy(look).add(side); }
     side.copy(pos).sub(look); const r = side.length(); side.applyAxisAngle(up, -lean.x * (film ? 0.05 : 0.11)); side.y += lean.y * r * 0.035; pos.copy(look).add(side); cam.position.copy(pos); cam.up.copy(up); cam.lookAt(look); return F;
   };
-  return { scene, cam, sun, frame };
+  return { scene, cam, sun, frame, paper: film && !!f?.paper };
 }

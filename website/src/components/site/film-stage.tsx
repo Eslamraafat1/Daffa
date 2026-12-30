@@ -5,7 +5,7 @@ import { Gate } from "../three/gate";
 import type { FilmProps } from "../three/film-scene";
 const load = () => import("../three/film-scene");
 /** The live canvas over a picture. */
-export function Alive({ name, eager }: { name: string; eager?: boolean }) { const [props] = useState<FilmProps>(() => ({ name })); return <Gate load={load} props={props} eager={eager} className="absolute inset-0" />; }
+export function Alive({ name, eager, flip }: { name: string; eager?: boolean; flip?: boolean }) { const [props] = useState<FilmProps>(() => ({ name, flip })); return <Gate load={load} props={props} eager={eager} className="absolute inset-0" />; }
 /** The live canvas of a film, plus the one job the page needs without 3D: showing the step the scroll has reached. */
 export function FilmStage({ name, beats, data, flip }: { name: string; beats: number; data?: number[]; flip: boolean }) {
   const mark = useRef<HTMLSpanElement>(null), [props] = useState<FilmProps>(() => ({ name, film: true, beats, data, flip }));
