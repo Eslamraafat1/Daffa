@@ -1,0 +1,27 @@
+import { expect, test, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+/** Each person signs in once: the server allows only a few sign-ins a minute. */
+const known = new Map<string, Awaited<ReturnType<import("@playwright/test").BrowserContext["cookies"]>>>();
+const enter = async (page: Page, who: string, baseURL: string) => { await page.addInitScript(() => localStorage.setItem("daffa-privacy", "1")); const had = known.get(who); if (had) { await page.context().addCookies(had); return; } await page.context().setExtraHTTPHeaders({ origin: baseURL }); const r = await page.request.post("/api/auth/sign-in/email", { data: { email: `${who}@demo.daffa.example`, password: "Daffa-demo-2026" } }); expect(r.ok(), await r.text()).toBeTruthy(); known.set(who, await page.context().cookies()); await page.context().setExtraHTTPHeaders({}); };
+const wide = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const HOMES = [["admin", "/ops", 7], ["merchant", "/merchant", 6]] as const;
+for (const [who, path, stops] of HOMES) for (const l of ["ar", "en"]) test(`${l}${path} shows real numbers, fits every screen and is accessible`, async ({ page, baseURL }) => {
+  await enter(page, who, baseURL!); const err: string[] = []; page.on("pageerror", (e) => err.push(e.message)); await page.emulateMedia({ reducedMotion: "reduce" });
+  const seen: string[] = []; for (const [w, h] of [[360, 780], [1366, 768]] as const) for (const colorScheme of ["light", "dark"] as const) {
+    await page.setViewportSize({ width: w, height: h }); await page.emulateMedia({ colorScheme }); await page.goto(`/${l}${path}`); await expect(page.locator("[data-stop]")).toHaveCount(stops); await expect(page.locator("[data-stop] .sr-only").filter({ hasText: /^[1-9]/ }).first()).toBeAttached(); await expect(page.locator("h1")).toHaveCount(1); expect(await wide(page), `${w} ${colorScheme}`).toBeLessThanOrEqual(0); await page.waitForTimeout(400);
+    const r = await new AxeBuilder({ page }).exclude(".maplibregl-map").analyze(); seen.push(...r.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => `${w} ${colorScheme} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`)); }
+  expect(seen).toEqual([]); expect(err).toEqual([]);
+});
+test("choosing a stop moves the whole control room to that country", async ({ page, baseURL }) => {
+  await enter(page, "admin", baseURL!); await page.setViewportSize({ width: 1366, height: 900 }); await page.goto("/en/ops"); const sa = page.locator('[data-stop="SA"] button'), board = page.waitForResponse((r) => r.url().includes("/ops/board?country=SA")); await expect(page.locator('[data-stop="SA"] .sr-only').first()).toHaveText(/[1-9]/);
+  if (await page.locator("[data-harbour][data-live]").count()) expect((await page.locator(".harbour-view").boundingBox())!.height, "the scene has room").toBeGreaterThan(300);
+  await sa.click(); const b = (await (await board).json()) as { orders: { country: string }[]; hours: unknown[] }; expect(b.orders.every((o) => o.country === "SA")).toBe(true); expect(b.hours).toHaveLength(24); await expect(sa).toHaveAttribute("aria-pressed", "true"); await expect(page).toHaveURL(/c=SA/); await page.getByRole("button", { name: "All countries" }).click(); await expect(sa).toHaveAttribute("aria-pressed", "false");
+});
+test("the control room follows a change made by someone else, without a reload", async ({ page, baseURL }) => {
+  await enter(page, "admin", baseURL!); await page.goto("/en/ops"); const failed = page.getByRole("link", { name: /Failed/ }).first(), n = async () => Number(await failed.locator(".sr-only").first().textContent()); await expect.poll(n).toBeGreaterThan(0); const was = await n(), b = (await (await page.request.get("/api/v1/ops/board")).json()) as { orders: { id: string; status: string }[] };
+  await expect(page.getByText("Live", { exact: true }).first()).toBeAttached({ timeout: 20_000 }); const r = await page.request.post(`/api/v1/orders/${b.orders.find((o) => o.status === "delivery_failed")!.id}/move`, { data: { to: "rescheduled" }, headers: { origin: baseURL!, "idempotency-key": `dash-${Date.now()}` } }); expect(r.ok(), await r.text()).toBeTruthy(); await expect.poll(n, { timeout: 15_000 }).toBe(was - 1);
+});
+for (const [who, paths] of [["admin", ["/ops/dispatch", "/ops/orders", "/ops/applications", "/ops/drivers", "/ops/merchants", "/ops/zones", "/ops/cod", "/ops/payouts", "/ops/ledger", "/ops/pricing", "/ops/analytics", "/ops/tickets", "/ops/leads", "/ops/testimonials", "/ops/users", "/ops/audit", "/ops/settings"]], ["merchant", ["/merchant/orders", "/merchant/orders/new", "/merchant/orders/import", "/merchant/returns", "/merchant/addresses", "/merchant/wallet", "/merchant/invoices", "/merchant/analytics", "/merchant/team", "/merchant/developers", "/merchant/support", "/merchant/settings"]]] as const) test(`every ${who} page opens cleanly on a phone`, async ({ page, baseURL }) => {
+  await enter(page, who, baseURL!); await page.setViewportSize({ width: 360, height: 780 }); const err: string[] = []; page.on("pageerror", (e) => err.push(e.message));
+  for (const p of paths) { await page.goto(`/ar${p}`); await expect(page.locator("h1"), p).toHaveCount(1); await expect(page.locator("main .skeleton"), p).toHaveCount(0); expect(await wide(page), p).toBeLessThanOrEqual(0); } expect(err).toEqual([]);
+});

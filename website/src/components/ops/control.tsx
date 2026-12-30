@@ -1,42 +1,55 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { STATUS_LABELS, type OrderDTO } from "@/contract";
 import { api, useAct, useApi } from "@/lib/api";
 import { cn, type L } from "@/lib/cn";
 import { useLiveEvent } from "@/lib/live";
 import { Link, useRouter } from "@/i18n/routing";
-import { Ago, Btn, Code, DataTable, Empty, fmtDate, Icon, Load, MapView, Mark, Money, PageHead, Panel, parcels, StatusMark, toast, useFilters, useL, VEHICLE_LABELS, type Col, type LngLat, type MapLine, type MapMarker } from "../portal";
-import { City, cleanName, COUNTRIES, CountryTabs, Demo, DISPATCH, failText, orderHref, ORDER_PATHS, Tel, useCan, useOpsMove, Sep } from "./common";
+import { Ago, Btn, Code, DataTable, Empty, fmtDate, Icon, Load, MapView, Mark, Money, Counter, HarbourHead, Panel, parcels, StatusMark, TimeChart, toast, TZ, useFilters, useL, VEHICLE_LABELS, type Col, type LngLat, type MapLine, type MapMarker } from "../portal";
+import { City, cleanName, COUNTRIES, COUNTRY_CODES, CountryTabs, Demo, DISPATCH, failText, orderHref, ORDER_PATHS, Tel, useCan, useOpsMove, Sep } from "./common";
+import { Vehicle } from "../site/vehicle";
 import type { Alert, Board, BoardDriver, BoardOrder } from "./types";
 
 export function Control() {
-  const { t } = useL(), [f, setF] = useFilters(["c"] as const), c = COUNTRIES[f.c] ? f.c : "", q = useApi<Board>("/ops/board", c ? { country: c } : {}), can = useCan();
-  const open = q.data?.countries.filter((x) => !c || x.code === c).reduce((a, x) => a + x.open, 0);
+  const [f, setF] = useFilters(["c"] as const), c = COUNTRIES[f.c] ? f.c : "", q = useApi<Board>("/ops/board", c ? { country: c } : {}, { placeholderData: (x) => x }), pick = (x: string) => setF({ c: x });
   return (
     <>
-      <PageHead title={open === undefined ? t({ ar: "غرفة التحكم", en: "Control room" }) : open ? t({ ar: `${parcels(open, "ar")} مفتوحة الآن`, en: `${parcels(open, "en")} open right now` }) : t({ ar: "لا شحنات مفتوحة الآن", en: "Nothing open right now" })} actions={<><Btn href="/ops/orders" icon="parcel">{t({ ar: "كل الشحنات", en: "All orders" })}</Btn>{can(DISPATCH) && <Btn href={c ? `/ops/dispatch?c=${c}` : "/ops/dispatch"} kind="primary" icon="route" className="max-md:hidden">{t({ ar: "افتح لوحة التوزيع", en: "Open the board" })}</Btn>}</>} />
-      <div className="mb-5"><CountryTabs all value={c} onChange={(x) => setF({ c: x })} counts={q.data && Object.fromEntries(q.data.countries.map((x) => [x.code, x.open]))} /></div>
-      <Load q={q} rows={10}>{(b) => <Room b={b} c={c} pick={(x) => setF({ c: x })} />}</Load>
+      <Quay b={q.data} c={c} pick={pick} />
+      <div className="mb-5 md:hidden"><CountryTabs all value={c} onChange={pick} counts={q.data && Object.fromEntries(q.data.countries.map((x) => [x.code, x.open]))} /></div>
+      <Load q={q} rows={10}>{(b) => <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-6 transition-opacity lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_25rem]", q.isPlaceholderData && "opacity-50")}>
+        <div className="min-w-0 space-y-6"><LiveMap key={c} b={b} c={c} pick={pick} /><Tide b={b} c={c} /><Waiting b={b} /></div>
+        <div className="min-w-0 space-y-6"><Decisions alerts={b.alerts} orders={b.orders} drivers={b.drivers} /><Crew b={b} /><Wire b={b} /></div>
+      </div>}</Load>
     </>
   );
 }
-
-function Room({ b, c, pick }: { b: Board; c: string; pick: (c: string) => void }) {
-  const { t } = useL(), n = (s: OrderDTO["status"][]) => b.orders.filter((o) => s.includes(o.status)).length, here = b.countries.filter((x) => !c || x.code === c), online = here.reduce((a, x) => a + x.online, 0), all = here.reduce((a, x) => a + x.drivers, 0), at = c ? `&country=${c}` : "";
-  const cells: { k: string; v: string | number; href: string; bad?: boolean }[] = [
+/** The network as a harbour: a stop for each country, a box for each open parcel, a vehicle for each driver on shift. */
+function Quay({ b, c, pick }: { b?: Board; c: string; pick: (c: string) => void }) {
+  const { t, l } = useL(), can = useCan(), here = b?.countries.filter((x) => !c || x.code === c) ?? [], sum = (k: "open" | "online" | "drivers") => here.reduce((a, x) => a + x[k], 0), open = sum("open"), at = c ? `&country=${c}` : "", n = (s: OrderDTO["status"][]) => b?.orders.filter((o) => s.includes(o.status)).length ?? 0, on = b?.drivers.filter((d) => d.online) ?? [];
+  const cells = [
     { k: t({ ar: "تنتظر سائقًا", en: "Waiting" }), v: n(["confirmed", "offering"]), href: `/ops/orders?status=confirmed${at}` }, { k: t({ ar: "ينتظرها التاجر", en: "To collect" }), v: n(["assigned"]), href: `/ops/orders?status=assigned${at}` },
     { k: t({ ar: "في الطريق", en: "On the road" }), v: n(["picked_up", "in_transit", "rescheduled"]), href: `/ops/orders?status=in_transit${at}` }, { k: t({ ar: "خرجت للتسليم", en: "Out for delivery" }), v: n(["out_for_delivery"]), href: `/ops/orders?status=out_for_delivery${at}` },
-    { k: t({ ar: "تعذّر تسليمها", en: "Failed" }), v: n(["delivery_failed"]), href: `/ops/orders?status=delivery_failed${at}`, bad: true }, { k: t({ ar: "سُلّمت في 24 ساعة", en: "Delivered, 24 h" }), v: b.last24h.delivered, href: `/ops/orders?status=delivered${at}` }, { k: t({ ar: "سائق في الوردية", en: "Drivers on shift" }), v: `${online}/${all}`, href: `/ops/drivers?${c ? `country=${c}` : ""}` },
+    { k: t({ ar: "تعذّر تسليمها", en: "Failed" }), v: n(["delivery_failed"]), href: `/ops/orders?status=delivery_failed${at}`, bad: true }, { k: t({ ar: "سُلّمت في 24 ساعة", en: "Delivered, 24 h" }), v: b?.last24h.delivered ?? 0, href: `/ops/orders?status=delivered${at}` }, { k: t({ ar: "سائق في الوردية", en: "Drivers on shift" }), v: `${sum("online")}/${sum("drivers")}`, href: `/ops/drivers?${c ? `country=${c}` : ""}` },
   ];
-  return (
-    <>
-      <ol className="mb-6 grid grid-cols-2 border-y-2 border-ink min-[480px]:grid-cols-4 xl:grid-cols-7">{cells.map((x, i) => <li key={x.k} className={cn("border-line max-xl:border-b xl:border-e xl:last:border-e-0", i % 2 === 0 && "max-[479px]:border-e", i % 4 !== 3 && "min-[480px]:max-xl:border-e", i === 6 && "max-[479px]:col-span-2")}><Link href={x.href} className="flex h-full items-baseline justify-between gap-2 px-3 py-2.5 hover:bg-surface xl:block"><span className={cn("print order-2 text-[2.1rem] leading-none xl:block xl:text-[2.6rem]", x.bad && Number(x.v) > 0 && "text-bad", !x.v && "text-muted")}><bdi dir="ltr">{x.v}</bdi></span><span className="text-[.95rem] leading-snug xl:mt-1 xl:block">{x.k}</span></Link></li>)}</ol>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
-        <div className="min-w-0 space-y-6"><LiveMap key={c} b={b} c={c} pick={pick} /><Waiting b={b} /></div>
-        <div className="min-w-0 space-y-6"><Decisions alerts={b.alerts} orders={b.orders} drivers={b.drivers} /><Wire b={b} /></div>
-      </div>
-    </>
-  );
+  return <HarbourHead kind="ops" label={t({ ar: "الشحنات المفتوحة في كل بلد", en: "Open parcels in each country" })} fleet={on.map((d) => (d.vehicle === "bike" || d.vehicle === "van" ? d.vehicle : "car"))}
+    title={!b ? t({ ar: "غرفة التحكم", en: "Control room" }) : open ? t({ ar: `${parcels(open, "ar")} مفتوحة الآن`, en: `${parcels(open, "en")} open right now` }) : t({ ar: "لا شحنات مفتوحة الآن", en: "Nothing open right now" })}
+    lead={<Clock l={l} c={c} />} actions={<>{c && <Btn icon="close" onClick={() => pick("")} className="max-md:hidden">{t({ ar: "كل البلدان", en: "All countries" })}</Btn>}<Btn href="/ops/orders" icon="parcel" className="max-md:hidden">{t({ ar: "كل الشحنات", en: "All orders" })}</Btn>{can(DISPATCH) && <Btn href={c ? `/ops/dispatch?c=${c}` : "/ops/dispatch"} kind="primary" icon="route" className="max-md:hidden">{t({ ar: "افتح لوحة التوزيع", en: "Open the board" })}</Btn>}</>}
+    stops={COUNTRY_CODES.map((k) => { const x = b?.countries.find((y) => y.code === k); return { id: k, label: t(COUNTRIES[k]!), n: x?.open ?? 0, bad: x?.stuck, note: t({ ar: `تعذّر تسليم ${x?.stuck ?? 0}`, en: `${x?.stuck ?? 0} failed` }), on: k === c, onPick: () => pick(k === c ? "" : k) }; })}
+    hit={(m) => (m.type === "order" ? COUNTRY_CODES.indexOf(b?.orders.find((o) => o.id === m.orderId)?.country ?? "") : -1)}>
+    <ol className="grid grid-cols-2 min-[480px]:grid-cols-4 xl:grid-cols-7">{cells.map((x, i) => <li key={x.k} className={cn("border-line max-xl:border-b xl:border-e xl:last:border-e-0", i % 2 === 0 && "max-[479px]:border-e", i % 4 !== 3 && "min-[480px]:max-xl:border-e", i === 6 && "max-[479px]:col-span-2")}><Counter {...x} /></li>)}</ol>
+  </HarbourHead>;
+}
+/** The time where the work is: the chosen country, or the viewer's own clock. */
+function Clock({ l, c }: { l: string; c: string }) { const { t } = useL(), [now, set] = useState<Date | null>(null); useEffect(() => { const f = () => set(new Date()); f(); const id = setInterval(f, 1000); return () => clearInterval(id); }, []); const zone = c ? TZ[c] : undefined; return now && <span className="flex flex-wrap items-baseline gap-x-3"><time dateTime={now.toISOString()} className="print text-[1.9rem] leading-none text-ink"><bdi dir="ltr">{now.toLocaleTimeString("en-GB", { timeZone: zone })}</bdi></time><span>{fmtDate(now, l, "weekday", c || undefined, zone)}{c && <><Sep />{t(COUNTRIES[c]!)}</>}</span></span>; }
+/** The last 24 hours: what came in against what was delivered. */
+function Tide({ b, c }: { b: Board; c: string }) {
+  const { t, l } = useL(), points = useMemo(() => b.hours.map((h) => ({ x: h.at, label: fmtDate(h.at, l, "time", c || undefined), v: { created: h.created, delivered: h.delivered } })), [b.hours, l, c]);
+  return <Panel title={t({ ar: "نبض آخر 24 ساعة", en: "The last 24 hours" })} note={t({ ar: "كل نقطة ساعة، وآخرها الساعة الجارية", en: "Each point is an hour; the last is the one we are in" })}><TimeChart kind="wave" height={230} title={t({ ar: "شحنات جديدة وشحنات سُلّمت في كل ساعة", en: "New and delivered parcels in each hour" })} head={t({ ar: "الساعة", en: "Hour" })} points={points} series={[{ key: "created", label: t({ ar: "جديدة", en: "New" }) }, { key: "delivered", label: t({ ar: "سُلّمت", en: "Delivered" }), color: "ok" }]} /></Panel>;
+}
+/** Who is working now. The further along its road a vehicle stands, the fuller it is. */
+function Crew({ b }: { b: Board }) {
+  const { t } = useL(), all = b.drivers.filter((d) => d.online).sort((x, y) => y.active / y.maxOrders - x.active / x.maxOrders), list = all.slice(0, 5);
+  return <Panel title={t({ ar: "حمولة السائقين", en: "How full drivers are" })} side={<Btn kind="quiet" href="/ops/drivers">{t({ ar: "كل السائقين", en: "All drivers" })}</Btn>}>{!list.length ? <p className="text-muted">{t({ ar: "لا أحد في الوردية الآن. يظهر السائق هنا حين يفتح ورديته من التطبيق.", en: "Nobody is on shift. A driver appears here after starting a shift in the app." })}</p> : <ul className="space-y-4">{list.map((d) => <li key={d.id}><div className="flex items-baseline justify-between gap-3"><Link href={`/ops/drivers/${d.id}`} className="min-w-0 truncate font-medium hover:text-carbon">{cleanName(d.name)}<span className="font-normal text-muted"><Sep />{t(COUNTRIES[d.country]!)}</span></Link><span className="print text-[1.3rem] leading-none"><bdi dir="ltr">{d.active}/{d.maxOrders}</bdi></span></div><div aria-hidden="true" className="crew" style={{ "--p": Math.min(1, d.active / Math.max(1, d.maxOrders)) } as CSSProperties}><i><Vehicle kind={d.vehicle === "bike" || d.vehicle === "van" ? d.vehicle : "car"} /></i></div></li>)}</ul>}</Panel>;
 }
 
 /* ---------- map ---------- */

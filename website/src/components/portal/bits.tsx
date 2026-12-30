@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { CURRENCIES, STATUS_LABELS, type Currency, type OrderStatus } from "@/contract";
 import { cn, type L } from "@/lib/cn";
 import { errText } from "@/lib/api";
-import { Link } from "@/i18n/routing";
+import { Link, usePathname } from "@/i18n/routing";
+import { Vehicle } from "../site/vehicle";
 import { Icon, type IconName } from "../ui/icons";
 import { Dialog } from "../shell/dialog";
 import { toast } from "../shell/toast";
@@ -12,9 +13,11 @@ import { ago, fmtDate, money } from "./format";
 import { useL } from "./provider";
 
 /* ---------- page furniture ---------- */
+const RIDES = ["car", "van", "bike"] as const;
 export function PageHead({ title, lead, back, actions, meta }: { title: ReactNode; lead?: ReactNode; back?: { href: string; label: string }; actions?: ReactNode; meta?: ReactNode }) {
+  const path = usePathname();
   return (
-    <header className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-4 border-b-2 border-ink pb-4">
+    <header className="relative mb-6 flex flex-wrap items-end gap-x-6 gap-y-4 border-b-[3px] border-ink pb-9">
       <div className="min-w-0 flex-1 basis-72">
         {back && <Link href={back.href} className="mb-1.5 inline-flex items-center gap-1.5 text-[.925rem] font-medium text-muted hover:text-carbon"><Icon name="arrow" className="size-4 -scale-x-100 rtl:scale-x-100" />{back.label}</Link>}
         <h1 className="font-display text-[1.65rem] font-extrabold leading-[1.45] ltr:leading-tight ltr:tracking-[-.03em] md:text-[2.05rem]">{title}</h1>
@@ -22,6 +25,7 @@ export function PageHead({ title, lead, back, actions, meta }: { title: ReactNod
         {meta}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+      <span aria-hidden="true" className="head-road no-print"><i><Vehicle kind={RIDES[path.length % 3]!} /></i></span>
     </header>
   );
 }
@@ -29,7 +33,7 @@ export function PageHead({ title, lead, back, actions, meta }: { title: ReactNod
 export function Panel({ title, note, side, children, className, flush, copy, id }: { title?: ReactNode; note?: ReactNode; side?: ReactNode; children: ReactNode; className?: string; flush?: boolean; /** Tints the title line by party. */ copy?: "pink" | "yellow" | "carbon"; id?: string }) {
   const h = useId();
   return (
-    <section id={id} aria-labelledby={title ? h : undefined} className={cn("min-w-0 rounded-sheet bg-surface", className)}>
+    <section id={id} aria-labelledby={title ? h : undefined} className={cn("p-sheet min-w-0 rounded-sheet bg-surface", className)}>
       {title && <div className={cn("flex min-h-13 flex-wrap items-center gap-x-4 gap-y-1 rounded-t-sheet px-5 py-2.5", copy ? `copy-${copy}` : "border-b border-line")}><h2 id={h} className="text-[1.06rem] font-semibold">{title}</h2>{note && <span className="text-[.925rem] text-muted">{note}</span>}{side && <div className="ms-auto flex items-center gap-2">{side}</div>}</div>}
       <div className={flush ? "" : "p-5"}>{children}</div>
     </section>
